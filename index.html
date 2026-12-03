@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Millimeter-scale magnetic soft robot | ME 491/696</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+<header class="site-header">
+  <p class="eyebrow">ME 491/696 Miniature Mobile Bio-inspired Soft Robotics, Fall 2026</p>
+  <h1>Millimeter-scale magnetic soft robot</h1>
+  <p class="lede">A 3.7 mm magnetic elastomer sheet, driven by a servo-positioned permanent magnet,
+    with a physics-based simulator that predicts how it bends and moves.</p>
+  <p class="team">Team: <span class="todo-inline">names to be added</span></p>
+</header>
+
+<nav class="site-nav" aria-label="Sections">
+  <a href="#overview">Overview</a>
+  <a href="#design">1 Design</a>
+  <a href="#fabrication">2 Fabrication</a>
+  <a href="#modeling">3 Modeling &amp; simulation</a>
+  <a href="#experiments">4 Experiments</a>
+  <a href="#comparison">5 Comparison</a>
+  <a href="#references">References</a>
+  <a href="#ai">AI use</a>
+</nav>
+
+<main>
+<div class="notice">
+  <strong>Draft site.</strong> The modeling section and the simulator are live. The experiment video and
+  the comparison below currently use a <strong>synthetic placeholder video</strong> so the tracking and
+  comparison pipeline can be built before the hardware recordings exist. Nothing on this page is
+  experimental data yet.
+</div>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>We study how the magnetization pattern of a small soft sheet and the motion of an external magnet
+    together produce bending and locomotion, following the soft-bodied robot of Hu et al.
+    (<a href="#ref-hu">Nature, 2018</a>). The project has three parts: a motorized permanent-magnet stage,
+    experiments on sheet deformation and rolling, and a model with an interactive simulator that is
+    compared with the measurements.</p>
+  <div class="todo">Photo or demonstration video of the working setup (hardware team).</div>
+</section>
+
+<section id="design">
+  <h2>1. Design</h2>
+  <div class="todo">Purpose, working principle, requirements and design choices for the magnet stage;
+    labeled CAD images with dimensions and materials; list of provided and student-built components
+    (hardware team).</div>
+  <h3>What the model says about the stage layout</h3>
+  <p>Two results from the simulation bear on the stage design (both are predictions, not measurements):</p>
+  <ul>
+    <li><strong>Put the magnet under the substrate.</strong> With the supplied 19 mm N52 cube above the sheet,
+      the model finds no resting state once the magnet is closer than about 42 to 62 mm (depending on pole
+      direction): the pull exceeds the sheet's weight and it jumps to the magnet. Below the substrate the
+      sheet rests at every distance down to 35 mm.</li>
+    <li><strong>Working distance.</strong> The 18.5 mT used for rolling by Hu et al. needs the cube centre
+      about 44 mm from the sheet along the pole axis (dipole estimate, remanence 1.45 T).</li>
+  </ul>
+</section>
+
+<section id="fabrication">
+  <h2>2. Fabrication</h2>
+  <div class="todo">Sample fabrication and magnetization schematics (after Hu et al.), stage construction
+    photos, assembly steps, difficulties and revisions (hardware team).</div>
+</section>
+
+<section id="modeling">
+  <h2>3. Modeling &amp; simulation</h2>
+
+  <h3>Model</h3>
+  <p>The sheet is modeled in its bending plane as a chain of <em>N</em> rigid links joined by torsional
+    springs, a discretized elastica (the reduced-order form allowed by the project description, and the
+    discrete version of the beam equation Hu et al. solve, their SI Eq. S3.2). Link <em>i</em> has angle
+    θ<sub>i</sub>; the springs have stiffness <em>k</em> = <em>EI</em>/Δ<em>s</em> with
+    <em>I</em> = <em>wt</em><sup>3</sup>/12.</p>
+  <p>Each link carries a magnetic moment <em>V</em><strong>m</strong><sub>i</sub> whose direction is the
+    programmed profile angle φ(<em>s</em>) plus the link's rotation. The equilibrium shape minimizes the
+    total potential energy</p>
+  <p class="equation">
+    U = Σ ½ k (θ<sub>i+1</sub> − θ<sub>i</sub>)<sup>2</sup>
+    − Σ V <strong>m</strong><sub>i</sub> · <strong>B</strong>(<strong>r</strong><sub>i</sub>)
+    + Σ ρ V g y<sub>i</sub>
+    + ½ K Σ ℓ<sub>j</sub> max(0, t/2 − y<sub>j</sub>)<sup>2</sup>
+  </p>
+  <p>(bending, magnetic, gravity, ground contact). Because <strong>B</strong> is evaluated at each link's
+    deformed position, the one magnetic term produces both the magnetic couple
+    <strong>m</strong> × <strong>B</strong> and the gradient force
+    (<strong>m</strong> · ∇)<strong>B</strong>. The magnet is a point dipole with moment
+    <em>B</em><sub>r</sub><em>a</em><sup>3</sup>/μ<sub>0</sub>, the simplification allowed by the project
+    description.</p>
+
+  <h3>Assumptions and operating limits</h3>
+  <ul>
+    <li>Planar bending only; the sheet does not twist and its width stays straight.</li>
+    <li>Inextensible, linear elastic, no shear; no self-contact (tightly curled shapes can overlap).</li>
+    <li>Quasi-static: each shape is an equilibrium. There is no inertia or damping yet, so rolling travel
+      and jumping are not predicted by this version (the dynamic model is in progress).</li>
+    <li>Frictionless ground with the sheet's centre held in place, standing in for static friction. The
+      simulator reports the friction coefficient that would be needed.</li>
+    <li>Point-dipole magnet whose centre and pole axis lie in the bending plane.</li>
+    <li>Several equilibria can exist at one magnet position, so the shape depends on how the magnet got
+      there. The simulator follows the shape continuously as the controls move.</li>
+  </ul>
+
+  <h3>Parameters</h3>
+  <table id="param-table" class="data">
+    <thead><tr><th>Parameter</th><th>Value</th><th>Unit</th><th>Source</th><th>Reference / note</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="small">Nothing is measured or calibrated yet; sheet values are those of the original robot in
+    Hu et al. and the supplied sample still has to be measured.</p>
+
+  <h3>Inputs and outputs</h3>
+  <p><strong>Inputs:</strong> magnet position (mm) and pole direction (deg), or a uniform field (mT, deg);
+    magnetization profile; Young's modulus (kPa); magnetization (kA/m); number of links.
+    <strong>Outputs:</strong> sheet shape (mm), peak height (mm), end-to-end distance (mm), field at the
+    sheet (mT), net magnetic force relative to weight, friction needed to stay in place, and whether the
+    state is stable or has lifted off.</p>
+
+  <h3>Numerical method and checks</h3>
+  <p>The energy is minimized with a damped Newton method using the analytic gradient. The Python
+    reference model and this page's JavaScript solver are tested against:</p>
+  <ul>
+    <li>dipole field: on-axis and equatorial closed forms; gradient against finite differences; zero
+      divergence and curl;</li>
+    <li>energy gradient against finite differences;</li>
+    <li>small-deflection cantilever against Euler-Bernoulli theory (within 0.2%);</li>
+    <li>mesh convergence from 10 to 80 links (second order);</li>
+    <li>zero field: the sheet rests flat with the expected contact penetration;</li>
+    <li>Hu et al.: at 18.5 mT the "C" shape's best-fit circle has a circumference of 1.11 body lengths
+      (the paper reports about 10% above the body length);</li>
+    <li>JavaScript against Python on four reference cases: node positions agree within 0.002 mm.</li>
+  </ul>
+
+  <h3>Interactive simulator</h3>
+  <div class="sim" id="sim">
+    <div class="sim-view">
+      <div id="view3d" aria-label="3D view of the simulated sheet"></div>
+      <span class="badge badge-sim">SIMULATION</span>
+      <span class="view-hint">drag to rotate, scroll to zoom, right-drag to pan · grid squares: 1 mm</span>
+      <div class="view-buttons">
+        <button type="button" id="view-robot">View robot</button>
+        <button type="button" id="view-setup">View whole setup</button>
+      </div>
+      <div class="sim-status" id="sim-status" role="status"></div>
+    </div>
+    <form class="sim-controls" id="sim-controls" onsubmit="return false">
+      <fieldset>
+        <legend>Examples</legend>
+        <div class="button-row">
+          <button type="button" data-preset="default">Default: placeholder trial</button>
+          <button type="button" data-preset="cshape">"C" shape (Hu et al.)</button>
+          <button type="button" data-preset="vshape">"V" shape (Hu et al.)</button>
+          <button type="button" disabled title="Needs the dynamic model">Obstacle traversal (in progress)</button>
+        </div>
+        <div class="button-row">
+          <button type="button" id="reset" class="primary">Reset</button>
+          <button type="button" id="play-distance">Sweep distance</button>
+          <button type="button" id="play-rotate">Rotate pole</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Actuation</legend>
+        <label class="row">Field source
+          <select id="source">
+            <option value="magnet">Cube magnet (dipole)</option>
+            <option value="uniform">Uniform field (coils, as in Hu et al.)</option>
+          </select>
+        </label>
+        <div data-show="magnet">
+          <label class="row">Magnet side
+            <select id="side"><option value="below">below the substrate</option><option value="above">above the sheet</option></select>
+          </label>
+          <label class="row">Distance to magnet centre <output for="dist"></output>
+            <input type="range" id="dist" min="35" max="120" step="0.5" data-unit="mm"></label>
+          <label class="row">Sideways offset <output for="offset"></output>
+            <input type="range" id="offset" min="-30" max="30" step="0.5" data-unit="mm"></label>
+          <label class="row">Pole direction <output for="pole"></output>
+            <input type="range" id="pole" min="-180" max="180" step="1" data-unit="deg"></label>
+        </div>
+        <div data-show="uniform">
+          <label class="row">Field magnitude <output for="bmag"></output>
+            <input type="range" id="bmag" min="0" max="25" step="0.1" data-unit="mT"></label>
+          <label class="row">Field direction <output for="bdir"></output>
+            <input type="range" id="bdir" min="-180" max="180" step="1" data-unit="deg"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Magnetization profile</legend>
+        <label class="row">Profile
+          <select id="profile">
+            <option value="harmonic">Harmonic (Hu et al.)</option>
+            <option value="uniform">Uniform</option>
+            <option value="two-segment">Two segments</option>
+          </select>
+        </label>
+        <div data-show-profile="harmonic">
+          <label class="row"><span>Phase β<sub>R</sub></span> <output for="beta"></output>
+            <input type="range" id="beta" min="-180" max="180" step="1" data-unit="deg"></label>
+          <label class="row">Turns along the length <output for="turns"></output>
+            <input type="range" id="turns" min="0.5" max="2" step="0.25" data-unit=""></label>
+        </div>
+        <div data-show-profile="uniform">
+          <label class="row">Direction <output for="uangle"></output>
+            <input type="range" id="uangle" min="-180" max="180" step="1" data-unit="deg"></label>
+        </div>
+        <div data-show-profile="two-segment">
+          <label class="row">First segment direction <output for="sega"></output>
+            <input type="range" id="sega" min="-180" max="180" step="1" data-unit="deg"></label>
+          <label class="row">Second segment direction <output for="segb"></output>
+            <input type="range" id="segb" min="-180" max="180" step="1" data-unit="deg"></label>
+          <label class="row">Split position <output for="split"></output>
+            <input type="range" id="split" min="0.1" max="0.9" step="0.05" data-unit="of L"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="show-m" checked> Show magnetization arrows</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Sheet</legend>
+        <label class="row">Young's modulus E <output for="E"></output>
+          <input type="range" id="E" min="40" max="160" step="0.5" data-unit="kPa"></label>
+        <label class="row">Magnetization M <output for="M"></output>
+          <input type="range" id="M" min="20" max="100" step="1" data-unit="kA/m"></label>
+        <label class="row">Links N <output for="N"></output>
+          <input type="range" id="N" min="10" max="60" step="5" data-unit=""></label>
+      </fieldset>
+    </form>
+    <div class="sim-readout">
+      <h4>Predicted state</h4>
+      <dl id="readout"></dl>
+    </div>
+    <div class="sim-help">
+      <h4>How to use</h4>
+      <ol>
+        <li>Pick an example, or press <strong>Reset</strong> to bring the magnet in from far away at the
+          current settings.</li>
+        <li>Move the actuation sliders. The sheet follows continuously, as it would if the magnet were
+          moved slowly.</li>
+        <li>Change the magnetization profile or the sheet properties to see how the response changes
+          (this restarts from a flat sheet).</li>
+        <li><strong>Sweep distance</strong> and <strong>Rotate pole</strong> play a slow magnet motion.
+          Rotating the pole reshapes and tumbles the sheet in place; travel is not predicted yet.</li>
+      </ol>
+      <p class="small">Body thickness t = <span id="t-readout"></span> mm. Obstacle study: height h ≥ 10 t =
+        <span id="h-readout"></span> mm (example in progress).</p>
+    </div>
+  </div>
+</section>
+
+<section id="experiments">
+  <h2>4. Experiments</h2>
+  <div class="todo">Setup, procedure, conditions and measurements; real recordings of sheet deformation and
+    steered rolling (hardware team).</div>
+  <h3>Placeholder recording</h3>
+  <div class="notice notice-strong">
+    <strong>Not an experiment.</strong> This video is rendered from the simulation with deliberately
+    shifted material properties, blur and noise. It stands in for a side-view recording (magnet under the
+    substrate, pole up, moving from 100 mm to 40 mm) while the tracking and comparison pipeline is built.
+    It will be replaced by the real recordings.
+  </div>
+  <figure>
+    <video src="media/dummy_poleup.mp4" controls muted playsinline width="640" height="360"></video>
+    <figcaption><span class="badge badge-dummy">SYNTHETIC PLACEHOLDER</span> Side view, 15 frames/s, 100 px/mm.</figcaption>
+  </figure>
+</section>
+
+<section id="comparison">
+  <h2>5. Comparison</h2>
+  <div class="notice notice-strong" id="cmp-dummy-note" hidden>
+    <strong>Pipeline demonstration on the placeholder video.</strong> The "tracked" shape is extracted from
+    the synthetic video above, so these errors only show that the pipeline works. They say nothing yet
+    about how well the model predicts the real robot.
+  </div>
+  <p>For every video frame the sheet centerline is tracked (threshold, skeleton, 41 points equally spaced
+    along the body) and the model is solved at that frame's magnet position with nominal parameters.
+    Points are matched by fraction of body length.</p>
+  <div class="cmp">
+    <div class="cmp-stage">
+      <video id="cmp-video" src="media/dummy_poleup.mp4" muted playsinline loop></video>
+      <canvas id="cmp-overlay" width="640" height="360"></canvas>
+    </div>
+    <div class="cmp-side">
+      <div class="button-row">
+        <button type="button" id="cmp-play" class="primary">Play</button>
+        <input type="range" id="cmp-scrub" min="0" max="1" step="1" value="0" aria-label="Frame">
+      </div>
+      <p class="legend"><span class="swatch swatch-exp"></span> tracked from video
+        <span class="swatch swatch-sim"></span> simulation</p>
+      <dl id="cmp-readout"></dl>
+      <svg id="cmp-chart" viewBox="0 0 320 170" role="img" aria-label="RMS shape error against magnet distance"></svg>
+    </div>
+  </div>
+  <table id="cmp-table" class="data">
+    <thead><tr><th>Magnet distance (mm)</th><th>RMS shape error (mm)</th><th>RMS (% of body length)</th>
+      <th>Largest error (mm)</th><th>Tip position error (mm)</th><th>Tip angle error (deg)</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="todo">Comparison with the real recordings at three or more conditions, discussion of
+    discrepancies, calibration, and the model refinement with its measured effect on the error.</div>
+</section>
+
+<section id="references">
+  <h2>References and reused code</h2>
+  <ol>
+    <li id="ref-hu">W. Hu, G. Z. Lum, M. Mastrangeli, M. Sitti, "Small-scale soft-bodied robot with multimodal
+      locomotion," <em>Nature</em> 554, 81-85 (2018), and its Supplementary Information.</li>
+  </ol>
+  <p>Libraries: <a href="https://threejs.org">three.js</a> r160 (MIT) for the 3D view; NumPy, SciPy,
+    Matplotlib, OpenCV and scikit-image in the Python reference model and tracking tools. The model,
+    solver and tracker code are our own (written with AI assistance, see below).</p>
+  <div class="todo">Link to the source code repository and design files.</div>
+</section>
+
+<section id="ai">
+  <h2>AI-use statement</h2>
+  <p>Generative AI (Claude Code) was used to draft the model code, the tests, the tracking pipeline and this
+    website. Each piece was checked against closed-form results, finite differences, mesh refinement or a
+    result from the paper before it was used; the log of prompts and checks is part of the report package.
+    The 3D view and all plots on this page are generated by code written with AI assistance and show
+    simulation output unless labeled otherwise.</p>
+  <div class="todo">Reflection: where AI helped, where it made mistakes, what we learned.</div>
+</section>
+
+<section id="team">
+  <h2>Team contributions</h2>
+  <div class="todo">Names, roles and graduate-level contributions.</div>
+</section>
+</main>
+
+<footer class="site-footer">ME 491/696, University of Hawaiʻi at Mānoa, Fall 2026. Draft.</footer>
+
+<script type="module" src="app.js"></script>
+<script type="module" src="compare.js"></script>
+</body>
+</html>

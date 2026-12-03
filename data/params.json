@@ -1,0 +1,79 @@
+{
+ "L": {
+  "value": 0.0037,
+  "unit": "m",
+  "source": "literature",
+  "ref": "Hu, Lum, Mastrangeli, Sitti, Nature 554, 81-85 (2018), SI S1A",
+  "note": "length; measure the supplied sample"
+ },
+ "w": {
+  "value": 0.0015,
+  "unit": "m",
+  "source": "literature",
+  "ref": "Hu, Lum, Mastrangeli, Sitti, Nature 554, 81-85 (2018), SI S1A",
+  "note": "width; measure the supplied sample"
+ },
+ "t": {
+  "value": 0.000185,
+  "unit": "m",
+  "source": "literature",
+  "ref": "Hu, Lum, Mastrangeli, Sitti, Nature 554, 81-85 (2018), SI S1A",
+  "note": "thickness (h in the paper)"
+ },
+ "E": {
+  "value": 84500.0,
+  "unit": "Pa",
+  "source": "literature",
+  "ref": "Hu, Lum, Mastrangeli, Sitti, Nature 554, 81-85 (2018), SI Table S2",
+  "note": "effective Young's modulus, +/- 2.5e3 Pa; calibration candidate"
+ },
+ "rho": {
+  "value": 1860.0,
+  "unit": "kg/m^3",
+  "source": "literature",
+  "ref": "Hu, Lum, Mastrangeli, Sitti, Nature 554, 81-85 (2018), SI Table S2",
+  "note": "effective density"
+ },
+ "M": {
+  "value": 62000.0,
+  "unit": "A/m",
+  "source": "literature",
+  "ref": "Hu, Lum, Mastrangeli, Sitti, Nature 554, 81-85 (2018), SI Table S2",
+  "note": "magnetization magnitude, +/- 10000 A/m; calibration candidate"
+ },
+ "beta_R": {
+  "value": 0.7853981633974483,
+  "unit": "rad",
+  "source": "literature",
+  "ref": "Hu, Lum, Mastrangeli, Sitti, Nature 554, 81-85 (2018), SI S1A",
+  "note": "phase shift of the harmonic profile, Eq. (S3.1)"
+ },
+ "magnet_side": {
+  "value": 0.01905,
+  "unit": "m",
+  "source": "literature",
+  "ref": "course project description v1.0",
+  "note": "3/4 inch N52 cube"
+ },
+ "magnet_Br": {
+  "value": 1.45,
+  "unit": "T",
+  "source": "literature",
+  "ref": "nominal N52 grade remanence, 1.43 to 1.48 T",
+  "note": "vendor datasheet not checked yet; calibrate against the Infineon sensor"
+ },
+ "g": {
+  "value": 9.81,
+  "unit": "m/s^2",
+  "source": "constant",
+  "ref": "",
+  "note": ""
+ },
+ "ground_K": {
+  "value": 1000000.0,
+  "unit": "N/m^2",
+  "source": "numerical",
+  "ref": "",
+  "note": "ground penalty stiffness per unit length; about 90 N/m per node at N = 40, so a curled sheet standing on one node under 10x its weight sinks about 1% of t"
+ }
+}
