@@ -147,7 +147,7 @@
     <div class="sim-view">
       <div id="view3d" aria-label="3D view of the simulated sheet"></div>
       <span class="badge badge-sim">SIMULATION</span>
-      <span class="view-hint">drag to rotate, scroll to zoom, right-drag to pan · grid squares: 1 mm</span>
+      <span class="view-hint">drag to rotate, scroll to zoom · ruler in mm</span>
       <div class="view-magnet" id="view-magnet" aria-live="off">
         <svg viewBox="-50 -50 100 100" aria-hidden="true">
           <circle r="47" class="dial-ring"/>
@@ -171,7 +171,6 @@
         <legend>Examples</legend>
         <div class="button-row">
           <button type="button" id="preset-roll">Rolling: rotating uniform field (Hu et al.)</button>
-          <button type="button" id="preset-roll-video">Rolling: stage magnet as in the hardware video</button>
           <button type="button" data-preset="default">Magnet 50 mm below (at rest)</button>
           <button type="button" data-preset="cshape">"C" shape (Hu et al.)</button>
           <button type="button" data-preset="vshape">"V" shape (Hu et al.)</button>
@@ -266,8 +265,8 @@
           <input type="range" id="N" min="10" max="60" step="2" data-unit=""></label>
         <label class="row">Sample size scale <output for="scale"></output>
           <input type="range" id="scale" min="1" max="2" step="0.05" data-unit="×"></label>
-        <p class="small">Scales length, width and thickness together. 1 is the sheet of Hu et al.; the rolling
-          example uses 1.25, chosen so the travel per magnet turn is close to the robot in the hardware video. Now:
+        <p class="small">Scales length, width and thickness together. 1 is the sheet of Hu et al.; the comparison
+          with the hardware video uses 1.25. Now:
           <span id="l-readout"></span> mm (length × width).</p>
       </fieldset>
     </form>
@@ -288,13 +287,9 @@
           Rotating the pole reshapes and tumbles the sheet in place; travel is not predicted in this slow mode.</li>
         <li><strong>Rolling: rotating uniform field</strong> plays rolling with the dynamic model as in Hu et
           al.: a uniform 18.5 mT field turns steadily and the curled sheet rolls along the ground. Direct link:
-          <code>?demo=roll</code>.</li>
-        <li><strong>Rolling: stage magnet as in the hardware video</strong> replays the hardware test: the cube
-          magnet 29.5 mm below the sheet turns and travels 4.57 mm per turn (about 10 times faster than in the
-          recording; the sheet responds within milliseconds). This motion is jerky in the model, and not because
-          of the floor contact: so close to the magnet the field is 30 to 60 mT, pulses twice per turn and pulls
-          the sheet down, so the sheet sticks and then snaps round. Direct link: <code>?demo=rollvideo</code>.
-          Both examples return to the slow mode after 4 turns.</li>
+          <code>?demo=roll</code>.
+          The example returns to the slow mode after 4 turns. Distances can be read off the ruler along the
+          front edge of the ground; the orange line marks where the motion started.</li>
         <li><strong>Flip field (jump)</strong> reverses the field or the pole direction instantly and plays
           the resulting motion in slow motion with the dynamic model (inertia, ground contact, friction).
           Every jump starts with a short hold on the resting shape, then the first 6 ms (the snap and the

@@ -38,6 +38,62 @@ export function createView(container) {
   grid.position.y = 0.002;
   scene.add(grid);
 
+  // distance markers: a ruler along the front edge of the ground (x in mm from the origin), a height
+  // scale shown with the wall, and a line across the ground where the current motion started
+  const label = (text, height, color = "#1b2430") => {
+    const canvas = document.createElement("canvas");
+    const c = canvas.getContext("2d");
+    const font = "600 64px system-ui, sans-serif";
+    c.font = font;
+    canvas.width = Math.ceil(c.measureText(text).width) + 16;
+    canvas.height = 80;
+    c.font = font;
+    c.fillStyle = color;
+    c.textBaseline = "middle";
+    c.fillText(text, 8, 42);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), depthTest: false }));
+    sprite.scale.set((height * canvas.width) / canvas.height, height, 1);
+    return sprite;
+  };
+  const tickMaterial = new THREE.LineBasicMaterial({ color: 0x1b2430 });
+  const ticks = (points) => new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), tickMaterial);
+  const ruler = new THREE.Group();
+  const edge = 4.5;                                   // front edge of the ground (z)
+  const rulerPoints = [];
+  for (let x = -GROUND_LENGTH / 2; x <= GROUND_LENGTH / 2; x++) {
+    const long = x % 5 === 0;
+    rulerPoints.push(new THREE.Vector3(x, 0.01, edge), new THREE.Vector3(x, 0.01, edge + (long ? 0.7 : 0.3)));
+    const text = label(x === 0 ? "0 mm" : `${x}`, long ? 0.75 : 0.3);
+    text.position.set(x, 0.02, edge + (long ? 1.2 : 0.55));
+    ruler.add(text);
+  }
+  ruler.add(ticks(rulerPoints));
+  scene.add(ruler);
+
+  const heightScale = new THREE.Group();              // stands behind the ground, shown with the wall
+  const heightPoints = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 25, 0)];
+  for (let y = 0; y <= 25; y++) {
+    heightPoints.push(new THREE.Vector3(0, y, 0), new THREE.Vector3(y % 5 === 0 ? 1.2 : 0.5, y, 0));
+    if (y % 5 === 0 && y > 0) {
+      const text = label(`${y} mm`, 1.0);
+      text.position.set(3.0, y, 0);
+      heightScale.add(text);
+    }
+  }
+  heightScale.add(ticks(heightPoints));
+  heightScale.visible = false;
+  scene.add(heightScale);
+
+  const startMark = new THREE.Group();
+  startMark.add(new THREE.LineSegments(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.012, -4.5), new THREE.Vector3(0, 0.012, edge + 0.7)]),
+    new THREE.LineBasicMaterial({ color: 0xc2410c })));
+  const startText = label("start", 0.5, "#c2410c");
+  startText.position.set(0, 0.02, edge + 2.4);
+  startMark.add(startText);
+  startMark.visible = false;
+  scene.add(startMark);
+
   const sheetMesh = new THREE.Mesh(
     new THREE.BufferGeometry(),
     new THREE.MeshStandardMaterial({ color: COLORS.sheet, roughness: 0.6, side: THREE.DoubleSide }),
@@ -140,6 +196,10 @@ export function createView(container) {
       magnet.scale.setScalar(state.magnet.side);
       lastMagnet = state.magnet;
     }
+    startMark.visible = Number.isFinite(state.startX);
+    if (startMark.visible) startMark.position.x = state.startX;
+    heightScale.visible = Boolean(state.wall);
+    if (state.wall) heightScale.position.set(state.wall[1] + 1.5, 0, -4.5);
     fieldArrow.visible = Boolean(state.uniform);
     if (state.uniform) {
       const dir = new THREE.Vector3(Math.cos(state.uniform.angle), Math.sin(state.uniform.angle), 0);

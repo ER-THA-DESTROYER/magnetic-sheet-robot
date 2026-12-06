@@ -50,8 +50,6 @@ const LAUNCH = { hold: 1200, until: 6e-3, slow: 800, halfWidth: 3.5, height: 4 }
 const ROLLS = {
   field: { kind: "uniform", bmag: 18.5, pole: 270, sense: -1, revs: 6.5, turns: 4, slow: 25, scale: 1, N: 16,
     damping: 3e-4, tRamp: 0.03, tRest: 0.08 },
-  video: { kind: "magnet", dist: 29.5, offset: 5.6, pole: 270, sense: 1, perTurn: 4.57, revs: 6.5, turns: 4, slow: 25,
-    scale: 1.25, N: 16, damping: 3e-4, tRamp: 0.03, tRest: 0.08 },
 };
 let ROLL = ROLLS.field;
 const SELF_K = 1e6;                       // self-contact stiffness, as in the Python model
@@ -308,7 +306,6 @@ document.querySelectorAll("[data-preset]").forEach((button) => {
 $("reset").addEventListener("click", () => { stopPlaying(); traversal = false; reset(); view.viewRobot(); });
 $("preset-jump").addEventListener("click", () => startJump({ preset: true }));
 $("preset-roll").addEventListener("click", () => startRoll({ kind: "field" }));
-$("preset-roll-video").addEventListener("click", () => startRoll({ kind: "video" }));
 $("flip").addEventListener("click", () => startJump({ preset: false }));
 $("view-robot").addEventListener("click", view.viewRobot);
 $("view-setup").addEventListener("click", view.viewSetup);
@@ -466,7 +463,7 @@ function renderJump() {
   const cx = mm.reduce((sum, p) => sum + p[0], 0) / mm.length;
   const cy = mm.reduce((sum, p) => sum + p[1], 0) / mm.length;
   J.peak = Math.max(J.peak, low);
-  if (rolling && Math.abs(cx - (J.frame[0] + J.frame[1]) / 2) > 1.5) {   // camera follows the robot
+  if (rolling && Math.abs(cx - (J.frame[0] + J.frame[1]) / 2) > 0.05) {  // camera follows the robot smoothly
     J.frame = [cx - 7, cx + 7, 6];
     view.viewJump(...J.frame);
   }
@@ -490,6 +487,7 @@ function renderJump() {
       ? { x: spec.x * 1e3, y: spec.y * 1e3, angle: rolling ? spec.angle : rad(shown), side: P("magnet_side") * 1e3 } : null,
     uniform: state.source === "uniform" && fieldOn && state.bmag > 0 ? { angle: rad(shown) } : null,
     wall: traversal ? WALL.map((v) => v * 1e3) : null,
+    startX: J.startX * 1e3,
   });
   $("sim-status").textContent = rolling
     ? (ROLL.kind === "magnet"
@@ -558,6 +556,7 @@ function startRoll({ pauseAt = null, kind = "field" } = {}) {
   const rest = simulate(sheet, (t) => magnet(0, Math.min(1, t / ROLL.tRamp)), flatStart(), ROLL.tRest,
     { terrain, g: P("g"), jointDamping: ROLL.damping, recordDt: 1e-2, selfK: SELF_K });
   q = rest.q.at(-1);
+  q[0] -= meanX(q);                        // start the roll at x = 0 so the ruler reads travel directly
   const startX = meanX(q);
   jump = {
     mode: "roll", preset: false, pauseAt, startX, onUntil: Infinity,
@@ -629,7 +628,6 @@ reset();
   const pauseAt = pause > 0 ? pause / 1e3 : null;
   if (demo === "jump" || demo === "flip") startJump({ preset: demo === "jump", pauseAt });
   if (demo === "roll") startRoll({ pauseAt, kind: "field" });
-  if (demo === "rollvideo") startRoll({ pauseAt, kind: "video" });
   if (demo === "rotate") togglePlay("rotate", $("play-rotate"));   // the slow Rotate pole animation
   if (demo) $("sim").scrollIntoView();
 }
