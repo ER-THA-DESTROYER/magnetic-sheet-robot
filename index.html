@@ -254,7 +254,7 @@
         <label class="row">Sample size scale <output for="scale"></output>
           <input type="range" id="scale" min="1" max="2" step="0.05" data-unit="×"></label>
         <p class="small">Scales length, width and thickness together. 1 is the sheet of Hu et al.; the rolling
-          example uses 1.55, chosen so the curled sheet is as tall as the robot in the hardware video. Now:
+          example uses 1.25, chosen so the travel per magnet turn is close to the robot in the hardware video. Now:
           <span id="l-readout"></span> mm (length × width).</p>
       </fieldset>
     </form>
@@ -391,7 +391,8 @@
   </figure>
   <h3>What went into this comparison</h3>
   <ul>
-    <li><strong>Sheet:</strong> literature values of Hu et al. (not yet the measured sample), 16 links.</li>
+    <li><strong>Sheet:</strong> material values of Hu et al.; length, width and thickness scaled together by
+      1.25 (calibrated, see the table below; the sample is not measured yet), 16 links, self-contact on.</li>
     <li><strong>Estimated from the video:</strong> magnet centre on the servo axis, 29.5 mm below the plate
       surface and 5.6 mm (give or take 2 mm) to the side of the robot at the start; millimetre scale from the
       controller log (11.24 px/mm in this copy of the video).</li>
@@ -404,11 +405,23 @@
   </ul>
   <h3>Discrepancies</h3>
   <ul>
-    <li>The simulated robot follows the magnet over the whole run but drifts by up to about 4 mm; it creeps
+    <li>The simulated robot follows the magnet over the whole run but drifts by up to about 5 mm; it creeps
       toward the magnet while the real robot stays put (the model's friction law has no true sticking).</li>
-    <li>The simulated sheet is curled tighter than the video outline (about 1.2 mm tall against 1.9 mm). The
-      real sample's dimensions, stiffness and magnetization are not measured yet, and the video scale is not
-      checked against a known length.</li>
+    <li><strong>Sheet size.</strong> At the Hu et al. size the simulated sheet curls into a tighter ring than
+      the real robot, so it covers less distance per magnet turn. One size factor cannot match everything:
+      <table class="data">
+        <thead><tr><th>Sheet size</th><th>Travel per magnet turn (mm)</th><th>Mean outline height (mm)</th>
+          <th>Mean outline width (mm)</th><th>Position RMS error (mm)</th></tr></thead>
+        <tbody>
+          <tr><td>Video (measured)</td><td class="num">4.84</td><td class="num">2.00</td><td class="num">1.92</td><td class="num"></td></tr>
+          <tr><td>1.0 (Hu et al.)</td><td class="num">4.17</td><td class="num">1.33</td><td class="num">1.50</td><td class="num">2.53</td></tr>
+          <tr><td>1.25 (used)</td><td class="num">5.08</td><td class="num">1.66</td><td class="num">1.88</td><td class="num">2.58</td></tr>
+          <tr><td>1.55</td><td class="num">5.71</td><td class="num">2.04</td><td class="num">2.42</td><td class="num">3.84</td></tr>
+        </tbody>
+      </table>
+      The magnet itself travels 4.56 mm per turn. The remaining mismatch points at the stiffness, the
+      magnetization or the field strength also being off; the sample and the magnet distance need measuring,
+      and the video scale is not checked against a known length.</li>
     <li>Only one recording so far. The assignment asks for three or more conditions.</li>
   </ul>
   <div class="todo">Comparison with the real recordings at three or more conditions, discussion of

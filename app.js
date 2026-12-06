@@ -44,7 +44,7 @@ const LAUNCH = { hold: 1200, until: 6e-3, slow: 800, halfWidth: 3.5, height: 4 }
 // below the sheet's ground, starting this far to the +x side of the sheet, pole at 270 deg, turning
 // counter-clockwise while it travels perTurn mm per turn. The stage's 39 rpm is replayed `revs`
 // turns per second of simulated time (about 20 times faster; the sheet responds within milliseconds).
-const ROLL = { dist: 29.5, offset: 5.6, pole: 270, perTurn: 4.57, revs: 13, turns: 6, slow: 12, scale: 1.55, N: 16,
+const ROLL = { dist: 29.5, offset: 5.6, pole: 270, perTurn: 4.57, revs: 13, turns: 6, slow: 12, scale: 1.25, N: 16,
   damping: 3e-4, tRamp: 0.03, tRest: 0.08 };
 const SELF_K = 1e6;                       // self-contact stiffness, as in the Python model
 $("h-readout").textContent = (WALL[2] * 1e3).toFixed(0);

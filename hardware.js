@@ -137,6 +137,7 @@ const rowsM = [
   ["Robot position at the end, simulation minus video", `${m.final_x_error_mm.toFixed(2)} mm`],
   ["Travel range, video", `${m.travel_range_video_mm[0].toFixed(1)} to ${m.travel_range_video_mm[1].toFixed(1)} mm`],
   ["Travel range, simulation", `${m.travel_range_sim_mm[0].toFixed(1)} to ${m.travel_range_sim_mm[1].toFixed(1)} mm`],
+  ["Robot travel per magnet turn, video / simulation", `${m.travel_per_magnet_turn_video_mm.toFixed(2)} / ${m.travel_per_magnet_turn_sim_mm.toFixed(2)} mm`],
   ["Outline height while parked, video / simulation", `${m.parked_height_video_mm.toFixed(2)} / ${m.parked_height_sim_mm.toFixed(2)} mm`],
   ["Outline width while parked, video / simulation", `${m.parked_width_video_mm.toFixed(2)} / ${m.parked_width_sim_mm.toFixed(2)} mm`],
   ["Mean outline height while moving, video / simulation", `${m.mean_height_video_mm.toFixed(2)} / ${m.mean_height_sim_mm.toFixed(2)} mm`],
