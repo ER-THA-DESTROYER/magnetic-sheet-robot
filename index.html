@@ -31,10 +31,9 @@
 
 <main>
 <div class="notice">
-  <strong>Draft site.</strong> The modeling section and the simulator are live. The experiment video and
-  the comparison below currently use a <strong>synthetic placeholder video</strong> so the tracking and
-  comparison pipeline can be built before the hardware recordings exist. Nothing on this page is
-  experimental data yet.
+  <strong>Draft site.</strong> The modeling section and the simulator are live. The experiment section
+  shows the first hardware recording (3 December 2026) with the magnet and robot tracked, and the
+  comparison section overlays the model on it. Simulated results are labelled as such throughout.
 </div>
 
 <section id="overview">
@@ -135,7 +134,12 @@
     <li>zero field: the sheet rests flat with the expected contact penetration;</li>
     <li>Hu et al.: at 18.5 mT the "C" shape's best-fit circle has a circumference of 1.11 body lengths
       (the paper reports about 10% above the body length);</li>
-    <li>JavaScript against Python on four reference cases: node positions agree within 0.002 mm.</li>
+    <li>JavaScript against Python on four reference cases: node positions agree within 0.002 mm;</li>
+    <li>dynamic model (used for the jump): free fall, energy conservation without damping, the swing
+      frequency of a stiff magnetized bar in a uniform field (within 1%), Coulomb stopping distance,
+      and settling onto the statics solution;</li>
+    <li>JavaScript dynamics against Python: free flight, the first 3 ms of the jump example (node
+      positions agree to better than 0.001 mm) and the complete traversal.</li>
   </ul>
 
   <h3>Interactive simulator</h3>
@@ -154,15 +158,16 @@
       <fieldset>
         <legend>Examples</legend>
         <div class="button-row">
-          <button type="button" data-preset="default">Default: placeholder trial</button>
+          <button type="button" data-preset="default">Default: magnet 50 mm below</button>
           <button type="button" data-preset="cshape">"C" shape (Hu et al.)</button>
           <button type="button" data-preset="vshape">"V" shape (Hu et al.)</button>
-          <button type="button" disabled title="Needs the dynamic model">Obstacle traversal (in progress)</button>
+          <button type="button" id="preset-jump">Obstacle traversal: jump over a 10 mm wall</button>
         </div>
         <div class="button-row">
           <button type="button" id="reset" class="primary">Reset</button>
           <button type="button" id="play-distance">Sweep distance</button>
           <button type="button" id="play-rotate">Rotate pole</button>
+          <button type="button" id="flip" title="Reverse the field or pole direction instantly and play the motion">Flip field (jump)</button>
         </div>
       </fieldset>
 
@@ -182,14 +187,28 @@
             <input type="range" id="dist" min="35" max="120" step="0.5" data-unit="mm"></label>
           <label class="row">Sideways offset <output for="offset"></output>
             <input type="range" id="offset" min="-30" max="30" step="0.5" data-unit="mm"></label>
-          <label class="row">Pole direction <output for="pole"></output>
-            <input type="range" id="pole" min="-180" max="180" step="1" data-unit="deg"></label>
         </div>
         <div data-show="uniform">
           <label class="row">Field magnitude <output for="bmag"></output>
-            <input type="range" id="bmag" min="0" max="25" step="0.1" data-unit="mT"></label>
-          <label class="row">Field direction <output for="bdir"></output>
-            <input type="range" id="bdir" min="-180" max="180" step="1" data-unit="deg"></label>
+            <input type="range" id="bmag" min="0" max="45" step="0.1" data-unit="mT"></label>
+        </div>
+        <div class="dial-row">
+          <div class="dial-text">
+            <span id="dial-label">Pole direction</span> <output id="dial-out"></output>
+            <p class="small">Drag the square magnet to turn it, or focus it and use the arrow keys
+              (Shift for 15 degree steps). Red is the north pole; the arrow is the direction the pole
+              or the field points, measured from the travel direction.</p>
+          </div>
+          <svg id="dial" viewBox="-50 -50 100 100" role="slider" tabindex="0" aria-labelledby="dial-label"
+               aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0">
+            <circle r="47" class="dial-ring"/>
+            <g id="dial-magnet">
+              <rect x="-21" y="-21" width="21" height="42" class="dial-s"/>
+              <rect x="0" y="-21" width="21" height="42" class="dial-n"/>
+              <text x="-10.5" y="4.5">S</text><text x="10.5" y="4.5">N</text>
+              <path d="M23,0 H41 M34,-6 L42,0 L34,6" class="dial-arrow"/>
+            </g>
+          </svg>
         </div>
       </fieldset>
 
@@ -230,7 +249,7 @@
         <label class="row">Magnetization M <output for="M"></output>
           <input type="range" id="M" min="20" max="100" step="1" data-unit="kA/m"></label>
         <label class="row">Links N <output for="N"></output>
-          <input type="range" id="N" min="10" max="60" step="5" data-unit=""></label>
+          <input type="range" id="N" min="10" max="60" step="2" data-unit=""></label>
       </fieldset>
     </form>
     <div class="sim-readout">
@@ -247,12 +266,58 @@
         <li>Change the magnetization profile or the sheet properties to see how the response changes
           (this restarts from a flat sheet).</li>
         <li><strong>Sweep distance</strong> and <strong>Rotate pole</strong> play a slow magnet motion.
-          Rotating the pole reshapes and tumbles the sheet in place; travel is not predicted yet.</li>
+          Rotating the pole reshapes and tumbles the sheet in place; travel is not predicted in this slow mode.</li>
+        <li><strong>Flip field (jump)</strong> reverses the field or the pole direction instantly and plays
+          the resulting motion in slow motion with the dynamic model (inertia, ground contact, friction).
+          When the sheet has come to rest the simulator returns to the slow mode at the new position.</li>
+        <li><strong>Obstacle traversal</strong> plays the reproducible example: the sheet is pre-shaped by a
+          uniform 40 mT field at -15 degrees, the field is reversed to 165 degrees for 50 ms and then switched
+          off, and the sheet jumps over the wall and comes to rest behind it. Press it again to replay;
+          <strong>Reset</strong> removes the wall. Direct link: add <code>?demo=jump</code> to the page address.</li>
       </ol>
-      <p class="small">Body thickness t = <span id="t-readout"></span> mm. Obstacle study: height h ≥ 10 t =
-        <span id="h-readout"></span> mm (example in progress).</p>
+      <p class="small"><strong>Obstacle and body thickness.</strong> Wall height h = <span id="h-readout"></span> mm,
+        wall thickness 1 mm. Model body thickness t = <span id="t-readout"></span> mm (Hu et al.), so
+        h = <span id="ht-readout"></span> t. The team's sample is roughly 1 mm thick, for which the same wall is
+        h = 10 t. The jump example uses 16 links; other examples use the number set under Sheet.</p>
+      <p class="small"><strong>Simulation only.</strong> The jump needs a uniform 40 mT field reversed within about
+        a millisecond, which is what a coil system does. In the Python model the supplied cube magnet, turned
+        180 degrees by the servo in 50 to 300 ms at 30 to 45 mm below the sheet, gives a hop of less than 0.5 mm,
+        so this traversal is not achievable with the supplied magnet stage. Select the cube magnet and press
+        Flip field to see the much smaller hop from an (unrealistically) instant pole reversal.</p>
     </div>
   </div>
+
+  <h3>Obstacle traversal study (simulation only)</h3>
+  <p><span class="badge badge-sim">SIMULATION</span> The dynamic model adds inertia, ground and wall
+    contact (penalty with damping) and Coulomb friction (coefficient 0.5) to the rigid-link sheet. The
+    obstacle is a rigid wall 10 mm high and 1 mm thick: 54 times the model's body thickness of 0.185 mm,
+    and 10 times the roughly 1 mm quoted for the team's sample.</p>
+  <figure>
+    <img src="media/jump_study.png" alt="Simulated jump over a 10 mm wall and jump height against field strength and reversal time" style="max-width:100%;height:auto">
+    <figcaption>Top: the complete traversal, shape drawn every 4 ms. Bottom: peak clearance of the lowest
+      point of the body against field strength, against how fast the field is reversed, and for the supplied
+      cube magnet below the plate with its pole turned by 180 degrees. The dotted line is the wall height.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Magnetization profile:</strong> harmonic, one turn, phase 45 degrees (Hu et al.). At 30 mT
+      the best jump of 12 field directions is 11.6 mm for this profile, 4.9 mm for two turns, and 17.3 mm for
+      uniform magnetization along the length.</li>
+    <li><strong>Actuation sequence:</strong> uniform 40 mT field at -15 degrees until the sheet rests, then
+      reversed to 165 degrees for 50 ms and switched off. The sheet snaps to its new shape, strikes the
+      ground and leaves it.</li>
+    <li><strong>Result:</strong> the lowest point of the body peaks 22.3 mm above the ground, passes the
+      wall 11.0 mm above its top, and the sheet comes to rest about 12 mm beyond the wall (24 links; with 16
+      and 32 links the peak is 21.5 and 19.5 mm and the wall is also cleared). The interactive simulator
+      above replays this example with 16 links.</li>
+    <li><strong>Field strength and speed:</strong> clearing 10 mm needs about 25 mT or more, reversed within
+      about 2 ms. At 5 ms the jump is 5.4 mm, at 20 ms it is 0.8 mm.</li>
+    <li><strong>Achievable with the supplied setup? No.</strong> With the cube magnet 30 to 45 mm below the
+      plate and its pole turned by 180 degrees in 50 to 300 ms (servo speed), the hop is at most 0.5 mm. Even
+      an instant pole reversal gives 3 to 8 mm, because the magnet also pulls the sheet down. The jump needs
+      a coil system or a much faster field reversal than the stage can make.</li>
+    <li><strong>Limits:</strong> planar model, no air drag, rigid wall and ground, friction coefficient
+      assumed. Jump heights vary by about 10 percent with the number of links.</li>
+  </ul>
 </section>
 
 <section id="experiments">
@@ -261,8 +326,9 @@
     steered rolling (hardware team).</div>
   <h3>First hardware recording (3 December 2026)</h3>
   <p>Side view of the robot on the plate with the magnet stage underneath. The magnet carriage and the
-    robot are tracked in every frame; the overlay shows what the tracker found. The recording is
-    time-synced to the stage controller's serial log.</p>
+    robot are tracked in every frame; the overlay shows what the tracker found, and the simulated sheet
+    for the same magnet motion. The recording is time-synced to the stage controller's serial log. Use the
+    robot close-up zoom to compare shapes.</p>
   <div class="hw-stage">
     <div class="hw-zoom" id="hw-zoom">
       <video id="hw-video" src="media/20261203_sideview-magnet_01.mp4" muted playsinline loop preload="auto"></video>
@@ -273,10 +339,17 @@
     <button type="button" id="hw-play" class="primary">Play</button>
     <input type="range" id="hw-scrub" min="0" max="1" step="1" value="0" aria-label="Time">
     <label><input type="checkbox" id="hw-show" checked> Show tracking</label>
-    <label><input type="checkbox" id="hw-follow"> Zoom on robot</label>
+    <label><input type="checkbox" id="hw-sim" checked> Show simulation</label>
+    <label>Zoom <select id="hw-zoom-level">
+      <option value="setup">whole setup</option>
+      <option value="stage">robot and magnet</option>
+      <option value="robot">robot close-up</option>
+    </select></label>
   </div>
   <p class="legend"><span class="swatch swatch-exp"></span> magnet stage (carriage and holder edge)
-    <span class="swatch swatch-robot"></span> robot outline box and ground line</p>
+    <span class="swatch swatch-robot"></span> robot outline box and ground line
+    <span class="swatch swatch-hwsim"></span> simulated sheet (model driven by the tracked magnet, see
+    <a href="#comparison">Comparison</a>)</p>
   <dl id="hw-readout" class="hw-readout"></dl>
   <figure>
     <img src="media/20261203_sideview-magnet_01_robot_tracking.png" alt="Tracked robot and magnet position against time" style="max-width:100%;height:auto">
@@ -284,50 +357,45 @@
       The millimetre scale is fitted to the controller log, not yet to an independent known length, and
       the magnet angle is relative to its starting angle.</figcaption>
   </figure>
-  <h3>Placeholder recording</h3>
-  <div class="notice notice-strong">
-    <strong>Not an experiment.</strong> This video is rendered from the simulation with deliberately
-    shifted material properties, blur and noise. It stands in for a side-view recording (magnet under the
-    substrate, pole up, moving from 100 mm to 40 mm) while the tracking and comparison pipeline is built.
-    It will be replaced by the real recordings.
-  </div>
-  <figure>
-    <video src="media/dummy_poleup.mp4" controls muted playsinline width="640" height="360"></video>
-    <figcaption><span class="badge badge-dummy">SYNTHETIC PLACEHOLDER</span> Side view, 15 frames/s, 100 px/mm.</figcaption>
-  </figure>
 </section>
 
 <section id="comparison">
   <h2>5. Comparison</h2>
-  <div class="notice notice-strong" id="cmp-dummy-note" hidden>
-    <strong>Pipeline demonstration on the placeholder video.</strong> The "tracked" shape is extracted from
-    the synthetic video above, so these errors only show that the pipeline works. They say nothing yet
-    about how well the model predicts the real robot.
-  </div>
-  <p>For every video frame the sheet centerline is tracked (threshold, skeleton, 41 points equally spaced
-    along the body) and the model is solved at that frame's magnet position with nominal parameters.
-    Points are matched by fraction of body length.</p>
-  <div class="cmp">
-    <div class="cmp-stage">
-      <video id="cmp-video" src="media/dummy_poleup.mp4" muted playsinline loop></video>
-      <canvas id="cmp-overlay" width="640" height="360"></canvas>
-    </div>
-    <div class="cmp-side">
-      <div class="button-row">
-        <button type="button" id="cmp-play" class="primary">Play</button>
-        <input type="range" id="cmp-scrub" min="0" max="1" step="1" value="0" aria-label="Frame">
-      </div>
-      <p class="legend"><span class="swatch swatch-exp"></span> tracked from video
-        <span class="swatch swatch-sim"></span> simulation</p>
-      <dl id="cmp-readout"></dl>
-      <svg id="cmp-chart" viewBox="0 0 320 170" role="img" aria-label="RMS shape error against magnet distance"></svg>
-    </div>
-  </div>
-  <table id="cmp-table" class="data">
-    <thead><tr><th>Magnet distance (mm)</th><th>RMS shape error (mm)</th><th>RMS (% of body length)</th>
-      <th>Largest error (mm)</th><th>Tip position error (mm)</th><th>Tip angle error (deg)</th></tr></thead>
+  <p><span class="badge badge-sim">SIMULATION</span> against the first hardware recording. The dynamic
+    model (rigid links, inertia, ground contact with friction, cube magnet as a point dipole) is driven by
+    the magnet position and rotation tracked in the video, and the simulated sheet is drawn on the video
+    in the <a href="#experiments">Experiments</a> player (magenta line, "Show simulation").</p>
+  <table id="hw-metrics" class="data">
+    <thead><tr><th>Measure</th><th>Value</th></tr></thead>
     <tbody></tbody>
   </table>
+  <figure>
+    <img src="media/20261203_sideview-magnet_01_sim_vs_video.png" alt="Simulated and tracked robot position and outline height against time" style="max-width:100%;height:auto">
+    <figcaption>Robot position and outline height over the run: tracked from the video, and simulated with
+      the tracked magnet motion as input.</figcaption>
+  </figure>
+  <h3>What went into this comparison</h3>
+  <ul>
+    <li><strong>Sheet:</strong> literature values of Hu et al. (not yet the measured sample), 16 links.</li>
+    <li><strong>Estimated from the video:</strong> magnet centre on the servo axis, 29.5 mm below the plate
+      surface and 5.6 mm (give or take 2 mm) to the side of the robot at the start; millimetre scale from the
+      controller log (11.24 px/mm in this copy of the video).</li>
+    <li><strong>Assumed:</strong> friction coefficient 0.5; robot and magnet in one vertical plane.</li>
+    <li><strong>Calibrated (chosen by best fit of the robot position out of 32 combinations):</strong>
+      which way the sheet lies, the pole direction at the start (the tracked holder edge fixes it only up to
+      a quarter turn) and the rotation sense. Best: <span id="hw-calibrated"></span>.</li>
+    <li><strong>Time:</strong> the 48 s of magnet motion are replayed 20 times faster in the model; the
+      sheet responds within milliseconds, so the motion stays quasi-static.</li>
+  </ul>
+  <h3>Discrepancies</h3>
+  <ul>
+    <li>The simulated robot follows the magnet over the whole run but drifts by up to about 4 mm; it creeps
+      toward the magnet while the real robot stays put (the model's friction law has no true sticking).</li>
+    <li>The simulated sheet is curled tighter than the video outline (about 1.2 mm tall against 1.9 mm). The
+      real sample's dimensions, stiffness and magnetization are not measured yet, and the video scale is not
+      checked against a known length.</li>
+    <li>Only one recording so far. The assignment asks for three or more conditions.</li>
+  </ul>
   <div class="todo">Comparison with the real recordings at three or more conditions, discussion of
     discrepancies, calibration, and the model refinement with its measured effect on the error.</div>
 </section>
@@ -363,7 +431,6 @@
 <footer class="site-footer">ME 491/696, University of Hawaiʻi at Mānoa, Fall 2026. Draft.</footer>
 
 <script type="module" src="app.js"></script>
-<script type="module" src="compare.js"></script>
 <script type="module" src="hardware.js"></script>
 </body>
 </html>

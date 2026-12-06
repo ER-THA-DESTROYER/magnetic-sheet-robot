@@ -4,9 +4,11 @@ import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 
 const COLORS = {
-  sheet: 0x2f3b4a, ground: 0xd7dde6, grid: 0x9aa5b4, north: 0xc62828, south: 0x1e5aa8,
+  sheet: 0x2f3b4a, wall: 0x8a6d3b, ground: 0xd7dde6, grid: 0x9aa5b4, north: 0xc62828, south: 0x1e5aa8,
   magnetization: 0xe8710a, field: 0x0b6e99,
 };
+
+const GROUND_LENGTH = 120; // mm, long enough for the jump examples
 
 export function createView(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -26,13 +28,13 @@ export function createView(container) {
 
   // ground: thin translucent slab so a magnet underneath stays visible
   const ground = new THREE.Mesh(
-    new THREE.BoxGeometry(14, 0.06, 9),
+    new THREE.BoxGeometry(GROUND_LENGTH, 0.06, 9),
     new THREE.MeshStandardMaterial({ color: COLORS.ground, transparent: true, opacity: 0.72 }),
   );
   ground.position.y = -0.03;
   scene.add(ground);
-  const grid = new THREE.GridHelper(14, 14, COLORS.grid, COLORS.grid);
-  grid.scale.z = 9 / 14;
+  const grid = new THREE.GridHelper(GROUND_LENGTH, GROUND_LENGTH, COLORS.grid, COLORS.grid);
+  grid.scale.z = 9 / GROUND_LENGTH;
   grid.position.y = 0.002;
   scene.add(grid);
 
@@ -61,7 +63,16 @@ export function createView(container) {
   const fieldArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, COLORS.field, 0.35, 0.22);
   scene.add(fieldArrow);
 
+  // obstacle wall (unit box, scaled and placed in update)
+  const wall = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshStandardMaterial({ color: COLORS.wall, roughness: 0.8, transparent: true, opacity: 0.85 }),
+  );
+  wall.visible = false;
+  scene.add(wall);
+
   let lastMagnet = null;
+  let lastCentre = [0, 0];
 
   function setSheet(nodes, width, thickness) {
     // box-section strip: top, bottom, two sides, two end caps (flat shaded)
@@ -109,8 +120,17 @@ export function createView(container) {
   }
 
   // state: { nodes [[x,y]..] mm, width, thickness mm, mAngles [rad] per link,
-  //          showM, magnet {x, y, angle, side} mm | null, uniform {angle} | null }
+  //          showM, magnet {x, y, angle, side} mm | null, uniform {angle} | null,
+  //          wall [xLeft, xRight, height] mm | null }
   function update(state) {
+    const mid = state.nodes[Math.floor(state.nodes.length / 2)];
+    lastCentre = [mid[0], mid[1]];
+    wall.visible = Boolean(state.wall);
+    if (state.wall) {
+      const [x0, x1, h] = state.wall;
+      wall.scale.set(x1 - x0, h, 9);
+      wall.position.set((x0 + x1) / 2, h / 2, 0);
+    }
     setSheet(state.nodes, state.width, state.thickness);
     setArrows(state.nodes, state.mAngles, state.width, state.showM);
     magnet.visible = Boolean(state.magnet);
@@ -124,13 +144,23 @@ export function createView(container) {
     if (state.uniform) {
       const dir = new THREE.Vector3(Math.cos(state.uniform.angle), Math.sin(state.uniform.angle), 0);
       fieldArrow.setDirection(dir);
-      fieldArrow.position.set(-2.6, 2.4, 0).addScaledVector(dir, -0.5);
+      fieldArrow.position.set(lastCentre[0] - 2.6, lastCentre[1] + 2.4, 0).addScaledVector(dir, -0.5);
     }
   }
 
   function viewRobot() {
-    camera.position.set(2.6, 2.4, 8.2);
-    controls.target.set(0, 0.7, 0);
+    camera.position.set(lastCentre[0] + 2.6, 2.4, 8.2);
+    controls.target.set(lastCentre[0], 0.7, 0);
+    controls.update();
+  }
+
+  // frame a jump: x range [xMin, xMax] and heights up to `height` (mm), seen from the side
+  function viewJump(xMin, xMax, height) {
+    const cx = (xMin + xMax) / 2;
+    const span = Math.max(xMax - xMin, height * camera.aspect, 8);
+    const dist = (span / camera.aspect / 2) / Math.tan((camera.fov * Math.PI) / 360) * 1.15;
+    controls.target.set(cx, height * 0.45, 0);
+    camera.position.set(cx + dist * 0.12, height * 0.45 + dist * 0.12, dist);
     controls.update();
   }
 
@@ -158,5 +188,5 @@ export function createView(container) {
     renderer.render(scene, camera);
   });
 
-  return { update, viewRobot, viewSetup };
+  return { update, viewRobot, viewSetup, viewJump };
 }

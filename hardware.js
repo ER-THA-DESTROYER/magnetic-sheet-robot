@@ -3,6 +3,9 @@
 // Pixel values are in the 1920 x 1080 frame of the video.
 const $ = (id) => document.getElementById(id);
 const d = await (await fetch("data/hardware_tracking.json")).json();
+// Simulation driven by the tracked magnet: data/hardware_sim.json, written by sim/tools/simulate_video.py.
+// Shapes are in mm in the plate frame (x from the robot's parked start, y up from the plate surface).
+const sim = await (await fetch("data/hardware_sim.json")).json();
 const video = $("hw-video");
 const canvas = $("hw-overlay");
 const ctx = canvas.getContext("2d");
@@ -10,6 +13,8 @@ const scrub = $("hw-scrub");
 const zoom = $("hw-zoom");
 const MAGNET = "#22d3ee";
 const ROBOT = "#fb923c";
+const SIM = "#e879f9";
+const ZOOM = { setup: 1, stage: 2.5, robot: 7 };
 const n = d.t.length;
 scrub.max = n - 1;
 
@@ -54,11 +59,27 @@ function show(i) {
       ctx.stroke();
     }
   }
-  if ($("hw-follow").checked && haveRobot) {
+  const j = sampleAt(sim.t, d.t[i]);
+  const simNodes = sim.nodes_mm[j];
+  if ($("hw-sim").checked && d.plate_x0[i] !== null) {
+    ctx.strokeStyle = SIM;
+    ctx.lineWidth = Math.max(1.5, sim.thickness_mm * d.px_per_mm);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    simNodes.forEach(([x, y], k) => {
+      const px = d.plate_x0[i] + x * d.px_per_mm, py = d.ground[i] - y * d.px_per_mm;
+      if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+    });
+    ctx.stroke();
+  }
+  const level = $("hw-zoom-level").value;
+  if (level !== "setup" && haveRobot) {
     const cx = (d.robot_left[i] + d.robot_right[i]) / 2 / d.frame_px[0];
-    const cy = (d.ground[i] + 120) / d.frame_px[1];        // keep the magnet stage in view below
+    // "stage" keeps the magnet in view below the robot; "robot" centres on the robot itself
+    const cy = (d.ground[i] + (level === "stage" ? 120 : -8)) / d.frame_px[1];
     zoom.style.transformOrigin = `${(cx * 100).toFixed(2)}% ${(cy * 100).toFixed(2)}%`;
-    zoom.style.transform = "scale(2.5)";
+    zoom.style.transform = `scale(${ZOOM[level]})`;
   } else {
     zoom.style.transform = "";
   }
@@ -70,6 +91,9 @@ function show(i) {
     ["Magnet rotation (video)", fmt(d.magnet_angle_deg[i], 0, "deg")],
     ["Robot position", fmt(d.robot_x_mm[i], 2, "mm")],
     ["Robot outline height", fmt(d.robot_height_mm[i], 2, "mm")],
+    ["Simulated robot position", fmt(sim.x_sim_mm[j], 2, "mm")],
+    ["Simulation minus video", fmt(d.robot_x_mm[i] === null ? null : sim.x_sim_mm[j] - d.robot_x_mm[i], 2, "mm")],
+    ["Simulated height", fmt(sim.height_sim_mm[j], 2, "mm")],
   ];
   $("hw-readout").replaceChildren(...rows.map(([k, v]) => {
     const div = document.createElement("div");
@@ -103,5 +127,29 @@ scrub.addEventListener("input", () => {
   video.currentTime = d.t[current];
   show(current);
 });
-for (const id of ["hw-show", "hw-follow"]) $(id).addEventListener("change", () => show(current));
+for (const id of ["hw-show", "hw-sim", "hw-zoom-level"]) $(id).addEventListener("change", () => show(current));
+
+// metrics table in the Comparison section
+const m = sim.metrics;
+const rowsM = [
+  ["Robot position, RMS error over the run", `${m.rms_x_mm.toFixed(2)} mm`],
+  ["Robot position, largest error", `${m.max_abs_x_error_mm.toFixed(2)} mm`],
+  ["Robot position at the end, simulation minus video", `${m.final_x_error_mm.toFixed(2)} mm`],
+  ["Travel range, video", `${m.travel_range_video_mm[0].toFixed(1)} to ${m.travel_range_video_mm[1].toFixed(1)} mm`],
+  ["Travel range, simulation", `${m.travel_range_sim_mm[0].toFixed(1)} to ${m.travel_range_sim_mm[1].toFixed(1)} mm`],
+  ["Outline height while parked, video / simulation", `${m.parked_height_video_mm.toFixed(2)} / ${m.parked_height_sim_mm.toFixed(2)} mm`],
+  ["Outline width while parked, video / simulation", `${m.parked_width_video_mm.toFixed(2)} / ${m.parked_width_sim_mm.toFixed(2)} mm`],
+  ["Mean outline height while moving, video / simulation", `${m.mean_height_video_mm.toFixed(2)} / ${m.mean_height_sim_mm.toFixed(2)} mm`],
+];
+document.querySelector("#hw-metrics tbody").replaceChildren(...rowsM.map(([k, v]) => {
+  const tr = document.createElement("tr");
+  const a = document.createElement("td");
+  a.textContent = k;
+  const b = document.createElement("td");
+  b.className = "num";
+  b.textContent = v;
+  tr.append(a, b);
+  return tr;
+}));
+$("hw-calibrated").textContent = `sheet placed "${sim.calibrated.placement}", pole at ${sim.calibrated.pole_at_start_deg} deg at the start`;
 show(0);

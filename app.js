@@ -1,6 +1,9 @@
 // Simulator UI: reads the controls, runs the solver (sim.js), updates the 3D
 // view (view.js) and the readouts. All shapes shown are simulation output.
-import { cubeMoment, diagnose, makeField, makeProfile, makeSheet, nodePositions, solveStatics } from "./sim.js";
+import {
+  cubeMoment, diagnose, makeDynamics, makeField, makeProfile, makeSheet, makeTerrain, nodePositions, simulate,
+  solveStatics, stableStep,
+} from "./sim.js";
 import { createView } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -28,8 +31,15 @@ for (const [name, p] of Object.entries(params)) {
   });
   tbody.appendChild(tr);
 }
+
+// obstacle-traversal example: must stay in step with sim/tools/export_reference.py
+// (web/data/reference_dynamics.json, checked by tests/dynamics.test.mjs)
+const WALL = [-9.5e-3, -8.5e-3, 10e-3];   // x left, x right, height [m]
+const TRAVERSAL = { bmag: 40, rest: -15, flip: 165, tRamp: 0.02, tRest: 0.06, tOff: 0.05, tFly: 0.12, N: 16, restDamping: 3e-4 };
+let slowMotion = 40;                      // playback is this many times slower than real time
 $("t-readout").textContent = (P("t") * 1e3).toFixed(3);
-$("h-readout").textContent = (P("t") * 1e4).toFixed(2);
+$("h-readout").textContent = (WALL[2] * 1e3).toFixed(0);
+$("ht-readout").textContent = (WALL[2] / P("t")).toFixed(0);
 
 // -------------------------------------------------------------------- state
 const DEFAULTS = {
@@ -53,6 +63,9 @@ let sheet = null;
 let q = null;            // last resting configuration
 let last = null;         // last solver result
 let playing = null;
+let jump = null;         // running dynamic playback, or null in the slow (quasi-static) mode
+let traversal = false;   // obstacle wall present
+let note = "";           // status line left by the last jump
 const view = createView($("view3d"));
 
 function buildSheet() {
@@ -98,13 +111,35 @@ function moveTo(target) {
   render();
 }
 
+const targetOf = () => Object.fromEntries(ACTUATION.map((k) => [k, state[k]]));
+const wrap180 = (deg) => ((((deg + 180) % 360) + 360) % 360) - 180;
+const meanX = (qq) => nodePositions(sheet, qq).reduce((sum, p) => sum + p[0], 0) / (sheet.N + 1);
+const flatStart = () => {
+  const flat = new Float64Array(sheet.N + 2);
+  flat[0] = -sheet.L / 2;
+  flat[1] = sheet.t / 2;
+  return flat;
+};
+
+// go to the actuation in `state`, turning the short way round
+function goToState() {
+  const target = targetOf();
+  // stepping across the +/-180 degree seam is a small move, not a full turn
+  for (const k of ["pole", "bdir"]) {
+    while (target[k] - applied[k] > 180) applied[k] += 360;
+    while (target[k] - applied[k] < -180) applied[k] -= 360;
+  }
+  moveTo(target);
+}
+
 // flat sheet, then bring the field on from far away / zero
 function reset() {
+  jump = null;
+  note = "";
+  OPTIONS.holdCentroidX = 0;
   buildSheet();
-  q = new Float64Array(sheet.N + 2);
-  q[0] = -sheet.L / 2;
-  q[1] = sheet.t / 2;
-  const target = Object.fromEntries(ACTUATION.map((k) => [k, state[k]]));
+  q = flatStart();
+  const target = targetOf();
   applied = { ...target, dist: Math.max(120, state.dist), bmag: 0 };
   solveAt(applied);
   moveTo(target);
@@ -127,17 +162,19 @@ function render() {
     magnet: state.source === "magnet"
       ? { x: spec.x * 1e3, y: spec.y * 1e3, angle: spec.angle, side: P("magnet_side") * 1e3 } : null,
     uniform: state.source === "uniform" && applied.bmag > 0 ? { angle: rad(applied.bdir) } : null,
+    wall: traversal ? WALL.map((v) => v * 1e3) : null,
   });
 
   $("sim-status").textContent = lifted
     ? "Lift-off: no resting state at this setting (the pull exceeds the weight). Showing the last resting shape; move the magnet away."
-    : "";
+    : note;
+  $("sim-status").classList.toggle("info", !lifted);
   const peak = Math.max(...mm.map((p) => p[1])) - (sheet.t * 1e3) / 2;
   const span = Math.hypot(mm.at(-1)[0] - mm[0][0], mm.at(-1)[1] - mm[0][1]);
   const pull = -d.Fmag[1] / d.weight;
   const rows = [
     ["Field at the sheet", `${(Math.hypot(Bx, By) * 1e3).toFixed(1)} mT at ${((Math.atan2(By, Bx) * 180) / Math.PI).toFixed(0)}°`],
-    ["Peak height", `${peak.toFixed(2)} mm`],
+    ["Peak height", `${Math.max(peak, 0).toFixed(2)} mm`],
     ["End-to-end distance", `${span.toFixed(2)} mm (flat: ${(sheet.L * 1e3).toFixed(2)})`],
     ["Magnetic pull toward ground", `${pull.toFixed(2)} × weight`],
     ["Friction needed to stay put", Number.isFinite(d.muRequired) ? `μ ≥ ${d.muRequired.toFixed(3)}` : "no contact"],
@@ -154,7 +191,14 @@ function render() {
 }
 
 // ----------------------------------------------------------------- controls
+const dialKey = () => (state.source === "magnet" ? "pole" : "bdir");
+
 function syncControls() {
+  const direction = state[dialKey()];
+  $("dial-magnet").setAttribute("transform", `rotate(${-direction})`);
+  $("dial").setAttribute("aria-valuenow", direction);
+  $("dial-label").textContent = state.source === "magnet" ? "Pole direction" : "Field direction";
+  $("dial-out").textContent = `${direction.toFixed(0)} deg`;
   for (const [key, value] of Object.entries(state)) {
     const el = $(key);
     if (!el) continue;
@@ -178,28 +222,70 @@ $("sim-controls").addEventListener("input", (event) => {
     return;
   }
   stopPlaying();
+  cancelJump();
+  note = "";
   state[key] = event.target.type === "range" ? Number(event.target.value) : event.target.value;
   syncControls();
-  if (ACTUATION.includes(key)) moveTo(Object.fromEntries(ACTUATION.map((k) => [k, state[k]])));
-  else reset();   // source, side, profile or sheet change: start again from flat
+  if (ACTUATION.includes(key)) {
+    goToState();
+  } else {        // source, side, profile or sheet change: start again from flat, without the wall
+    traversal = false;
+    reset();
+  }
 });
+
+// square magnet control: drag to turn, or arrow keys
+function setDirection(deg) {
+  stopPlaying();
+  cancelJump();
+  note = "";
+  state[dialKey()] = wrap180(Math.round(deg));
+  syncControls();
+  goToState();
+}
+{
+  const dial = $("dial");
+  let dragging = false;
+  const pointerAngle = (e) => {
+    const r = dial.getBoundingClientRect();
+    return (Math.atan2(r.top + r.height / 2 - e.clientY, e.clientX - (r.left + r.width / 2)) * 180) / Math.PI;
+  };
+  dial.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    dial.setPointerCapture(e.pointerId);
+    setDirection(pointerAngle(e));
+  });
+  dial.addEventListener("pointermove", (e) => { if (dragging) setDirection(pointerAngle(e)); });
+  for (const type of ["pointerup", "pointercancel"]) dial.addEventListener(type, () => { dragging = false; });
+  dial.addEventListener("keydown", (e) => {
+    const turn = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 }[e.key];
+    if (!turn && e.key !== "Home") return;
+    e.preventDefault();
+    setDirection(e.key === "Home" ? 0 : state[dialKey()] + turn * (e.shiftKey ? 15 : 1));
+  });
+}
 
 document.querySelectorAll("[data-preset]").forEach((button) => {
   button.addEventListener("click", () => {
     stopPlaying();
+    traversal = false;
     Object.assign(state, DEFAULTS, PRESETS[button.dataset.preset]);
     syncControls();
     reset();
     view.viewRobot();
   });
 });
-$("reset").addEventListener("click", () => { stopPlaying(); reset(); });
+$("reset").addEventListener("click", () => { stopPlaying(); traversal = false; reset(); view.viewRobot(); });
+$("preset-jump").addEventListener("click", () => startJump({ preset: true }));
+$("flip").addEventListener("click", () => startJump({ preset: false }));
 $("view-robot").addEventListener("click", view.viewRobot);
 $("view-setup").addEventListener("click", view.viewSetup);
 
 function togglePlay(kind, button) {
   const start = playing !== kind;
   stopPlaying();
+  cancelJump();
+  note = "";
   if (!start) return;
   playing = kind;
   button.classList.add("active");
@@ -216,10 +302,7 @@ function togglePlay(kind, button) {
       state.bdir = ((state.bdir + 180 + 2) % 360) - 180;
     }
     syncControls();
-    const target = Object.fromEntries(ACTUATION.map((k) => [k, state[k]]));
-    // stepping across the +/-180 degree seam is a 2 degree move, not 358
-    for (const k of ["pole", "bdir"]) if (Math.abs(target[k] - applied[k]) > 180) applied[k] += target[k] > applied[k] ? 360 : -360;
-    moveTo(target);
+    goToState();
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -227,5 +310,168 @@ function togglePlay(kind, button) {
 $("play-distance").addEventListener("click", (e) => togglePlay("distance", e.currentTarget));
 $("play-rotate").addEventListener("click", (e) => togglePlay("rotate", e.currentTarget));
 
+// ------------------------------------------------------- jump (dynamic mode)
+// Plays the dynamic model (sim.js makeDynamics) in slow motion. preset: the
+// obstacle-traversal example; otherwise the field or pole is reversed
+// instantly from the current resting state.
+function cancelJump() {
+  if (!jump) return;
+  reset();   // the sheet may be in mid-air: start again from flat at the current settings
+}
+
+function startJump({ preset, pauseAt = null }) {
+  stopPlaying();
+  if (jump) reset();
+  note = "";
+  let onUntil = Infinity;
+  if (preset) {
+    traversal = true;
+    Object.assign(state, DEFAULTS, { source: "uniform", bmag: TRAVERSAL.bmag, bdir: TRAVERSAL.rest, N: TRAVERSAL.N });
+    buildSheet();
+    // pre-shape: field ramped on over tRamp, left to settle on the ground with friction
+    const ramp = (t) => makeField({ type: "uniform",
+      Bx: TRAVERSAL.bmag * 1e-3 * Math.min(1, t / TRAVERSAL.tRamp) * Math.cos(rad(TRAVERSAL.rest)),
+      By: TRAVERSAL.bmag * 1e-3 * Math.min(1, t / TRAVERSAL.tRamp) * Math.sin(rad(TRAVERSAL.rest)) });
+    const rest = simulate(sheet, ramp, flatStart(), TRAVERSAL.tRest,
+      { terrain: makeTerrain({ K: P("ground_K") }), g: P("g"), jointDamping: TRAVERSAL.restDamping, recordDt: 1e-2 });
+    q = rest.q.at(-1);
+    state.bdir = TRAVERSAL.flip;
+    onUntil = TRAVERSAL.tOff;
+  } else {
+    if (last.airborne || !Number.isFinite(last.energy)) return;   // no resting state to start from
+    state[dialKey()] = wrap180(state[dialKey()] + 180);
+  }
+  syncControls();
+  const terrain = makeTerrain({ K: P("ground_K"), walls: traversal ? [WALL] : [] });
+  let dt = stableStep(sheet, q, terrain);
+  if (preset) dt = TRAVERSAL.tFly / Math.ceil(TRAVERSAL.tFly / dt);   // same step as the reference case
+  const startX = meanX(q);
+  jump = {
+    preset, pauseAt, dt, onUntil, startX,
+    dyn: makeDynamics(sheet, { terrain, g: P("g"), jointDamping: 1e-4 }),
+    q: Float64Array.from(q), v: new Float64Array(sheet.N + 2),
+    on: makeField(fieldSpec(targetOf())), off: makeField({ type: "uniform", Bx: 0, By: 0 }),
+    t: 0, peak: 0, quiet: 0, lastFrame: null, rate: slowMotion, stopped: false,
+    restEnergy: 1e-4 * sheet.rho * sheet.A * sheet.L * P("g") * sheet.t,
+    frame: preset ? [-24, 4, 24] : [startX * 1e3 - 7, startX * 1e3 + 7, 7],
+  };
+  view.viewJump(...jump.frame);
+  renderJump();
+  requestAnimationFrame(jumpFrame);
+}
+
+function jumpFrame(now) {
+  const J = jump;
+  if (!J || J.stopped) return;
+  const real = J.lastFrame === null ? 16 : Math.min(now - J.lastFrame, 50);   // ms of wall-clock time
+  J.lastFrame = now;
+  const steps = Math.max(1, Math.round(real / 1e3 / slowMotion / J.dt));
+  const began = performance.now();
+  let done = 0;
+  while (done < steps && !(done % 16 === 0 && performance.now() - began > 14)) {
+    const info = J.dyn.step(J.q, J.v, J.t < J.onUntil ? J.on : J.off, J.dt);
+    J.t += J.dt;
+    J.quiet = info.T < J.restEnergy ? J.quiet + J.dt : 0;
+    done += 1;
+    if (J.pauseAt !== null && J.t >= J.pauseAt) { J.stopped = true; break; }
+  }
+  J.rate = real / 1e3 / (done * J.dt);
+  const { low, cx, cy } = renderJump();
+  if (!Number.isFinite(cx) || Math.abs(cx) > 55 || cy > 60) {
+    J.stopped = true;
+    $("sim-status").textContent = "The sheet left the simulated area. Press Reset.";
+  } else if (J.quiet > 0.01 && J.t > (J.preset ? J.onUntil : 0.005) && low < sheet.t * 1e3) {
+    finishJump();
+    return;
+  } else if (J.t > 0.6) {
+    J.stopped = true;
+    $("sim-status").textContent = "Still moving after 0.6 s of simulated time (with the field left on the sheet can keep hopping). Stopped here; press Reset.";
+  } else if (J.stopped) {
+    $("sim-status").textContent = `Paused at ${(J.t * 1e3).toFixed(1)} ms of simulated time.`;
+  }
+  if (!J.stopped) requestAnimationFrame(jumpFrame);
+}
+
+function renderJump() {
+  const J = jump;
+  const mm = nodePositions(sheet, J.q).map(([x, y]) => [x * 1e3, y * 1e3]);
+  const fieldOn = J.t < J.onUntil;
+  const spec = fieldSpec(targetOf());
+  const low = Math.min(...mm.map((p) => p[1])) - (sheet.t * 1e3) / 2;
+  const cx = mm.reduce((sum, p) => sum + p[0], 0) / mm.length;
+  const cy = mm.reduce((sum, p) => sum + p[1], 0) / mm.length;
+  J.peak = Math.max(J.peak, low);
+  if (!J.preset && (cx < J.frame[0] + 1 || cx > J.frame[1] - 1 || cy > J.frame[2] * 0.85)) {
+    J.frame = [Math.min(J.frame[0], cx - 5), Math.max(J.frame[1], cx + 5), Math.max(J.frame[2], cy * 1.4)];
+    view.viewJump(...J.frame);
+  }
+  view.update({
+    nodes: mm, width: sheet.w * 1e3, thickness: sheet.t * 1e3,
+    mAngles: Array.from(sheet.phiMid, (phi, i) => phi + J.q[2 + i]),
+    showM: $("show-m").checked,
+    magnet: state.source === "magnet"
+      ? { x: spec.x * 1e3, y: spec.y * 1e3, angle: spec.angle, side: P("magnet_side") * 1e3 } : null,
+    uniform: state.source === "uniform" && fieldOn && state.bmag > 0 ? { angle: rad(state.bdir) } : null,
+    wall: traversal ? WALL.map((v) => v * 1e3) : null,
+  });
+  $("sim-status").textContent = "";
+  $("sim-status").classList.add("info");
+  const rows = [
+    ["Simulated time", `${(J.t * 1e3).toFixed(1)} ms`],
+    ["Playback", `${J.rate.toFixed(0)} × slower than real time`],
+    ["Field", state.source === "uniform"
+      ? (fieldOn ? `${state.bmag.toFixed(1)} mT uniform at ${state.bdir.toFixed(0)}°` : "off (pulse ended)")
+      : `cube magnet, pole at ${state.pole.toFixed(0)}°`],
+    ["Lowest point above the ground", `${Math.max(low, 0).toFixed(2)} mm`],
+    ["Peak clearance so far", `${J.peak.toFixed(2)} mm`],
+    ["Horizontal travel", `${(cx - J.startX * 1e3).toFixed(2)} mm`],
+  ];
+  if (traversal) {
+    rows.push(["Wall height h", `${(WALL[2] * 1e3).toFixed(0)} mm = ${(WALL[2] / sheet.t).toFixed(0)} t (t = ${(sheet.t * 1e3).toFixed(3)} mm)`]);
+  }
+  rows.push(["State", "dynamic model, in motion"]);
+  $("readout").replaceChildren(...rows.flatMap(([k, v]) => {
+    const dt = document.createElement("dt");
+    dt.textContent = k;
+    const dd = document.createElement("dd");
+    dd.textContent = v;
+    return [dt, dd];
+  }));
+  return { low, cx, cy };
+}
+
+// the sheet has come to rest: hand its position back to the slow mode
+function finishJump() {
+  const J = jump;
+  jump = null;
+  const landed = Float64Array.from(J.q);
+  const travel = (meanX(landed) - J.startX) * 1e3;
+  if (J.preset) state.bmag = 0;   // the field pulse has ended
+  syncControls();
+  q = landed;
+  OPTIONS.holdCentroidX = meanX(landed);
+  if (!solveAt(targetOf())) {
+    q = landed;
+    applied = targetOf();
+  }
+  const cleared = traversal && Math.max(...nodePositions(sheet, q).map((p) => p[0])) < WALL[0];
+  note = `Jump finished after ${(J.t * 1e3).toFixed(0)} ms: peak clearance ${J.peak.toFixed(1)} mm, travel ${travel.toFixed(1)} mm`
+    + `${cleared ? `, at rest beyond the ${(WALL[2] * 1e3).toFixed(0)} mm wall` : ""}. Back in the slow mode at the new position.`;
+  render();
+}
+
 syncControls();
 reset();
+{
+  // reproducible links: ?demo=jump (traversal example) or ?demo=flip (Flip field from the default
+  // state); optional slow=<factor> (default 40) and pause=<ms of simulated time>
+  const query = new URLSearchParams(location.search);
+  const demo = query.get("demo");
+  const slow = Number(query.get("slow"));
+  const pause = Number(query.get("pause"));
+  if (slow >= 1) slowMotion = slow;
+  if (demo === "jump" || demo === "flip") {
+    startJump({ preset: demo === "jump", pauseAt: pause > 0 ? pause / 1e3 : null });
+    $("sim").scrollIntoView();
+  }
+}
