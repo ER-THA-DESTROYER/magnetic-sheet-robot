@@ -129,6 +129,17 @@ video { max-width: 100%; height: auto; border-radius: 8px; background: #000; }
 .swatch { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin: 0 4px 0 8px; border-top: 3px solid; }
 .swatch-exp { border-color: #22d3ee; }
 .swatch-sim { border-color: #fb923c; border-top-style: dashed; }
+.swatch-robot { border-color: #fb923c; }
+.hw-stage { position: relative; overflow: hidden; border-radius: 8px; background: #000; line-height: 0; max-width: 960px; }
+.hw-zoom { position: relative; transition: transform 0.3s; }
+.hw-zoom video { width: 100%; border-radius: 0; }
+.hw-zoom canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hw-controls { max-width: 960px; margin-top: 10px; align-items: center; }
+.hw-controls input[type="range"] { flex: 1; min-width: 120px; }
+.hw-readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 16px; max-width: 960px; }
+.hw-readout div { display: flex; flex-direction: column; }
+.hw-readout dt { font-size: 0.8rem; color: var(--muted); }
+.hw-readout dd { margin: 0; font-variant-numeric: tabular-nums; }
 #cmp-chart { width: 100%; max-width: 360px; margin-top: 10px; }
 
 .site-footer { color: var(--muted); font-size: 0.85rem; padding-block: 18px 40px; }

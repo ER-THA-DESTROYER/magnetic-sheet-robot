@@ -259,6 +259,31 @@
   <h2>4. Experiments</h2>
   <div class="todo">Setup, procedure, conditions and measurements; real recordings of sheet deformation and
     steered rolling (hardware team).</div>
+  <h3>First hardware recording (3 December 2026)</h3>
+  <p>Side view of the robot on the plate with the magnet stage underneath. The magnet carriage and the
+    robot are tracked in every frame; the overlay shows what the tracker found. The recording is
+    time-synced to the stage controller's serial log.</p>
+  <div class="hw-stage">
+    <div class="hw-zoom" id="hw-zoom">
+      <video id="hw-video" src="media/20261203_sideview-magnet_01.mp4" muted playsinline loop preload="auto"></video>
+      <canvas id="hw-overlay" width="1920" height="1080"></canvas>
+    </div>
+  </div>
+  <div class="button-row hw-controls">
+    <button type="button" id="hw-play" class="primary">Play</button>
+    <input type="range" id="hw-scrub" min="0" max="1" step="1" value="0" aria-label="Time">
+    <label><input type="checkbox" id="hw-show" checked> Show tracking</label>
+    <label><input type="checkbox" id="hw-follow"> Zoom on robot</label>
+  </div>
+  <p class="legend"><span class="swatch swatch-exp"></span> magnet stage (carriage and holder edge)
+    <span class="swatch swatch-robot"></span> robot outline box and ground line</p>
+  <dl id="hw-readout" class="hw-readout"></dl>
+  <figure>
+    <img src="media/20261203_sideview-magnet_01_robot_tracking.png" alt="Tracked robot and magnet position against time" style="max-width:100%;height:auto">
+    <figcaption>Tracked positions over the whole recording. Positions are relative to the parked start.
+      The millimetre scale is fitted to the controller log, not yet to an independent known length, and
+      the magnet angle is relative to its starting angle.</figcaption>
+  </figure>
   <h3>Placeholder recording</h3>
   <div class="notice notice-strong">
     <strong>Not an experiment.</strong> This video is rendered from the simulation with deliberately
@@ -339,5 +364,6 @@
 
 <script type="module" src="app.js"></script>
 <script type="module" src="compare.js"></script>
+<script type="module" src="hardware.js"></script>
 </body>
 </html>
