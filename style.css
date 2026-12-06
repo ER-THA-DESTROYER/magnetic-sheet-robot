@@ -164,3 +164,12 @@ video { max-width: 100%; height: auto; border-radius: 8px; background: #000; }
 #dial text { fill: #fff; font-size: 11px; font-weight: 700; text-anchor: middle; pointer-events: none; }
 .dial-arrow { fill: none; stroke: #1b2430; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .sim-status.info { background: #0b6e99; }
+
+/* magnet / field orientation shown on the 3D view */
+.view-magnet { position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; align-items: center;
+  gap: 2px; background: #ffffffd9; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; pointer-events: none;
+  font-size: 0.75rem; text-align: center; max-width: 130px; line-height: 1.25; }
+.view-magnet svg { width: 84px; height: 84px; }
+.view-magnet svg text { fill: #fff; font-size: 11px; font-weight: 700; text-anchor: middle; }
+.view-magnet.off svg { opacity: 0.25; }
+#view-magnet-g { transition: transform 0.05s linear; }

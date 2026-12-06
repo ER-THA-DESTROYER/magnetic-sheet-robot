@@ -148,6 +148,18 @@
       <div id="view3d" aria-label="3D view of the simulated sheet"></div>
       <span class="badge badge-sim">SIMULATION</span>
       <span class="view-hint">drag to rotate, scroll to zoom, right-drag to pan · grid squares: 1 mm</span>
+      <div class="view-magnet" id="view-magnet" aria-live="off">
+        <svg viewBox="-50 -50 100 100" aria-hidden="true">
+          <circle r="47" class="dial-ring"/>
+          <g id="view-magnet-g">
+            <rect x="-21" y="-21" width="21" height="42" class="dial-s"/>
+            <rect x="0" y="-21" width="21" height="42" class="dial-n"/>
+            <text x="-10.5" y="4.5">S</text><text x="10.5" y="4.5">N</text>
+            <path d="M23,0 H41 M34,-6 L42,0 L34,6" class="dial-arrow"/>
+          </g>
+        </svg>
+        <span id="view-magnet-text"></span>
+      </div>
       <div class="view-buttons">
         <button type="button" id="view-robot">View robot</button>
         <button type="button" id="view-setup">View whole setup</button>
@@ -275,8 +287,8 @@
           Rotating the pole reshapes and tumbles the sheet in place; travel is not predicted in this slow mode.</li>
         <li><strong>Default: rolling</strong> replays the hardware test with the dynamic model: the cube magnet
           29.5 mm below the sheet turns and travels 4.57 mm per turn, and the sheet rolls along above it. The
-          stage motion is replayed about 20 times faster than in the recording (the sheet responds within
-          milliseconds). After 6 turns the simulator returns to the slow mode. Direct link:
+          stage motion is replayed about 10 times faster than in the recording (the sheet responds within
+          milliseconds). After 4 turns the simulator returns to the slow mode. Direct link:
           <code>?demo=roll</code>.</li>
         <li><strong>Flip field (jump)</strong> reverses the field or the pole direction instantly and plays
           the resulting motion in slow motion with the dynamic model (inertia, ground contact, friction).

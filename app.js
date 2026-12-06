@@ -43,8 +43,8 @@ const LAUNCH = { hold: 1200, until: 6e-3, slow: 800, halfWidth: 3.5, height: 4 }
 // Rolling example, set up from the hardware recording of 3 December 2026: magnet centre this far
 // below the sheet's ground, starting this far to the +x side of the sheet, pole at 270 deg, turning
 // counter-clockwise while it travels perTurn mm per turn. The stage's 39 rpm is replayed `revs`
-// turns per second of simulated time (about 20 times faster; the sheet responds within milliseconds).
-const ROLL = { dist: 29.5, offset: 5.6, pole: 270, perTurn: 4.57, revs: 13, turns: 6, slow: 12, scale: 1.25, N: 16,
+// turns per second of simulated time (about 10 times faster; the sheet responds within milliseconds).
+const ROLL = { dist: 29.5, offset: 5.6, pole: 270, perTurn: 4.57, revs: 6.5, turns: 4, slow: 25, scale: 1.25, N: 16,
   damping: 3e-4, tRamp: 0.03, tRest: 0.08 };
 const SELF_K = 1e6;                       // self-contact stiffness, as in the Python model
 $("h-readout").textContent = (WALL[2] * 1e3).toFixed(0);
@@ -158,7 +158,17 @@ function reset() {
 }
 
 // ------------------------------------------------------------------- output
+// square magnet symbol on the 3D view: pole direction of the cube magnet, or the direction of the
+// uniform field (drawn as the magnet that would give that field direction at the sheet)
+function showOrientation(deg, on = true) {
+  $("view-magnet-g").setAttribute("transform", `rotate(${-deg})`);
+  $("view-magnet").classList.toggle("off", !on);
+  const what = state.source === "magnet" ? "magnet pole" : `field ${state.bmag.toFixed(0)} mT`;
+  $("view-magnet-text").textContent = on ? `${what} at ${wrap180(deg).toFixed(0)}°` : "field off";
+}
+
 function render() {
+  showOrientation(applied[dialKey()] ?? state[dialKey()], state.source === "magnet" || applied.bmag > 0);
   const nodes = nodePositions(sheet, q);
   const mm = nodes.map(([x, y]) => [x * 1e3, y * 1e3]);
   const spec = fieldSpec(applied);
@@ -354,6 +364,7 @@ function startJump({ preset, pauseAt = null }) {
     if (last.airborne || !Number.isFinite(last.energy)) return;   // no resting state to start from
     state[dialKey()] = wrap180(state[dialKey()] + 180);
   }
+  const restDir = wrap180(state[dialKey()] + 180);   // direction the sheet was resting in
   syncControls();
   const terrain = makeTerrain({ K: P("ground_K"), walls: traversal ? [WALL] : [] });
   let dt = stableStep(sheet, q, terrain, 0.4, SELF_K);
@@ -362,7 +373,7 @@ function startJump({ preset, pauseAt = null }) {
   const on = makeField(fieldSpec(targetOf()));
   const off = makeField({ type: "uniform", Bx: 0, By: 0 });
   jump = {
-    mode: "jump", preset, pauseAt, dt, onUntil, startX,
+    mode: "jump", preset, pauseAt, dt, onUntil, startX, restDir, held: pauseAt !== null,
     fieldAt: (t) => (t < onUntil ? on : off),
     dyn: makeDynamics(sheet, { terrain, g: P("g"), jointDamping: 1e-4, selfK: SELF_K }),
     q: Float64Array.from(q), v: new Float64Array(sheet.N + 2),
@@ -389,6 +400,7 @@ function jumpFrame(now) {
     requestAnimationFrame(jumpFrame);
     return;
   }
+  if (J.held === false) { J.held = true; syncControls(); }   // from here on the reversed direction is shown
   const real = J.lastFrame === null ? 16 : Math.min(now - J.lastFrame, 50);   // ms of wall-clock time
   J.lastFrame = now;
   const launching = !rolling && J.t < LAUNCH.until;
@@ -454,17 +466,20 @@ function renderJump() {
     J.frame = [Math.min(J.frame[0], cx - 5), Math.max(J.frame[1], cx + 5), Math.max(J.frame[2], cy * 1.4)];
     view.viewJump(...J.frame);
   }
+  // during the hold before a jump, show the direction the sheet is resting in, then the reversed one
+  const shown = !rolling && J.held === false ? J.restDir : state[dialKey()];
+  showOrientation(shown, state.source === "magnet" || fieldOn);
   view.update({
     nodes: mm, width: sheet.w * 1e3, thickness: sheet.t * 1e3,
     mAngles: Array.from(sheet.phiMid, (phi, i) => phi + J.q[2 + i]),
     showM: $("show-m").checked,
     magnet: state.source === "magnet"
-      ? { x: spec.x * 1e3, y: spec.y * 1e3, angle: spec.angle, side: P("magnet_side") * 1e3 } : null,
-    uniform: state.source === "uniform" && fieldOn && state.bmag > 0 ? { angle: rad(state.bdir) } : null,
+      ? { x: spec.x * 1e3, y: spec.y * 1e3, angle: rolling ? spec.angle : rad(shown), side: P("magnet_side") * 1e3 } : null,
+    uniform: state.source === "uniform" && fieldOn && state.bmag > 0 ? { angle: rad(shown) } : null,
     wall: traversal ? WALL.map((v) => v * 1e3) : null,
   });
   $("sim-status").textContent = rolling
-    ? `Rolling: the stage turns ${ROLL.revs} times per second of simulated time (about 20 times faster than the recording).`
+    ? `Rolling: the stage turns ${ROLL.revs} times per second of simulated time (about 10 times faster than the recording), shown ${ROLL.slow} times slower than that.`
     : J.t < LAUNCH.until
       ? `Launch in close-up: the first ${(LAUNCH.until * 1e3).toFixed(0)} ms, slowed down further.` : "";
   $("sim-status").classList.add("info");
