@@ -147,7 +147,7 @@
     <div class="sim-view">
       <div id="view3d" aria-label="3D view of the simulated sheet"></div>
       <span class="badge badge-sim">SIMULATION</span>
-      <span class="view-hint">drag to rotate, scroll to zoom · ruler in mm</span>
+      <span class="view-hint">drag to rotate, scroll to zoom · ground lines every 5 mm</span>
       <div class="view-magnet" id="view-magnet" aria-live="off">
         <svg viewBox="-50 -50 100 100" aria-hidden="true">
           <circle r="47" class="dial-ring"/>
@@ -288,8 +288,8 @@
         <li><strong>Rolling: rotating uniform field</strong> plays rolling with the dynamic model as in Hu et
           al.: a uniform 18.5 mT field turns steadily and the curled sheet rolls along the ground. Direct link:
           <code>?demo=roll</code>.
-          The example returns to the slow mode after 4 turns. Distances can be read off the ruler along the
-          front edge of the ground; the orange line marks where the motion started.</li>
+          The example returns to the slow mode after 4 turns. Dark lines cross the ground every 5 mm, labelled along the
+          back edge; the orange line marks where the motion started.</li>
         <li><strong>Flip field (jump)</strong> reverses the field or the pole direction instantly and plays
           the resulting motion in slow motion with the dynamic model (inertia, ground contact, friction).
           Every jump starts with a short hold on the resting shape, then the first 6 ms (the snap and the

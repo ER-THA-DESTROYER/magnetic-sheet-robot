@@ -384,7 +384,7 @@ function startJump({ preset, pauseAt = null }) {
     dyn: makeDynamics(sheet, { terrain, g: P("g"), jointDamping: 1e-4, selfK: SELF_K }),
     q: Float64Array.from(q), v: new Float64Array(sheet.N + 2),
     t: 0, peak: 0, quiet: 0, lastFrame: null, rate: LAUNCH.slow, stopped: false, holdUntil: null,
-    wide: preset ? [-24, 4, 24] : null,
+    wide: preset ? [-27, 9, 24] : null,
     restEnergy: 1e-4 * sheet.rho * sheet.A * sheet.L * P("g") * sheet.t,
     frame: [startX * 1e3 - LAUNCH.halfWidth, startX * 1e3 + LAUNCH.halfWidth, LAUNCH.height],
   };

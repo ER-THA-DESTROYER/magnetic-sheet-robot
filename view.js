@@ -57,17 +57,23 @@ export function createView(container) {
   };
   const tickMaterial = new THREE.LineBasicMaterial({ color: 0x1b2430 });
   const ticks = (points) => new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), tickMaterial);
+  // dark stripe across the ground every 5 mm (wider every 10 mm) with a label that keeps its size on
+  // screen; labels thin out when the camera is far away (see the render loop)
   const ruler = new THREE.Group();
   const edge = 4.5;                                   // front edge of the ground (z)
-  const rulerPoints = [];
-  for (let x = -GROUND_LENGTH / 2; x <= GROUND_LENGTH / 2; x++) {
-    const long = x % 5 === 0;
-    rulerPoints.push(new THREE.Vector3(x, 0.01, edge), new THREE.Vector3(x, 0.01, edge + (long ? 0.7 : 0.3)));
-    const text = label(x === 0 ? "0 mm" : `${x}`, long ? 0.75 : 0.3);
-    text.position.set(x, 0.02, edge + (long ? 1.2 : 0.55));
+  const stripeMaterial = new THREE.MeshBasicMaterial({ color: 0x1b2430 });
+  const rulerLabels = [];
+  for (let x = -GROUND_LENGTH / 2; x <= GROUND_LENGTH / 2; x += 5) {
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(x % 10 === 0 ? 0.12 : 0.07, 0.012, 9), stripeMaterial);
+    stripe.position.set(x, 0.004, 0);
+    ruler.add(stripe);
+    const text = label(`${x} mm`, 0.036);
+    text.material.sizeAttenuation = false;
+    text.position.set(x, 0.55, -edge);                // just above the back edge, behind the sheet
+    text.userData.mm = x;
+    rulerLabels.push(text);
     ruler.add(text);
   }
-  ruler.add(ticks(rulerPoints));
   scene.add(ruler);
 
   const heightScale = new THREE.Group();              // stands behind the ground, shown with the wall
@@ -89,7 +95,9 @@ export function createView(container) {
     new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.012, -4.5), new THREE.Vector3(0, 0.012, edge + 0.7)]),
     new THREE.LineBasicMaterial({ color: 0xc2410c })));
   const startText = label("start", 0.5, "#c2410c");
-  startText.position.set(0, 0.02, edge + 2.4);
+  startText.material.sizeAttenuation = false;
+  startText.scale.multiplyScalar(0.07);
+  startText.position.set(0, 0.25, edge);
   startMark.add(startText);
   startMark.visible = false;
   scene.add(startMark);
@@ -245,6 +253,9 @@ export function createView(container) {
 
   renderer.setAnimationLoop(() => {
     controls.update();
+    const far = camera.position.distanceTo(controls.target);
+    const every = far < 25 ? 5 : far < 80 ? 10 : 20;        // mm between labels that are shown
+    for (const text of rulerLabels) text.visible = text.userData.mm % every === 0;
     renderer.render(scene, camera);
   });
 
