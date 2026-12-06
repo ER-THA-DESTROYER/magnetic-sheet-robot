@@ -34,8 +34,10 @@ for (const [name, p] of Object.entries(params)) {
 
 // obstacle-traversal example: must stay in step with sim/tools/export_reference.py
 // (web/data/reference_dynamics.json, checked by tests/dynamics.test.mjs)
-const WALL = [-9.5e-3, -8.5e-3, 10e-3];   // x left, x right, height [m]
-const TRAVERSAL = { bmag: 40, rest: -15, flip: 165, tRamp: 0.02, tRest: 0.06, tOff: 0.05, tFly: 0.12, N: 16, restDamping: 3e-4 };
+const WALL = [8.5e-3, 9.5e-3, 10e-3];     // x left, x right, height [m]
+// Obstacle traversal: the flat sheet at rest (no field), then a uniform field switched on at `dir`
+// for tOff seconds. Same case as sim/notebooks/study_jump.py.
+const TRAVERSAL = { bmag: 40, dir: 15, tOff: 0.05, tFly: 0.12, N: 16 };
 let slowMotion = 40;                      // playback is this many times slower than real time
 // The launch (snap and strike on the ground) is over in a few milliseconds, so it is shown first:
 // a short hold on the resting shape, then the first LAUNCH.until seconds in close-up, much slower.
@@ -355,16 +357,9 @@ function startJump({ preset, pauseAt = null }) {
   let onUntil = Infinity;
   if (preset) {
     traversal = true;
-    Object.assign(state, DEFAULTS, { source: "uniform", bmag: TRAVERSAL.bmag, bdir: TRAVERSAL.rest, N: TRAVERSAL.N, scale: 1 });
+    Object.assign(state, DEFAULTS, { source: "uniform", bmag: TRAVERSAL.bmag, bdir: TRAVERSAL.dir, N: TRAVERSAL.N, scale: 1 });
     buildSheet();
-    // pre-shape: field ramped on over tRamp, left to settle on the ground with friction
-    const ramp = (t) => makeField({ type: "uniform",
-      Bx: TRAVERSAL.bmag * 1e-3 * Math.min(1, t / TRAVERSAL.tRamp) * Math.cos(rad(TRAVERSAL.rest)),
-      By: TRAVERSAL.bmag * 1e-3 * Math.min(1, t / TRAVERSAL.tRamp) * Math.sin(rad(TRAVERSAL.rest)) });
-    const rest = simulate(sheet, ramp, flatStart(), TRAVERSAL.tRest,
-      { terrain: makeTerrain({ K: P("ground_K") }), g: P("g"), jointDamping: TRAVERSAL.restDamping, recordDt: 1e-2 });
-    q = rest.q.at(-1);
-    state.bdir = TRAVERSAL.flip;
+    q = flatStart();                       // the resting position: flat on the ground, no field
     onUntil = TRAVERSAL.tOff;
   } else {
     if (last.airborne || !Number.isFinite(last.energy)) return;   // no resting state to start from
@@ -384,7 +379,7 @@ function startJump({ preset, pauseAt = null }) {
     dyn: makeDynamics(sheet, { terrain, g: P("g"), jointDamping: 1e-4, selfK: SELF_K }),
     q: Float64Array.from(q), v: new Float64Array(sheet.N + 2),
     t: 0, peak: 0, quiet: 0, lastFrame: null, rate: LAUNCH.slow, stopped: false, holdUntil: null,
-    wide: preset ? [-27, 9, 24] : null,
+    wide: preset ? [-9, 27, 24] : null,
     restEnergy: 1e-4 * sheet.rho * sheet.A * sheet.L * P("g") * sheet.t,
     frame: [startX * 1e3 - LAUNCH.halfWidth, startX * 1e3 + LAUNCH.halfWidth, LAUNCH.height],
   };
@@ -399,10 +394,9 @@ function jumpFrame(now) {
   const rolling = J.mode === "roll";
   if (J.holdUntil === null) J.holdUntil = now + (J.pauseAt === null && !rolling ? LAUNCH.hold : 0);
   if (now < J.holdUntil) {                 // show the resting shape before the field is reversed
-    $("sim-status").textContent = (J.preset
-      ? `Resting shape: the sheet was first pre-shaped by the ${TRAVERSAL.bmag} mT field at ${TRAVERSAL.rest} degrees. `
-      : "Resting shape. ")
-      + "The field is about to be reversed; the launch plays in close-up first.";
+    $("sim-status").textContent = J.preset
+      ? `Resting position: flat on the ground, no field. A ${TRAVERSAL.bmag} mT field at ${TRAVERSAL.dir} degrees is about to be switched on; the launch plays in close-up first.`
+      : "Resting shape. The field is about to be reversed; the launch plays in close-up first.";
     requestAnimationFrame(jumpFrame);
     return;
   }
@@ -478,14 +472,15 @@ function renderJump() {
   }
   // during the hold before a jump, show the direction the sheet is resting in, then the reversed one
   const shown = !rolling && J.held === false ? J.restDir : state[dialKey()];
-  showOrientation(shown, state.source === "magnet" || fieldOn);
+  const fieldShown = fieldOn && !(J.preset && J.held === false);   // the traversal starts with no field
+  showOrientation(shown, state.source === "magnet" || fieldShown);
   view.update({
     nodes: mm, width: sheet.w * 1e3, thickness: sheet.t * 1e3,
     mAngles: Array.from(sheet.phiMid, (phi, i) => phi + J.q[2 + i]),
     showM: $("show-m").checked,
     magnet: state.source === "magnet"
       ? { x: spec.x * 1e3, y: spec.y * 1e3, angle: rolling ? spec.angle : rad(shown), side: P("magnet_side") * 1e3 } : null,
-    uniform: state.source === "uniform" && fieldOn && state.bmag > 0 ? { angle: rad(shown) } : null,
+    uniform: state.source === "uniform" && fieldShown && state.bmag > 0 ? { angle: rad(shown) } : null,
     wall: traversal ? WALL.map((v) => v * 1e3) : null,
     startX: J.startX * 1e3,
   });
@@ -606,7 +601,7 @@ function finishJump() {
     q = landed;
     applied = targetOf();
   }
-  const cleared = traversal && Math.max(...nodePositions(sheet, q).map((p) => p[0])) < WALL[0];
+  const cleared = traversal && Math.min(...nodePositions(sheet, q).map((p) => p[0])) > WALL[1];
   note = `Jump finished after ${(J.t * 1e3).toFixed(0)} ms: peak clearance ${J.peak.toFixed(1)} mm, travel ${travel.toFixed(1)} mm`
     + `${cleared ? `, at rest beyond the ${(WALL[2] * 1e3).toFixed(0)} mm wall` : ""}. Back in the slow mode at the new position.`;
   render();

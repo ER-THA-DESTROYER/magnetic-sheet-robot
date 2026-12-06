@@ -114,3 +114,21 @@ test("without self-contact the same jump passes through itself", () => {
   const crossings = out.q.reduce((sum, q) => sum + selfCrossings(nodePositions(jumpSheet, q)), 0);
   assert.ok(crossings > 0);
 });
+
+// The simulator's obstacle example: flat sheet at rest, 40 mT at 15 degrees switched on for 50 ms.
+// Python (sim/notebooks/study_jump.py, 16 links): peak clearance 23.0 mm, rests at x = 15.9 mm.
+test("jump from the flat resting sheet clears the 10 mm wall as in the Python study", () => {
+  const wall = [8.5e-3, 9.5e-3, 10e-3];
+  const q0 = new Float64Array(jumpSheet.N + 2);
+  q0[0] = -jumpSheet.L / 2;
+  q0[1] = jumpSheet.t / 2;
+  const on = uniform(40e-3, 15), off = uniform(0, 0);
+  const out = simulate(jumpSheet, (t) => (t < 0.05 ? on : off), q0, 0.3,
+    { terrain: terrain([wall]), jointDamping: 1e-4, recordDt: 5e-4 });
+  let peak = 0;
+  for (const q of out.q) peak = Math.max(peak, Math.min(...nodePositions(jumpSheet, q).map((p) => p[1])) - jumpSheet.t / 2);
+  const end = nodePositions(jumpSheet, out.q.at(-1)).map((p) => p[0]);
+  assert.ok(Math.abs(peak * 1e3 - 23.0) < 0.5, `peak clearance ${(peak * 1e3).toFixed(2)} mm`);
+  assert.ok(Math.min(...end) > wall[1], "rests beyond the wall");
+  assert.ok(Math.abs((end.reduce((a, b) => a + b, 0) / end.length) * 1e3 - 15.9) < 1.0, "rests where Python does");
+});

@@ -296,8 +296,8 @@
           strike on the ground) in close-up and about 800 times slower than real time, then the view pulls
           back for the flight at 40 times slower.
           When the sheet has come to rest the simulator returns to the slow mode at the new position.</li>
-        <li><strong>Obstacle traversal</strong> plays the reproducible example: the sheet is pre-shaped by a
-          uniform 40 mT field at -15 degrees, the field is reversed to 165 degrees for 50 ms and then switched
+        <li><strong>Obstacle traversal</strong> plays the reproducible example: the sheet starts flat on the ground
+          at rest with no field, a uniform 40 mT field at 15 degrees is switched on for 50 ms and then switched
           off, and the sheet jumps over the wall and comes to rest behind it. Press it again to replay;
           <strong>Reset</strong> removes the wall. Direct link: add <code>?demo=jump</code> to the page address.</li>
       </ol>
@@ -305,7 +305,7 @@
         wall thickness 1 mm. Model body thickness t = <span id="t-readout"></span> mm (Hu et al. value times the sample size scale), so
         h = <span id="ht-readout"></span> t. The team's sample is roughly 1 mm thick, for which the same wall is
         h = 10 t. The jump example uses 16 links; other examples use the number set under Sheet.</p>
-      <p class="small"><strong>Simulation only.</strong> The jump needs a uniform 40 mT field reversed within about
+      <p class="small"><strong>Simulation only.</strong> The jump needs a uniform 40 mT field switched on within about
         a millisecond, which is what a coil system does. In the Python model the supplied cube magnet, turned
         180 degrees by the servo in 50 to 300 ms at 30 to 45 mm below the sheet, gives a hop of less than 0.5 mm,
         so this traversal is not achievable with the supplied magnet stage. Select the cube magnet and press
@@ -319,31 +319,31 @@
     obstacle is a rigid wall 10 mm high and 1 mm thick: 54 times the model's body thickness of 0.185 mm,
     and 10 times the roughly 1 mm quoted for the team's sample.</p>
   <figure>
-    <img src="media/jump_study.png" alt="Simulated jump over a 10 mm wall and jump height against field strength and reversal time" style="max-width:100%;height:auto">
+    <img src="media/jump_study.png" alt="Simulated jump over a 10 mm wall and jump height against field strength and field rise time" style="max-width:100%;height:auto">
     <figcaption>Top: the complete traversal, shape drawn every 4 ms. Bottom: peak clearance of the lowest
-      point of the body against field strength, against how fast the field is reversed, and for the supplied
+      point of the body against field strength, against how fast the field rises, and for the supplied
       cube magnet below the plate with its pole turned by 180 degrees. The dotted line is the wall height.</figcaption>
   </figure>
   <ul>
     <li><strong>Magnetization profile:</strong> harmonic, one turn, phase 45 degrees (Hu et al.). At 30 mT
-      the best jump of 12 field directions is 13.5 mm for this profile, 5.1 mm for two turns, and 17.3 mm for
-      uniform magnetization along the length.</li>
-    <li><strong>Actuation sequence:</strong> uniform 40 mT field at -15 degrees until the sheet rests, then
-      reversed to 165 degrees for 50 ms and switched off. The sheet snaps to its new shape, strikes the
-      ground and leaves it.</li>
-    <li><strong>Result:</strong> the lowest point of the body peaks 23.1 mm above the ground, passes the
-      wall 10.6 mm above its top, and the sheet comes to rest about 10 mm beyond the wall (24 links; with 16
-      and 32 links the peak is 18.9 and 18.7 mm and the wall is also cleared). The sheet never passes
+      the best jump of 12 field directions is 28.4 mm for this profile, 10.3 mm for two turns, and 55.5 mm for
+      uniform magnetization along the length (these best cases go nearly straight up).</li>
+    <li><strong>Actuation sequence:</strong> the sheet lies flat on the ground at rest with no field. A uniform
+      40 mT field at 15 degrees is switched on for 50 ms and then off. The sheet snaps toward its curled
+      shape, strikes the ground and leaves it.</li>
+    <li><strong>Result:</strong> the lowest point of the body peaks 22.9 mm above the ground, passes the
+      wall 11.0 mm above its top, and the sheet comes to rest about 6 mm beyond the wall (24 links; with 16
+      and 32 links the peak is 23.0 and 22.7 mm and the wall is also cleared). The sheet never passes
       through itself: the model includes self-contact. The interactive simulator
       above replays this example with 16 links.</li>
-    <li><strong>Field strength and speed:</strong> clearing 10 mm needs about 30 mT or more, reversed within
-      about 2 ms. At 5 ms the jump is 5.4 mm, at 20 ms it is 0.8 mm.</li>
+    <li><strong>Field strength and speed:</strong> clearing 10 mm needs about 25 mT or more, switched on within
+      about 2 ms. If the field takes 5 ms to rise the jump is 6.6 mm, at 20 ms it is 1.5 mm.</li>
     <li><strong>Achievable with the supplied setup? No.</strong> With the cube magnet 30 to 45 mm below the
       plate and its pole turned by 180 degrees in 50 to 300 ms (servo speed), the hop is at most 0.5 mm. Even
       an instant pole reversal gives 3 to 8 mm, because the magnet also pulls the sheet down. The jump needs
-      a coil system or a much faster field reversal than the stage can make.</li>
+      a coil system or a much faster field change than the stage can make.</li>
     <li><strong>Limits:</strong> planar model, no air drag, rigid wall and ground, friction coefficient
-      assumed. Jump heights vary by about 20 percent with the number of links.</li>
+      assumed. For this example the jump height changes by about 1 percent between 16, 24 and 32 links.</li>
   </ul>
 </section>
 
