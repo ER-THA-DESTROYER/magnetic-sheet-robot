@@ -361,7 +361,24 @@ export function diagnose(sheet, q, field, { g = 9.81, groundK = null } = {}) {
 // Q holds -dU/dq (elastic, magnetic, gravity), joint damping (taken implicitly)
 // and contact on every node (disc of radius t/2): normal penalty + dashpot,
 // Coulomb friction regularized by tanh(v_t / vSlip) and limited so it cannot
-// reverse the sliding in one step. Time stepping: semi-implicit Euler.
+// reverse the sliding in one step. Self-contact keeps the sheet from passing
+// through itself: every node is pushed away from every link that is not one of
+// its neighbours once their centrelines are closer than the thickness t
+// (penalty selfK * ds * overlap with a dashpot, frictionless; the reaction is
+// shared between the two ends of the link). Time stepping: semi-implicit Euler.
+
+// Number of pairs of non-neighbouring links of the polyline `nodes` that cross.
+export function selfCrossings(nodes) {
+  const side = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+  let count = 0;
+  for (let i = 0; i < nodes.length - 1; i++) {
+    for (let j = i + 2; j < nodes.length - 1; j++) {
+      const [a, b, c, d] = [nodes[i], nodes[i + 1], nodes[j], nodes[j + 1]];
+      if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) count += 1;
+    }
+  }
+  return count;
+}
 
 // Flat ground at y = 0 plus rectangular walls [xLeft, xRight, height] (m).
 export function makeTerrain({ mu = 0.5, K = 1e6, zeta = 0.5, vSlip = 1e-3, walls = [] } = {}) {
@@ -448,7 +465,7 @@ export function massMatrix(sheet, q) {
 }
 
 // Time step [s] from the highest bending and contact frequencies.
-export function stableStep(sheet, q0, terrain = null, safety = 0.4) {
+export function stableStep(sheet, q0, terrain = null, safety = 0.4, selfK = null) {
   const { N, ds } = sheet;
   const n = N + 2;
   const k = sheet.EI / ds;
@@ -476,12 +493,14 @@ export function stableStep(sheet, q0, terrain = null, safety = 0.4) {
     }
   }
   if (terrain) w2 = Math.max(w2, (2 * terrain.K) / (sheet.rho * sheet.A));
+  if (selfK) w2 = Math.max(w2, (4 * selfK) / (sheet.rho * sheet.A));
   return safety / Math.sqrt(w2);
 }
 
 // Stepper for animation. step(q, v, field, dt) advances q and v in place by one
-// step and returns the state it started from: { U, T, pen, penWall, cx, cy }.
-export function makeDynamics(sheet, { terrain = null, g = 9.81, jointDamping = 1e-4 } = {}) {
+// step and returns the state it started from: { U, T, pen, penWall, cx, cy, minSelf }.
+// selfK: self-contact stiffness per unit length [N/m^2]; null lets the sheet pass through itself.
+export function makeDynamics(sheet, { terrain = null, g = 9.81, jointDamping = 1e-4, selfK = 1e6, selfZeta = 0.5 } = {}) {
   const { N, ds } = sheet;
   const n = N + 2;
   const m = sheet.rho * sheet.A * ds;
@@ -532,11 +551,44 @@ export function makeDynamics(sheet, { terrain = null, g = 9.81, jointDamping = 1
 
     let pen = 0;
     let penWall = 0;
+    let any = false;
+    let minSelf = Infinity;
+    fx.fill(0);
+    fy.fill(0);
+    if (selfK) {
+      const thick = sheet.t;
+      const cs = 2 * selfZeta * Math.sqrt(selfK * ds * sheet.rho * sheet.A * ds);
+      for (let i = 0; i <= N; i++) {
+        for (let j = 0; j < N; j++) {
+          if (j >= i - 2 && j <= i + 1) continue;          // neighbouring links
+          const ex = nodeX[j + 1] - nodeX[j];
+          const ey = nodeY[j + 1] - nodeY[j];
+          const rx = nodeX[i] - nodeX[j];
+          const ry = nodeY[i] - nodeY[j];
+          const s = Math.min(1, Math.max(0, (rx * ex + ry * ey) / (ds * ds)));
+          const gx = rx - s * ex;
+          const gy = ry - s * ey;
+          const d = Math.hypot(gx, gy);
+          if (d < minSelf) minSelf = d;
+          if (!(d < thick) || !(d > 1e-12)) continue;
+          const nx = gx / d;
+          const ny = gy / d;
+          const vn = (velX[i] - (1 - s) * velX[j] - s * velX[j + 1]) * nx
+            + (velY[i] - (1 - s) * velY[j] - s * velY[j + 1]) * ny;
+          const mag = Math.max(0, selfK * ds * (thick - d) - cs * vn);
+          fx[i] += mag * nx;
+          fy[i] += mag * ny;
+          fx[j] -= (1 - s) * mag * nx;
+          fy[j] -= (1 - s) * mag * ny;
+          fx[j + 1] -= s * mag * nx;
+          fy[j + 1] -= s * mag * ny;
+          U += 0.5 * selfK * ds * (thick - d) * (thick - d);
+          any = true;
+        }
+      }
+    }
     if (terrain) {
-      let any = false;
       for (let j = 0; j <= N; j++) {
-        fx[j] = 0;
-        fy[j] = 0;
         const [d, nx, ny, wall] = terrain.distance(nodeX[j], nodeY[j]);
         const p = radius - d;
         if (!(p > 0)) continue;
@@ -550,23 +602,23 @@ export function makeDynamics(sheet, { terrain = null, g = 9.81, jointDamping = 1
         const vt = velX[j] * tx + velY[j] * ty;
         const ft = -Math.min(terrain.mu * fn * Math.tanh(Math.abs(vt) / terrain.vSlip),
           (sheet.rho * sheet.A * trib * Math.abs(vt)) / dt) * Math.sign(vt);
-        fx[j] = fn * nx + ft * tx;
-        fy[j] = fn * ny + ft * ty;
+        fx[j] += fn * nx + ft * tx;
+        fy[j] += fn * ny + ft * ty;
         U += 0.5 * terrain.K * trib * p * p;
         pen = Math.max(pen, p);
         if (wall) penWall = Math.max(penWall, p);
       }
-      if (any) {
-        let accX = 0;
-        let accY = 0;
-        for (let k = N - 1; k >= 0; k--) {
-          accX += fx[k + 1];
-          accY += fy[k + 1];
-          rhs[2 + k] += ds * (-Math.sin(q[2 + k]) * accX + Math.cos(q[2 + k]) * accY);
-        }
-        rhs[0] += accX + fx[0];
-        rhs[1] += accY + fy[0];
+    }
+    if (any) {
+      let accX = 0;
+      let accY = 0;
+      for (let k = N - 1; k >= 0; k--) {
+        accX += fx[k + 1];
+        accY += fy[k + 1];
+        rhs[2 + k] += ds * (-Math.sin(q[2 + k]) * accX + Math.cos(q[2 + k]) * accY);
       }
+      rhs[0] += accX + fx[0];
+      rhs[1] += accY + fy[0];
     }
 
     // centripetal terms: a_i = -ds sum_k wMid[i,k] e_k w_k^2
@@ -616,7 +668,7 @@ export function makeDynamics(sheet, { terrain = null, g = 9.81, jointDamping = 1
       v[i] = vNew[i];
       q[i] += dt * vNew[i];
     }
-    return { U, T, pen, penWall, cx, cy };
+    return { U, T, pen, penWall, cx, cy, minSelf };
   }
   return { step };
 }
@@ -624,20 +676,21 @@ export function makeDynamics(sheet, { terrain = null, g = 9.81, jointDamping = 1
 // Integrate from q0 (and v0) to tEnd, recording every recordDt. fieldAt(t)
 // returns the field function at time t. Mirrors dynamics.simulate in Python.
 export function simulate(sheet, fieldAt, q0, tEnd, options = {}) {
-  const { v0 = null, terrain = null, g = 9.81, jointDamping = 1e-4, recordDt = 1e-4 } = options;
+  const { v0 = null, terrain = null, g = 9.81, jointDamping = 1e-4, recordDt = 1e-4, selfK = 1e6 } = options;
   const q = Float64Array.from(q0);
   const v = v0 ? Float64Array.from(v0) : new Float64Array(sheet.N + 2);
-  let dt = options.dt ?? stableStep(sheet, q, terrain);
+  let dt = options.dt ?? stableStep(sheet, q, terrain, 0.4, selfK);
   const steps = Math.ceil(tEnd / dt - 1e-9);
   dt = tEnd / steps;
   const every = Math.max(1, Math.round(recordDt / dt));
-  const dyn = makeDynamics(sheet, { terrain, g, jointDamping });
-  const out = { t: [], q: [], v: [], kinetic: [], potential: [], centroid: [], maxPenetration: 0, maxPenetrationWall: 0, dt };
+  const dyn = makeDynamics(sheet, { terrain, g, jointDamping, selfK });
+  const out = { t: [], q: [], v: [], kinetic: [], potential: [], centroid: [], maxPenetration: 0, maxPenetrationWall: 0, minSelfDistance: Infinity, dt };
   for (let step = 0; step <= steps; step++) {
     const qBefore = Float64Array.from(q);
     const vBefore = Float64Array.from(v);
     const s = dyn.step(q, v, fieldAt(step * dt), dt);
     out.maxPenetration = Math.max(out.maxPenetration, s.pen);
+    out.minSelfDistance = Math.min(out.minSelfDistance, s.minSelf);
     out.maxPenetrationWall = Math.max(out.maxPenetrationWall, s.penWall);
     if (step % every === 0 || step === steps) {
       out.t.push(step * dt);

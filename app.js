@@ -37,15 +37,23 @@ for (const [name, p] of Object.entries(params)) {
 const WALL = [-9.5e-3, -8.5e-3, 10e-3];   // x left, x right, height [m]
 const TRAVERSAL = { bmag: 40, rest: -15, flip: 165, tRamp: 0.02, tRest: 0.06, tOff: 0.05, tFly: 0.12, N: 16, restDamping: 3e-4 };
 let slowMotion = 40;                      // playback is this many times slower than real time
-$("t-readout").textContent = (P("t") * 1e3).toFixed(3);
+// The launch (snap and strike on the ground) is over in a few milliseconds, so it is shown first:
+// a short hold on the resting shape, then the first LAUNCH.until seconds in close-up, much slower.
+const LAUNCH = { hold: 1200, until: 6e-3, slow: 800, halfWidth: 3.5, height: 4 };
+// Rolling example, set up from the hardware recording of 3 December 2026: magnet centre this far
+// below the sheet's ground, starting this far to the +x side of the sheet, pole at 270 deg, turning
+// counter-clockwise while it travels perTurn mm per turn. The stage's 39 rpm is replayed `revs`
+// turns per second of simulated time (about 20 times faster; the sheet responds within milliseconds).
+const ROLL = { dist: 29.5, offset: 5.6, pole: 270, perTurn: 4.57, revs: 13, turns: 6, slow: 12, scale: 1.55, N: 16,
+  damping: 3e-4, tRamp: 0.03, tRest: 0.08 };
+const SELF_K = 1e6;                       // self-contact stiffness, as in the Python model
 $("h-readout").textContent = (WALL[2] * 1e3).toFixed(0);
-$("ht-readout").textContent = (WALL[2] / P("t")).toFixed(0);
 
 // -------------------------------------------------------------------- state
 const DEFAULTS = {
   source: "magnet", side: "below", dist: 50, offset: 0, pole: 90, bmag: 18.5, bdir: -135,
   profile: "harmonic", beta: 45, turns: 1, uangle: 0, sega: 90, segb: -90, split: 0.5,
-  E: P("E") / 1e3, M: P("M") / 1e3, N: 40,
+  E: P("E") / 1e3, M: P("M") / 1e3, N: 40, scale: 1,
 };
 const PRESETS = {
   default: {},
@@ -75,9 +83,13 @@ function buildSheet() {
     "two-segment": { type: "two-segment", a: rad(state.sega), b: rad(state.segb), split: state.split },
   }[state.profile];
   sheet = makeSheet({
-    L: P("L"), w: P("w"), t: P("t"), rho: P("rho"), E: state.E * 1e3, M: state.M * 1e3,
-    N: state.N, phi: makeProfile(spec),
+    L: P("L") * state.scale, w: P("w") * state.scale, t: P("t") * state.scale, rho: P("rho"),
+    E: state.E * 1e3, M: state.M * 1e3, N: state.N, phi: makeProfile(spec),
   });
+  // body thickness and obstacle ratio shown next to the simulator follow the size scale
+  $("t-readout").textContent = (sheet.t * 1e3).toFixed(3);
+  $("ht-readout").textContent = (WALL[2] / sheet.t).toFixed(0);
+  $("l-readout").textContent = `${(sheet.L * 1e3).toFixed(2)} × ${(sheet.w * 1e3).toFixed(2)}`;
 }
 
 function fieldSpec(a) {
@@ -277,6 +289,7 @@ document.querySelectorAll("[data-preset]").forEach((button) => {
 });
 $("reset").addEventListener("click", () => { stopPlaying(); traversal = false; reset(); view.viewRobot(); });
 $("preset-jump").addEventListener("click", () => startJump({ preset: true }));
+$("preset-roll").addEventListener("click", () => startRoll());
 $("flip").addEventListener("click", () => startJump({ preset: false }));
 $("view-robot").addEventListener("click", view.viewRobot);
 $("view-setup").addEventListener("click", view.viewSetup);
@@ -326,7 +339,7 @@ function startJump({ preset, pauseAt = null }) {
   let onUntil = Infinity;
   if (preset) {
     traversal = true;
-    Object.assign(state, DEFAULTS, { source: "uniform", bmag: TRAVERSAL.bmag, bdir: TRAVERSAL.rest, N: TRAVERSAL.N });
+    Object.assign(state, DEFAULTS, { source: "uniform", bmag: TRAVERSAL.bmag, bdir: TRAVERSAL.rest, N: TRAVERSAL.N, scale: 1 });
     buildSheet();
     // pre-shape: field ramped on over tRamp, left to settle on the ground with friction
     const ramp = (t) => makeField({ type: "uniform",
@@ -343,17 +356,20 @@ function startJump({ preset, pauseAt = null }) {
   }
   syncControls();
   const terrain = makeTerrain({ K: P("ground_K"), walls: traversal ? [WALL] : [] });
-  let dt = stableStep(sheet, q, terrain);
+  let dt = stableStep(sheet, q, terrain, 0.4, SELF_K);
   if (preset) dt = TRAVERSAL.tFly / Math.ceil(TRAVERSAL.tFly / dt);   // same step as the reference case
   const startX = meanX(q);
+  const on = makeField(fieldSpec(targetOf()));
+  const off = makeField({ type: "uniform", Bx: 0, By: 0 });
   jump = {
-    preset, pauseAt, dt, onUntil, startX,
-    dyn: makeDynamics(sheet, { terrain, g: P("g"), jointDamping: 1e-4 }),
+    mode: "jump", preset, pauseAt, dt, onUntil, startX,
+    fieldAt: (t) => (t < onUntil ? on : off),
+    dyn: makeDynamics(sheet, { terrain, g: P("g"), jointDamping: 1e-4, selfK: SELF_K }),
     q: Float64Array.from(q), v: new Float64Array(sheet.N + 2),
-    on: makeField(fieldSpec(targetOf())), off: makeField({ type: "uniform", Bx: 0, By: 0 }),
-    t: 0, peak: 0, quiet: 0, lastFrame: null, rate: slowMotion, stopped: false,
+    t: 0, peak: 0, quiet: 0, lastFrame: null, rate: LAUNCH.slow, stopped: false, holdUntil: null,
+    wide: preset ? [-24, 4, 24] : null,
     restEnergy: 1e-4 * sheet.rho * sheet.A * sheet.L * P("g") * sheet.t,
-    frame: preset ? [-24, 4, 24] : [startX * 1e3 - 7, startX * 1e3 + 7, 7],
+    frame: [startX * 1e3 - LAUNCH.halfWidth, startX * 1e3 + LAUNCH.halfWidth, LAUNCH.height],
   };
   view.viewJump(...jump.frame);
   renderJump();
@@ -363,27 +379,44 @@ function startJump({ preset, pauseAt = null }) {
 function jumpFrame(now) {
   const J = jump;
   if (!J || J.stopped) return;
+  const rolling = J.mode === "roll";
+  if (J.holdUntil === null) J.holdUntil = now + (J.pauseAt === null && !rolling ? LAUNCH.hold : 0);
+  if (now < J.holdUntil) {                 // show the resting shape before the field is reversed
+    $("sim-status").textContent = (J.preset
+      ? `Resting shape: the sheet was first pre-shaped by the ${TRAVERSAL.bmag} mT field at ${TRAVERSAL.rest} degrees. `
+      : "Resting shape. ")
+      + "The field is about to be reversed; the launch plays in close-up first.";
+    requestAnimationFrame(jumpFrame);
+    return;
+  }
   const real = J.lastFrame === null ? 16 : Math.min(now - J.lastFrame, 50);   // ms of wall-clock time
   J.lastFrame = now;
-  const steps = Math.max(1, Math.round(real / 1e3 / slowMotion / J.dt));
+  const launching = !rolling && J.t < LAUNCH.until;
+  const slow = rolling ? ROLL.slow : launching ? LAUNCH.slow : slowMotion;
+  const steps = Math.max(1, Math.round(real / 1e3 / slow / J.dt));
   const began = performance.now();
   let done = 0;
   while (done < steps && !(done % 16 === 0 && performance.now() - began > 14)) {
-    const info = J.dyn.step(J.q, J.v, J.t < J.onUntil ? J.on : J.off, J.dt);
+    const info = J.dyn.step(J.q, J.v, J.fieldAt(J.t), J.dt);
     J.t += J.dt;
     J.quiet = info.T < J.restEnergy ? J.quiet + J.dt : 0;
     done += 1;
+    if (launching && J.t >= LAUNCH.until) break;      // change speed and view at the end of the launch
     if (J.pauseAt !== null && J.t >= J.pauseAt) { J.stopped = true; break; }
+    if (rolling && J.t * ROLL.revs >= ROLL.turns) break;
   }
   J.rate = real / 1e3 / (done * J.dt);
   const { low, cx, cy } = renderJump();
   if (!Number.isFinite(cx) || Math.abs(cx) > 55 || cy > 60) {
     J.stopped = true;
     $("sim-status").textContent = "The sheet left the simulated area. Press Reset.";
-  } else if (J.quiet > 0.01 && J.t > (J.preset ? J.onUntil : 0.005) && low < sheet.t * 1e3) {
+  } else if (rolling && J.t * ROLL.revs >= ROLL.turns) {
+    finishRoll();
+    return;
+  } else if (!rolling && J.quiet > 0.01 && J.t > (J.preset ? J.onUntil : 0.005) && low < sheet.t * 1e3) {
     finishJump();
     return;
-  } else if (J.t > 0.6) {
+  } else if (!rolling && J.t > 0.6) {
     J.stopped = true;
     $("sim-status").textContent = "Still moving after 0.6 s of simulated time (with the field left on the sheet can keep hopping). Stopped here; press Reset.";
   } else if (J.stopped) {
@@ -395,13 +428,29 @@ function jumpFrame(now) {
 function renderJump() {
   const J = jump;
   const mm = nodePositions(sheet, J.q).map(([x, y]) => [x * 1e3, y * 1e3]);
+  const rolling = J.mode === "roll";
+  const turns = rolling ? Math.min(J.t * ROLL.revs, ROLL.turns) : 0;
+  if (rolling) {                           // the magnet controls follow the stage motion
+    state.offset = ROLL.offset + ROLL.perTurn * turns;
+    state.pole = wrap180(ROLL.pole + 360 * turns);
+    syncControls();
+  }
   const fieldOn = J.t < J.onUntil;
   const spec = fieldSpec(targetOf());
   const low = Math.min(...mm.map((p) => p[1])) - (sheet.t * 1e3) / 2;
   const cx = mm.reduce((sum, p) => sum + p[0], 0) / mm.length;
   const cy = mm.reduce((sum, p) => sum + p[1], 0) / mm.length;
   J.peak = Math.max(J.peak, low);
-  if (!J.preset && (cx < J.frame[0] + 1 || cx > J.frame[1] - 1 || cy > J.frame[2] * 0.85)) {
+  if (rolling && Math.abs(cx - (J.frame[0] + J.frame[1]) / 2) > 1.5) {   // camera follows the robot
+    J.frame = [cx - 7, cx + 7, 6];
+    view.viewJump(...J.frame);
+  }
+  if (J.wide && J.t >= LAUNCH.until) {       // launch over: pull back to show the wall and the flight
+    J.frame = J.wide;
+    J.wide = null;
+    view.viewJump(...J.frame);
+  }
+  if (!rolling && (!J.preset || J.t < LAUNCH.until) && (cx < J.frame[0] + 1 || cx > J.frame[1] - 1 || cy > J.frame[2] * 0.85)) {
     J.frame = [Math.min(J.frame[0], cx - 5), Math.max(J.frame[1], cx + 5), Math.max(J.frame[2], cy * 1.4)];
     view.viewJump(...J.frame);
   }
@@ -414,9 +463,22 @@ function renderJump() {
     uniform: state.source === "uniform" && fieldOn && state.bmag > 0 ? { angle: rad(state.bdir) } : null,
     wall: traversal ? WALL.map((v) => v * 1e3) : null,
   });
-  $("sim-status").textContent = "";
+  $("sim-status").textContent = rolling
+    ? `Rolling: the stage turns ${ROLL.revs} times per second of simulated time (about 20 times faster than the recording).`
+    : J.t < LAUNCH.until
+      ? `Launch in close-up: the first ${(LAUNCH.until * 1e3).toFixed(0)} ms, slowed down further.` : "";
   $("sim-status").classList.add("info");
-  const rows = [
+  const travelNow = cx - J.startX * 1e3;
+  const rows = rolling ? [
+    ["Simulated time", `${(J.t * 1e3).toFixed(0)} ms`],
+    ["Playback", `${J.rate.toFixed(0)} × slower than simulated time`],
+    ["Magnet turns", turns.toFixed(2)],
+    ["Magnet travel", `${(ROLL.perTurn * turns).toFixed(2)} mm (${ROLL.perTurn} mm per turn)`],
+    ["Robot travel", `${travelNow.toFixed(2)} mm`],
+    ["Robot travel per turn", turns > 0.25 ? `${(travelNow / turns).toFixed(2)} mm` : "..."],
+    ["Robot minus magnet", `${(cx - state.offset).toFixed(2)} mm (${(-ROLL.offset).toFixed(1)} at the start)`],
+    ["Sheet", `${(sheet.L * 1e3).toFixed(2)} mm long, ${(sheet.t * 1e3).toFixed(3)} mm thick (size scale ${state.scale})`],
+  ] : [
     ["Simulated time", `${(J.t * 1e3).toFixed(1)} ms`],
     ["Playback", `${J.rate.toFixed(0)} × slower than real time`],
     ["Field", state.source === "uniform"
@@ -438,6 +500,57 @@ function renderJump() {
     return [dt, dd];
   }));
   return { low, cx, cy };
+}
+
+// Rolling under the rotating, travelling magnet (dynamic model, time-compressed stage motion).
+function startRoll({ pauseAt = null } = {}) {
+  stopPlaying();
+  jump = null;
+  note = "";
+  traversal = false;
+  Object.assign(state, DEFAULTS, { source: "magnet", side: "below", dist: ROLL.dist, offset: ROLL.offset,
+    pole: wrap180(ROLL.pole), scale: ROLL.scale, N: ROLL.N });
+  syncControls();
+  buildSheet();
+  const terrain = makeTerrain({ K: P("ground_K") });
+  const magnet = (turns, strength = 1) => makeField({ type: "dipole", x: (ROLL.offset + ROLL.perTurn * turns) * 1e-3,
+    y: -ROLL.dist * 1e-3, moment: MOMENT * strength, angle: rad(ROLL.pole + 360 * turns) });
+  // bring the magnet's pull on over tRamp and let the sheet settle with friction
+  const rest = simulate(sheet, (t) => magnet(0, Math.min(1, t / ROLL.tRamp)), flatStart(), ROLL.tRest,
+    { terrain, g: P("g"), jointDamping: ROLL.damping, recordDt: 1e-2, selfK: SELF_K });
+  q = rest.q.at(-1);
+  const startX = meanX(q);
+  jump = {
+    mode: "roll", preset: false, pauseAt, startX, onUntil: Infinity,
+    dt: stableStep(sheet, q, terrain, 0.4, SELF_K),
+    fieldAt: (t) => magnet(Math.min(t * ROLL.revs, ROLL.turns)),
+    dyn: makeDynamics(sheet, { terrain, g: P("g"), jointDamping: ROLL.damping, selfK: SELF_K }),
+    q: Float64Array.from(q), v: new Float64Array(sheet.N + 2),
+    t: 0, peak: 0, quiet: 0, lastFrame: null, rate: ROLL.slow, stopped: false, holdUntil: null, wide: null,
+    frame: [startX * 1e3 - 7, startX * 1e3 + 7, 6],
+  };
+  view.viewJump(...jump.frame);
+  renderJump();
+  requestAnimationFrame(jumpFrame);
+}
+
+function finishRoll() {
+  const J = jump;
+  jump = null;
+  const end = Float64Array.from(J.q);
+  const travel = (meanX(end) - J.startX) * 1e3;
+  syncControls();
+  q = end;
+  OPTIONS.holdCentroidX = meanX(end);
+  applied = targetOf();
+  if (!solveAt(targetOf())) {
+    q = end;
+    applied = targetOf();
+  }
+  note = `Rolling finished after ${ROLL.turns} magnet turns: the robot travelled ${travel.toFixed(1)} mm `
+    + `(${(travel / ROLL.turns).toFixed(2)} mm per turn), the magnet ${(ROLL.perTurn * ROLL.turns).toFixed(1)} mm `
+    + `(${ROLL.perTurn} mm per turn). Back in the slow mode at the new position.`;
+  render();
 }
 
 // the sheet has come to rest: hand its position back to the slow mode
@@ -463,15 +576,19 @@ function finishJump() {
 syncControls();
 reset();
 {
-  // reproducible links: ?demo=jump (traversal example) or ?demo=flip (Flip field from the default
+  // reproducible links: ?demo=roll (rolling example), ?demo=jump (traversal example), ?demo=flip (Flip field from the default
   // state); optional slow=<factor> (default 40) and pause=<ms of simulated time>
   const query = new URLSearchParams(location.search);
   const demo = query.get("demo");
   const slow = Number(query.get("slow"));
   const pause = Number(query.get("pause"));
   if (slow >= 1) slowMotion = slow;
-  if (demo === "jump" || demo === "flip") {
-    startJump({ preset: demo === "jump", pauseAt: pause > 0 ? pause / 1e3 : null });
-    $("sim").scrollIntoView();
-  }
+  // for checking: launchslow=<factor> for the close-up phase, turns=<magnet turns> for the rolling example
+  if (Number(query.get("launchslow")) >= 1) LAUNCH.slow = Number(query.get("launchslow"));
+  if (Number(query.get("turns")) > 0) ROLL.turns = Number(query.get("turns"));
+  const pauseAt = pause > 0 ? pause / 1e3 : null;
+  if (demo === "jump" || demo === "flip") startJump({ preset: demo === "jump", pauseAt });
+  if (demo === "roll") startRoll({ pauseAt });
+  if (demo === "rotate") togglePlay("rotate", $("play-rotate"));   // the slow Rotate pole animation
+  if (demo) $("sim").scrollIntoView();
 }

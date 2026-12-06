@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { makeField, makeProfile, makeSheet, makeTerrain, nodePositions, simulate, stableStep } from "../sim.js";
+import { makeField, makeProfile, makeSheet, makeTerrain, nodePositions, selfCrossings, simulate, stableStep } from "../sim.js";
 
 const ref = JSON.parse(readFileSync(new URL("../data/reference_dynamics.json", import.meta.url)));
 const rad = (deg) => (deg * Math.PI) / 180;
@@ -37,7 +37,7 @@ const clearanceMm = (out) => Math.max(...out.q.map((q) =>
   Math.min(...nodePositions(jumpSheet, q).map((p) => p[1])) - jumpSheet.t / 2)) * 1e3;
 
 test("stable time step matches Python", () => {
-  const dt = stableStep(jumpSheet, j.q0, terrain());
+  const dt = stableStep(jumpSheet, j.q0, terrain(), 0.4, j.self_K);
   assert.ok(Math.abs(dt / j.stable_step - 1) < 0.02, `dt ${dt} vs ${j.stable_step}`);
 });
 
@@ -72,6 +72,10 @@ test("complete traversal: 50 ms field pulse, over the 10 mm wall, at rest beyond
   const out = simulate(jumpSheet, (t) => (t < p.t_off ? flipped : off), j.rest_q, p.t_end,
     { dt: p.dt, terrain: terrain([j.wall]), jointDamping: j.fly_joint_damping, recordDt: 5e-4 });
   assert.equal(out.maxPenetrationWall, 0, "never touches the wall");
+  const crossings = out.q.reduce((sum, q) => sum + selfCrossings(nodePositions(jumpSheet, q)), 0);
+  assert.equal(crossings, 0, "the sheet never passes through itself");
+  assert.ok(Math.abs(out.minSelfDistance * 1e3 - p.min_self_distance_mm) < 0.01, "closest self approach");
+  assert.ok(out.minSelfDistance > 0.7 * jumpSheet.t, "centrelines stay about a thickness apart");
   assert.ok(Math.abs(clearanceMm(out) / p.clearance_mm - 1) < 0.03, "apex clearance");
   const start = nodePositions(jumpSheet, out.q[0]);
   const end = nodePositions(jumpSheet, out.q.at(-1));
@@ -95,4 +99,18 @@ test("a sliding sheet is stopped by a wall", () => {
   const end = nodePositions(stiff, out.q.at(-1));
   assert.ok(Math.max(...end.map((p) => p[0])) < 3e-3);
   assert.ok(out.maxPenetration < 0.2 * stiff.t);
+});
+
+test("selfCrossings counts links that cross", () => {
+  const straight = [[0, 0], [1, 0], [2, 0], [3, 0]];
+  const loop = [[0, 0], [2, 0], [2, 1], [1, 1], [1, -1], [0, -1]];
+  assert.equal(selfCrossings(straight), 0);
+  assert.equal(selfCrossings(loop), 1);
+});
+
+test("without self-contact the same jump passes through itself", () => {
+  const out = simulate(jumpSheet, () => flipped, j.rest_q, 0.05,
+    { dt: j.fly_dt, terrain: terrain(), jointDamping: j.fly_joint_damping, recordDt: 2e-4, selfK: null });
+  const crossings = out.q.reduce((sum, q) => sum + selfCrossings(nodePositions(jumpSheet, q)), 0);
+  assert.ok(crossings > 0);
 });

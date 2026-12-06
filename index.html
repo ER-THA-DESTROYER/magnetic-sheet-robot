@@ -158,7 +158,8 @@
       <fieldset>
         <legend>Examples</legend>
         <div class="button-row">
-          <button type="button" data-preset="default">Default: magnet 50 mm below</button>
+          <button type="button" id="preset-roll">Default: rolling under the rotating magnet (as in the hardware video)</button>
+          <button type="button" data-preset="default">Magnet 50 mm below (at rest)</button>
           <button type="button" data-preset="cshape">"C" shape (Hu et al.)</button>
           <button type="button" data-preset="vshape">"V" shape (Hu et al.)</button>
           <button type="button" id="preset-jump">Obstacle traversal: jump over a 10 mm wall</button>
@@ -184,9 +185,9 @@
             <select id="side"><option value="below">below the substrate</option><option value="above">above the sheet</option></select>
           </label>
           <label class="row">Distance to magnet centre <output for="dist"></output>
-            <input type="range" id="dist" min="35" max="120" step="0.5" data-unit="mm"></label>
+            <input type="range" id="dist" min="20" max="120" step="0.5" data-unit="mm"></label>
           <label class="row">Sideways offset <output for="offset"></output>
-            <input type="range" id="offset" min="-30" max="30" step="0.5" data-unit="mm"></label>
+            <input type="range" id="offset" min="-60" max="60" step="0.01" data-unit="mm"></label>
         </div>
         <div data-show="uniform">
           <label class="row">Field magnitude <output for="bmag"></output>
@@ -250,6 +251,11 @@
           <input type="range" id="M" min="20" max="100" step="1" data-unit="kA/m"></label>
         <label class="row">Links N <output for="N"></output>
           <input type="range" id="N" min="10" max="60" step="2" data-unit=""></label>
+        <label class="row">Sample size scale <output for="scale"></output>
+          <input type="range" id="scale" min="1" max="2" step="0.05" data-unit="×"></label>
+        <p class="small">Scales length, width and thickness together. 1 is the sheet of Hu et al.; the rolling
+          example uses 1.55, chosen so the curled sheet is as tall as the robot in the hardware video. Now:
+          <span id="l-readout"></span> mm (length × width).</p>
       </fieldset>
     </form>
     <div class="sim-readout">
@@ -267,8 +273,16 @@
           (this restarts from a flat sheet).</li>
         <li><strong>Sweep distance</strong> and <strong>Rotate pole</strong> play a slow magnet motion.
           Rotating the pole reshapes and tumbles the sheet in place; travel is not predicted in this slow mode.</li>
+        <li><strong>Default: rolling</strong> replays the hardware test with the dynamic model: the cube magnet
+          29.5 mm below the sheet turns and travels 4.57 mm per turn, and the sheet rolls along above it. The
+          stage motion is replayed about 20 times faster than in the recording (the sheet responds within
+          milliseconds). After 6 turns the simulator returns to the slow mode. Direct link:
+          <code>?demo=roll</code>.</li>
         <li><strong>Flip field (jump)</strong> reverses the field or the pole direction instantly and plays
           the resulting motion in slow motion with the dynamic model (inertia, ground contact, friction).
+          Every jump starts with a short hold on the resting shape, then the first 6 ms (the snap and the
+          strike on the ground) in close-up and about 800 times slower than real time, then the view pulls
+          back for the flight at 40 times slower.
           When the sheet has come to rest the simulator returns to the slow mode at the new position.</li>
         <li><strong>Obstacle traversal</strong> plays the reproducible example: the sheet is pre-shaped by a
           uniform 40 mT field at -15 degrees, the field is reversed to 165 degrees for 50 ms and then switched
@@ -276,7 +290,7 @@
           <strong>Reset</strong> removes the wall. Direct link: add <code>?demo=jump</code> to the page address.</li>
       </ol>
       <p class="small"><strong>Obstacle and body thickness.</strong> Wall height h = <span id="h-readout"></span> mm,
-        wall thickness 1 mm. Model body thickness t = <span id="t-readout"></span> mm (Hu et al.), so
+        wall thickness 1 mm. Model body thickness t = <span id="t-readout"></span> mm (Hu et al. value times the sample size scale), so
         h = <span id="ht-readout"></span> t. The team's sample is roughly 1 mm thick, for which the same wall is
         h = 10 t. The jump example uses 16 links; other examples use the number set under Sheet.</p>
       <p class="small"><strong>Simulation only.</strong> The jump needs a uniform 40 mT field reversed within about
@@ -289,7 +303,7 @@
 
   <h3>Obstacle traversal study (simulation only)</h3>
   <p><span class="badge badge-sim">SIMULATION</span> The dynamic model adds inertia, ground and wall
-    contact (penalty with damping) and Coulomb friction (coefficient 0.5) to the rigid-link sheet. The
+    contact (penalty with damping), self-contact and Coulomb friction (coefficient 0.5) to the rigid-link sheet. The
     obstacle is a rigid wall 10 mm high and 1 mm thick: 54 times the model's body thickness of 0.185 mm,
     and 10 times the roughly 1 mm quoted for the team's sample.</p>
   <figure>
@@ -300,23 +314,24 @@
   </figure>
   <ul>
     <li><strong>Magnetization profile:</strong> harmonic, one turn, phase 45 degrees (Hu et al.). At 30 mT
-      the best jump of 12 field directions is 11.6 mm for this profile, 4.9 mm for two turns, and 17.3 mm for
+      the best jump of 12 field directions is 13.5 mm for this profile, 5.1 mm for two turns, and 17.3 mm for
       uniform magnetization along the length.</li>
     <li><strong>Actuation sequence:</strong> uniform 40 mT field at -15 degrees until the sheet rests, then
       reversed to 165 degrees for 50 ms and switched off. The sheet snaps to its new shape, strikes the
       ground and leaves it.</li>
-    <li><strong>Result:</strong> the lowest point of the body peaks 22.3 mm above the ground, passes the
-      wall 11.0 mm above its top, and the sheet comes to rest about 12 mm beyond the wall (24 links; with 16
-      and 32 links the peak is 21.5 and 19.5 mm and the wall is also cleared). The interactive simulator
+    <li><strong>Result:</strong> the lowest point of the body peaks 23.1 mm above the ground, passes the
+      wall 10.6 mm above its top, and the sheet comes to rest about 10 mm beyond the wall (24 links; with 16
+      and 32 links the peak is 18.9 and 18.7 mm and the wall is also cleared). The sheet never passes
+      through itself: the model includes self-contact. The interactive simulator
       above replays this example with 16 links.</li>
-    <li><strong>Field strength and speed:</strong> clearing 10 mm needs about 25 mT or more, reversed within
+    <li><strong>Field strength and speed:</strong> clearing 10 mm needs about 30 mT or more, reversed within
       about 2 ms. At 5 ms the jump is 5.4 mm, at 20 ms it is 0.8 mm.</li>
     <li><strong>Achievable with the supplied setup? No.</strong> With the cube magnet 30 to 45 mm below the
       plate and its pole turned by 180 degrees in 50 to 300 ms (servo speed), the hop is at most 0.5 mm. Even
       an instant pole reversal gives 3 to 8 mm, because the magnet also pulls the sheet down. The jump needs
       a coil system or a much faster field reversal than the stage can make.</li>
     <li><strong>Limits:</strong> planar model, no air drag, rigid wall and ground, friction coefficient
-      assumed. Jump heights vary by about 10 percent with the number of links.</li>
+      assumed. Jump heights vary by about 20 percent with the number of links.</li>
   </ul>
 </section>
 
