@@ -170,7 +170,8 @@
       <fieldset>
         <legend>Examples</legend>
         <div class="button-row">
-          <button type="button" id="preset-roll">Default: rolling under the rotating magnet (as in the hardware video)</button>
+          <button type="button" id="preset-roll">Rolling: rotating uniform field (Hu et al.)</button>
+          <button type="button" id="preset-roll-video">Rolling: stage magnet as in the hardware video</button>
           <button type="button" data-preset="default">Magnet 50 mm below (at rest)</button>
           <button type="button" data-preset="cshape">"C" shape (Hu et al.)</button>
           <button type="button" data-preset="vshape">"V" shape (Hu et al.)</button>
@@ -285,11 +286,15 @@
           (this restarts from a flat sheet).</li>
         <li><strong>Sweep distance</strong> and <strong>Rotate pole</strong> play a slow magnet motion.
           Rotating the pole reshapes and tumbles the sheet in place; travel is not predicted in this slow mode.</li>
-        <li><strong>Default: rolling</strong> replays the hardware test with the dynamic model: the cube magnet
-          29.5 mm below the sheet turns and travels 4.57 mm per turn, and the sheet rolls along above it. The
-          stage motion is replayed about 10 times faster than in the recording (the sheet responds within
-          milliseconds). After 4 turns the simulator returns to the slow mode. Direct link:
+        <li><strong>Rolling: rotating uniform field</strong> plays rolling with the dynamic model as in Hu et
+          al.: a uniform 18.5 mT field turns steadily and the curled sheet rolls along the ground. Direct link:
           <code>?demo=roll</code>.</li>
+        <li><strong>Rolling: stage magnet as in the hardware video</strong> replays the hardware test: the cube
+          magnet 29.5 mm below the sheet turns and travels 4.57 mm per turn (about 10 times faster than in the
+          recording; the sheet responds within milliseconds). This motion is jerky in the model, and not because
+          of the floor contact: so close to the magnet the field is 30 to 60 mT, pulses twice per turn and pulls
+          the sheet down, so the sheet sticks and then snaps round. Direct link: <code>?demo=rollvideo</code>.
+          Both examples return to the slow mode after 4 turns.</li>
         <li><strong>Flip field (jump)</strong> reverses the field or the pole direction instantly and plays
           the resulting motion in slow motion with the dynamic model (inertia, ground contact, friction).
           Every jump starts with a short hold on the resting shape, then the first 6 ms (the snap and the

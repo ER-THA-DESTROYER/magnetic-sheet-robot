@@ -44,8 +44,16 @@ const LAUNCH = { hold: 1200, until: 6e-3, slow: 800, halfWidth: 3.5, height: 4 }
 // below the sheet's ground, starting this far to the +x side of the sheet, pole at 270 deg, turning
 // counter-clockwise while it travels perTurn mm per turn. The stage's 39 rpm is replayed `revs`
 // turns per second of simulated time (about 10 times faster; the sheet responds within milliseconds).
-const ROLL = { dist: 29.5, offset: 5.6, pole: 270, perTurn: 4.57, revs: 6.5, turns: 4, slow: 25, scale: 1.25, N: 16,
-  damping: 3e-4, tRamp: 0.03, tRest: 0.08 };
+// A second rolling example uses a rotating uniform field instead (rolling as in Hu et al.): there the
+// sheet turns evenly, while under the nearby stage magnet (30 to 60 mT, pulsing twice per turn, pulling
+// the sheet down) it sticks and then snaps round.
+const ROLLS = {
+  field: { kind: "uniform", bmag: 18.5, pole: 270, sense: -1, revs: 6.5, turns: 4, slow: 25, scale: 1, N: 16,
+    damping: 3e-4, tRamp: 0.03, tRest: 0.08 },
+  video: { kind: "magnet", dist: 29.5, offset: 5.6, pole: 270, sense: 1, perTurn: 4.57, revs: 6.5, turns: 4, slow: 25,
+    scale: 1.25, N: 16, damping: 3e-4, tRamp: 0.03, tRest: 0.08 },
+};
+let ROLL = ROLLS.field;
 const SELF_K = 1e6;                       // self-contact stiffness, as in the Python model
 $("h-readout").textContent = (WALL[2] * 1e3).toFixed(0);
 
@@ -163,7 +171,7 @@ function reset() {
 function showOrientation(deg, on = true) {
   $("view-magnet-g").setAttribute("transform", `rotate(${-deg})`);
   $("view-magnet").classList.toggle("off", !on);
-  const what = state.source === "magnet" ? "magnet pole" : `field ${state.bmag.toFixed(0)} mT`;
+  const what = state.source === "magnet" ? "magnet pole" : `field ${state.bmag.toFixed(1)} mT`;
   $("view-magnet-text").textContent = on ? `${what} at ${wrap180(deg).toFixed(0)}°` : "field off";
 }
 
@@ -299,7 +307,8 @@ document.querySelectorAll("[data-preset]").forEach((button) => {
 });
 $("reset").addEventListener("click", () => { stopPlaying(); traversal = false; reset(); view.viewRobot(); });
 $("preset-jump").addEventListener("click", () => startJump({ preset: true }));
-$("preset-roll").addEventListener("click", () => startRoll());
+$("preset-roll").addEventListener("click", () => startRoll({ kind: "field" }));
+$("preset-roll-video").addEventListener("click", () => startRoll({ kind: "video" }));
 $("flip").addEventListener("click", () => startJump({ preset: false }));
 $("view-robot").addEventListener("click", view.viewRobot);
 $("view-setup").addEventListener("click", view.viewSetup);
@@ -443,8 +452,12 @@ function renderJump() {
   const rolling = J.mode === "roll";
   const turns = rolling ? Math.min(J.t * ROLL.revs, ROLL.turns) : 0;
   if (rolling) {                           // the magnet controls follow the stage motion
-    state.offset = ROLL.offset + ROLL.perTurn * turns;
-    state.pole = wrap180(ROLL.pole + 360 * turns);
+    if (ROLL.kind === "magnet") {
+      state.offset = ROLL.offset + ROLL.perTurn * turns;
+      state.pole = wrap180(ROLL.pole + ROLL.sense * 360 * turns);
+    } else {
+      state.bdir = wrap180(ROLL.pole + ROLL.sense * 360 * turns);
+    }
     syncControls();
   }
   const fieldOn = J.t < J.onUntil;
@@ -479,7 +492,9 @@ function renderJump() {
     wall: traversal ? WALL.map((v) => v * 1e3) : null,
   });
   $("sim-status").textContent = rolling
-    ? `Rolling: the stage turns ${ROLL.revs} times per second of simulated time (about 10 times faster than the recording), shown ${ROLL.slow} times slower than that.`
+    ? (ROLL.kind === "magnet"
+      ? `Rolling: the stage turns ${ROLL.revs} times per second of simulated time (about 10 times faster than the recording), shown ${ROLL.slow} times slower than that.`
+      : `Rolling: a uniform ${ROLL.bmag} mT field turning ${ROLL.revs} times per second of simulated time, shown ${ROLL.slow} times slower than that.`)
     : J.t < LAUNCH.until
       ? `Launch in close-up: the first ${(LAUNCH.until * 1e3).toFixed(0)} ms, slowed down further.` : "";
   $("sim-status").classList.add("info");
@@ -487,11 +502,12 @@ function renderJump() {
   const rows = rolling ? [
     ["Simulated time", `${(J.t * 1e3).toFixed(0)} ms`],
     ["Playback", `${J.rate.toFixed(0)} × slower than simulated time`],
-    ["Magnet turns", turns.toFixed(2)],
-    ["Magnet travel", `${(ROLL.perTurn * turns).toFixed(2)} mm (${ROLL.perTurn} mm per turn)`],
+    [ROLL.kind === "magnet" ? "Magnet turns" : "Field turns", turns.toFixed(2)],
+    ...(ROLL.kind === "magnet" ? [["Magnet travel", `${(ROLL.perTurn * turns).toFixed(2)} mm (${ROLL.perTurn} mm per turn)`]] : []),
     ["Robot travel", `${travelNow.toFixed(2)} mm`],
     ["Robot travel per turn", turns > 0.25 ? `${(travelNow / turns).toFixed(2)} mm` : "..."],
-    ["Robot minus magnet", `${(cx - state.offset).toFixed(2)} mm (${(-ROLL.offset).toFixed(1)} at the start)`],
+    ...(ROLL.kind === "magnet"
+      ? [["Robot minus magnet", `${(cx - state.offset).toFixed(2)} mm (${(-ROLL.offset).toFixed(1)} at the start)`]] : []),
     ["Sheet", `${(sheet.L * 1e3).toFixed(2)} mm long, ${(sheet.t * 1e3).toFixed(3)} mm thick (size scale ${state.scale})`],
   ] : [
     ["Simulated time", `${(J.t * 1e3).toFixed(1)} ms`],
@@ -518,18 +534,26 @@ function renderJump() {
 }
 
 // Rolling under the rotating, travelling magnet (dynamic model, time-compressed stage motion).
-function startRoll({ pauseAt = null } = {}) {
+function startRoll({ pauseAt = null, kind = "field" } = {}) {
+  ROLL = ROLLS[kind];
   stopPlaying();
   jump = null;
   note = "";
   traversal = false;
-  Object.assign(state, DEFAULTS, { source: "magnet", side: "below", dist: ROLL.dist, offset: ROLL.offset,
-    pole: wrap180(ROLL.pole), scale: ROLL.scale, N: ROLL.N });
+  Object.assign(state, DEFAULTS, ROLL.kind === "magnet"
+    ? { source: "magnet", side: "below", dist: ROLL.dist, offset: ROLL.offset, pole: wrap180(ROLL.pole) }
+    : { source: "uniform", bmag: ROLL.bmag, bdir: wrap180(ROLL.pole) }, { scale: ROLL.scale, N: ROLL.N });
   syncControls();
   buildSheet();
   const terrain = makeTerrain({ K: P("ground_K") });
-  const magnet = (turns, strength = 1) => makeField({ type: "dipole", x: (ROLL.offset + ROLL.perTurn * turns) * 1e-3,
-    y: -ROLL.dist * 1e-3, moment: MOMENT * strength, angle: rad(ROLL.pole + 360 * turns) });
+  const R = ROLL;
+  const magnet = (turns, strength = 1) => {
+    const angle = rad(R.pole + R.sense * 360 * turns);
+    return R.kind === "magnet"
+      ? makeField({ type: "dipole", x: (R.offset + R.perTurn * turns) * 1e-3, y: -R.dist * 1e-3,
+        moment: MOMENT * strength, angle })
+      : makeField({ type: "uniform", Bx: R.bmag * 1e-3 * strength * Math.cos(angle), By: R.bmag * 1e-3 * strength * Math.sin(angle) });
+  };
   // bring the magnet's pull on over tRamp and let the sheet settle with friction
   const rest = simulate(sheet, (t) => magnet(0, Math.min(1, t / ROLL.tRamp)), flatStart(), ROLL.tRest,
     { terrain, g: P("g"), jointDamping: ROLL.damping, recordDt: 1e-2, selfK: SELF_K });
@@ -562,9 +586,10 @@ function finishRoll() {
     q = end;
     applied = targetOf();
   }
-  note = `Rolling finished after ${ROLL.turns} magnet turns: the robot travelled ${travel.toFixed(1)} mm `
-    + `(${(travel / ROLL.turns).toFixed(2)} mm per turn), the magnet ${(ROLL.perTurn * ROLL.turns).toFixed(1)} mm `
-    + `(${ROLL.perTurn} mm per turn). Back in the slow mode at the new position.`;
+  note = `Rolling finished after ${ROLL.turns} turns: the robot travelled ${travel.toFixed(1)} mm `
+    + `(${(travel / ROLL.turns).toFixed(2)} mm per turn)`
+    + (ROLL.kind === "magnet" ? `, the magnet ${(ROLL.perTurn * ROLL.turns).toFixed(1)} mm (${ROLL.perTurn} mm per turn)` : "")
+    + ". Back in the slow mode at the new position.";
   render();
 }
 
@@ -600,10 +625,11 @@ reset();
   if (slow >= 1) slowMotion = slow;
   // for checking: launchslow=<factor> for the close-up phase, turns=<magnet turns> for the rolling example
   if (Number(query.get("launchslow")) >= 1) LAUNCH.slow = Number(query.get("launchslow"));
-  if (Number(query.get("turns")) > 0) ROLL.turns = Number(query.get("turns"));
+  if (Number(query.get("turns")) > 0) for (const r of Object.values(ROLLS)) r.turns = Number(query.get("turns"));
   const pauseAt = pause > 0 ? pause / 1e3 : null;
   if (demo === "jump" || demo === "flip") startJump({ preset: demo === "jump", pauseAt });
-  if (demo === "roll") startRoll({ pauseAt });
+  if (demo === "roll") startRoll({ pauseAt, kind: "field" });
+  if (demo === "rollvideo") startRoll({ pauseAt, kind: "video" });
   if (demo === "rotate") togglePlay("rotate", $("play-rotate"));   // the slow Rotate pole animation
   if (demo) $("sim").scrollIntoView();
 }
