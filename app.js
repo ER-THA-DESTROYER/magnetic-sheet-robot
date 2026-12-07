@@ -62,12 +62,12 @@ $("h-readout").textContent = (WALL[2] * 1e3).toFixed(0);
 
 // -------------------------------------------------------------------- state
 const DEFAULTS = {
-  source: "magnet", side: "below", dist: 50, offset: 0, pole: 90, bmag: 18.5, bdir: -135,
+  source: "uniform", side: "below", dist: 50, offset: 0, pole: 90, bmag: 18.5, bdir: -135,
   profile: "harmonic", beta: 45, turns: 1, uangle: 0, sega: 90, segb: -90, split: 0.5,
   E: P("E") / 1e3, M: P("M") / 1e3, N: 40, scale: 1,
 };
 const PRESETS = {
-  default: {},
+  default: { source: "magnet" },
   cshape: { source: "uniform", bmag: 18.5, bdir: -135 },
   vshape: { source: "uniform", bmag: 18.5, bdir: 45 },
 };
@@ -544,6 +544,9 @@ function liveTurn(deg, extraTurns = 0) {
     const startX = meanX(q);
     jump = {
       mode: "live", key, startX, lastX: startX * 1e3, angle: applied[key], target: applied[key],
+      // a fixed cube magnet pulls the sheet back toward itself, so the magnet travels with the robot
+      // (as the stage does in the hardware): its offset from the robot stays what it was at the start
+      rel: state.offset - startX * 1e3,
       dt: stableStep(sheet, q, terrain, 0.4, SELF_K),
       dyn: makeDynamics(sheet, { terrain, g: P("g"), jointDamping: LIVE.damping, selfK: SELF_K }),
       q: Float64Array.from(q), v: new Float64Array(sheet.N + 2),
@@ -568,6 +571,7 @@ function liveFrame(now) {
   const base = targetOf();
   let done = 0;
   while (done < steps && !(done % 16 === 0 && performance.now() - began > 14)) {
+    if (done % 16 === 0 && state.source === "magnet") base.offset = state.offset = meanX(J.q) * 1e3 + J.rel;
     J.angle = turnToward(J.angle, J.target, LIVE.revs * 360 * J.dt);
     const info = J.dyn.step(J.q, J.v, makeField(fieldSpec({ ...base, [J.key]: J.angle })), J.dt);
     J.t += J.dt;
@@ -606,7 +610,8 @@ function renderLive() {
   });
   const behind = Math.abs(J.target - J.angle);
   $("sim-status").textContent = `Dynamic model: the ${state.source === "magnet" ? "pole" : "field"} follows the square magnet at up to `
-    + `${LIVE.revs} turns per second of simulated time, shown about ${LIVE.slow} times slower. Keep turning it to roll the sheet.`;
+    + `${LIVE.revs} turns per second of simulated time, shown about ${LIVE.slow} times slower. Keep turning it to roll the sheet.`
+    + (state.source === "magnet" ? " The magnet travels along with the robot." : "");
   $("sim-status").classList.add("info");
   const rows = [
     ["Simulated time", `${(J.t * 1e3).toFixed(0)} ms`],
@@ -614,6 +619,7 @@ function renderLive() {
     [state.source === "magnet" ? "Pole direction now" : "Field direction now",
       `${wrap180(J.angle).toFixed(0)}°${behind > 0.5 ? ` (${behind.toFixed(0)}° still to turn)` : ""}`],
     ["Robot travel since the start line", `${(cx - J.startX * 1e3).toFixed(2)} mm`],
+    ...(state.source === "magnet" ? [["Magnet position", `${state.offset.toFixed(2)} mm (travels with the robot)`]] : []),
     ["State", "dynamic model, in motion"],
   ];
   $("readout").replaceChildren(...rows.flatMap(([k, v]) => {
@@ -633,6 +639,7 @@ function finishLive() {
   const end = Float64Array.from(J.q);
   const travel = (meanX(end) - J.startX) * 1e3;
   state[J.key] = wrap180(Math.round(J.angle));
+  if (state.source === "magnet") state.offset = meanX(end) * 1e3 + J.rel;
   syncControls();
   q = end;
   OPTIONS.holdCentroidX = meanX(end);
