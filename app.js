@@ -5,6 +5,7 @@ import {
   solveStatics, stableStep, turnToward,
 } from "./sim.js";
 import { createView } from "./view.js";
+import { BAUD, fakeStreamText, makeLineSplitter, makeMagnetTracker, parseLine } from "./serial.js";
 
 const $ = (id) => document.getElementById(id);
 const rad = (deg) => (deg * Math.PI) / 180;
@@ -57,6 +58,11 @@ let ROLL = ROLLS.field;
 // Turning the square magnet by hand runs the dynamic model: the field direction follows the control at
 // up to `revs` turns per second of simulated time, shown `slow` times slower, so the sheet rolls and travels.
 const LIVE = { revs: 6.5, slow: 25, damping: 3e-4 };
+// Live motor stream (Arduino over USB, or the built-in test stream): the cube magnet below the plate
+// follows the logged stage position and rotation. The sheet responds within milliseconds, so the
+// model runs `compress` times less simulated time than real time and still keeps up (the offline
+// video comparison uses 20). depth and offset are the values estimated from the 12/3 video.
+const HW = { compress: 10, depth: 29.5, offset: 5.6, pole: 90, N: 16, scale: 1.25 };
 const SELF_K = 1e6;                       // self-contact stiffness, as in the Python model
 $("h-readout").textContent = (WALL[2] * 1e3).toFixed(0);
 
@@ -269,6 +275,7 @@ $("sim-controls").addEventListener("input", (event) => {
 
 // square magnet control: drag to turn, or arrow keys
 function setDirection(deg) {
+  if (jump?.hw) return;                    // the motor stream is driving the magnet
   stopPlaying();
   if (jump && jump.mode !== "live") cancelJump();
   note = "";
@@ -540,6 +547,17 @@ function liveTurn(deg, extraTurns = 0) {
       goToState();
       return;
     }
+    startLive();
+  }
+  const J = jump;
+  J.target += wrap180(deg - wrap180(J.target)) + 360 * extraTurns;   // the short way round, turns add up
+  state[key] = deg;
+  syncControls();
+}
+
+function startLive() {
+  const key = dialKey();
+  {
     const terrain = makeTerrain({ K: P("ground_K"), walls: traversal ? [WALL] : [] });
     const startX = meanX(q);
     jump = {
@@ -555,23 +573,112 @@ function liveTurn(deg, extraTurns = 0) {
     };
     requestAnimationFrame(liveFrame);
   }
-  const J = jump;
-  J.target += wrap180(deg - wrap180(J.target)) + 360 * extraTurns;   // the short way round, turns add up
-  state[key] = deg;
-  syncControls();
 }
+
+// ------------------------------------------------------------ live motor stream (see serial.js)
+let stream = null;        // { kind, stop(), rows, skipped, latest }
+
+function setStreamStatus(text) { $("live-status").textContent = text; }
+
+async function startStream(kind) {
+  stopStream();
+  stopPlaying();
+  jump = null;
+  note = "";
+  traversal = false;
+  Object.assign(state, DEFAULTS, { source: "magnet", side: "below", dist: HW.depth, offset: HW.offset, pole: HW.pole,
+    N: HW.N, scale: HW.scale });
+  syncControls();
+  reset();
+  const S = { kind, rows: 0, skipped: 0, latest: null, stop: () => {} };
+  const split = makeLineSplitter();
+  const tracker = makeMagnetTracker({ rpmScale: Number($("live-rpm-scale").value) || 1 });
+  let columns = null;
+  const feed = (text) => {
+    if (stream !== S) return;
+    for (const line of split(text)) {
+      const parsed = parseLine(line, columns);
+      if (!parsed) { S.skipped += 1; continue; }
+      if (parsed.header) { columns = parsed.header; continue; }
+      S.latest = tracker(parsed.row);
+      S.rows += 1;
+    }
+    if (!jump && S.latest) {             // first data: start the dynamic model from the resting shape
+      startLive();
+      jump.hw = { offset0: state.offset, pole0: state.pole, offset: state.offset };
+    } else if (S.latest && !jump?.hw) {
+      stopStream("Stopped: another control was used.");   // the user took over
+    }
+  };
+  if (kind === "fake") {
+    const began = performance.now();
+    let sent = 0;
+    const timer = setInterval(() => {
+      const elapsed = performance.now() - began;
+      feed(fakeStreamText(sent, elapsed));
+      sent = elapsed;
+    }, 50);
+    S.stop = () => clearInterval(timer);
+    stream = S;
+    setStreamStatus("Test stream running (made-up data, no hardware).");
+    return;
+  }
+  if (!("serial" in navigator)) {
+    setStreamStatus("This browser cannot read USB serial ports. Use Chrome or Edge on a laptop or desktop.");
+    return;
+  }
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: BAUD });
+    const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+    let open = true;
+    S.stop = () => { open = false; reader.cancel().catch(() => {}).then(() => port.close()).catch(() => {}); };
+    stream = S;
+    setStreamStatus(`Connected at ${BAUD} baud, waiting for the header line (time_ms,x_mm,...). Reset the Arduino if nothing arrives.`);
+    while (open) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      feed(value);
+    }
+  } catch (error) {
+    setStreamStatus(`Could not read the port: ${error.message} (is the Arduino Serial Monitor still open?)`);
+  }
+  if (stream === S) stopStream("The port closed.");
+}
+
+function stopStream(message = "Not connected.") {
+  if (!stream) return;
+  const S = stream;
+  stream = null;
+  S.stop();
+  if (jump?.hw) finishLive();
+  setStreamStatus(message);
+}
+$("live-connect").addEventListener("click", () => startStream("serial"));
+$("live-fake").addEventListener("click", () => startStream("fake"));
+$("live-stop").addEventListener("click", () => stopStream());
 
 function liveFrame(now) {
   const J = jump;
   if (!J || J.mode !== "live" || J.stopped) return;
   const real = J.lastFrame === null ? 16 : Math.min(now - J.lastFrame, 50);
   J.lastFrame = now;
-  const steps = Math.max(1, Math.round(real / 1e3 / LIVE.slow / J.dt));
+  const steps = Math.max(1, Math.round(real / 1e3 / (J.hw ? HW.compress : LIVE.slow) / J.dt));
   const began = performance.now();
   const base = targetOf();
   let done = 0;
+  // motor stream: the magnet moves evenly, over this frame, to the newest logged position and angle
+  const latest = J.hw && stream?.latest;
+  const dAngle = latest ? (J.hw.pole0 + latest.angleDeg - J.angle) / steps : 0;
+  const dOffset = latest ? (J.hw.offset0 + latest.xMm - J.hw.offset) / steps : 0;
   while (done < steps && !(done % 16 === 0 && performance.now() - began > 14)) {
-    if (done % 16 === 0 && state.source === "magnet") base.offset = state.offset = meanX(J.q) * 1e3 + J.rel;
+    if (J.hw) {
+      J.angle += dAngle;
+      J.target = J.angle;
+      base.offset = J.hw.offset += dOffset;
+    } else if (done % 16 === 0 && state.source === "magnet") {
+      base.offset = state.offset = meanX(J.q) * 1e3 + J.rel;
+    }
     J.angle = turnToward(J.angle, J.target, LIVE.revs * 360 * J.dt);
     const info = J.dyn.step(J.q, J.v, makeField(fieldSpec({ ...base, [J.key]: J.angle })), J.dt);
     J.t += J.dt;
@@ -579,6 +686,12 @@ function liveFrame(now) {
     done += 1;
   }
   J.rate = real / 1e3 / (done * J.dt);
+  if (J.hw) {
+    state.offset = J.hw.offset;
+    state.pole = wrap180(Math.round(J.angle));
+    syncControls();
+    J.quiet = 0;                           // runs until the stream is stopped
+  }
   const cx = renderLive();
   if (!Number.isFinite(cx) || Math.abs(cx) > 55) {
     J.stopped = true;
@@ -609,6 +722,32 @@ function renderLive() {
     startX: J.startX * 1e3,
   });
   const behind = Math.abs(J.target - J.angle);
+  if (J.hw) {
+    const L = stream?.latest;
+    $("sim-status").textContent = stream?.kind === "fake"
+      ? "Test stream (made-up motor data, no hardware): the magnet follows the stream and the model responds."
+      : "Live from the Arduino: the magnet follows the motor log and the model responds.";
+    $("sim-status").classList.add("info");
+    const rows = [
+      ["Lines read", `${stream?.rows ?? 0} (${stream?.skipped ?? 0} skipped)`],
+      ["Log time", L ? `${(L.tMs / 1e3).toFixed(1)} s` : "..."],
+      ["Stage travel (log)", L ? `${L.xMm.toFixed(2)} mm` : "..."],
+      ["Magnet rotation (log)", L ? `${(L.angleDeg / 360).toFixed(2)} turns, from the ${L.angleSource === "encoder" ? "encoder angle" : "logged speed"}` : "..."],
+      ["Event", L?.event || "none"],
+      ["Simulated robot travel", `${(cx - J.startX * 1e3).toFixed(2)} mm`],
+      ["Robot minus magnet", `${(cx - J.hw.offset).toFixed(2)} mm`],
+      ["Model time per real second", `${(1e3 / J.rate).toFixed(0)} ms (target ${(1e3 / HW.compress).toFixed(0)})`],
+      ["State", "dynamic model, driven by the stream"],
+    ];
+    $("readout").replaceChildren(...rows.flatMap(([k, v]) => {
+      const dt = document.createElement("dt");
+      dt.textContent = k;
+      const dd = document.createElement("dd");
+      dd.textContent = v;
+      return [dt, dd];
+    }));
+    return cx;
+  }
   $("sim-status").textContent = `Dynamic model: the ${state.source === "magnet" ? "pole" : "field"} follows the square magnet at up to `
     + `${LIVE.revs} turns per second of simulated time, shown about ${LIVE.slow} times slower. Keep turning it to roll the sheet.`
     + (state.source === "magnet" ? " The magnet travels along with the robot." : "");
@@ -639,7 +778,7 @@ function finishLive() {
   const end = Float64Array.from(J.q);
   const travel = (meanX(end) - J.startX) * 1e3;
   state[J.key] = wrap180(Math.round(J.angle));
-  if (state.source === "magnet") state.offset = meanX(end) * 1e3 + J.rel;
+  if (state.source === "magnet" && !J.hw) state.offset = meanX(end) * 1e3 + J.rel;
   syncControls();
   q = end;
   OPTIONS.holdCentroidX = meanX(end);
@@ -756,6 +895,7 @@ reset();
     reset();
     liveTurn(state[dialKey()], -(Number(query.get("turns")) || 2));
   }
+  if (demo === "stream") startStream("fake");            // the built-in test stream
   if (demo === "rotate") togglePlay("rotate", $("play-rotate"));   // the slow Rotate pole animation
   if (demo) $("sim").scrollIntoView();
 }

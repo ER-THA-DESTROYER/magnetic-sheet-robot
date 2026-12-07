@@ -183,6 +183,25 @@
           <button type="button" id="flip" title="Reverse the field or pole direction instantly and play the motion">Flip field (jump)</button>
         </div>
       </fieldset>
+      <fieldset>
+        <legend>Live from the Arduino</legend>
+        <div class="button-row">
+          <button type="button" id="live-connect">Connect Arduino (USB)</button>
+          <button type="button" id="live-fake">Play test stream (no hardware)</button>
+          <button type="button" id="live-stop">Stop</button>
+        </div>
+        <label>Rotation speed correction (measured / logged)
+          <input type="number" id="live-rpm-scale" value="1" min="0.1" max="3" step="0.005" style="width:6em"></label>
+        <p class="small" id="live-status">Not connected.</p>
+        <p class="small">The page reads the motor log from the Arduino as it is printed (115200 baud, lines
+          <code>time_ms,x_mm,y_mm,spin_cmd,spin_rpm,spin_dir,event</code>, with an <code>angle_deg</code> column
+          if there is an encoder) and moves the cube magnet in the model the same way. Needs Chrome or Edge on
+          the computer the Arduino is plugged into, with the Arduino Serial Monitor closed. Without an
+          <code>angle_deg</code> column the rotation is integrated from the logged speed times the correction
+          above (0.635 for the 12/3 run). Assumed here: magnet 29.5 mm below the plate, pole pointing up at the
+          start, robot 5.6 mm behind the magnet, sheet size scale 1.25. The test stream is made-up data in the
+          same format. Not yet tried on the real hardware.</p>
+      </fieldset>
 
       <fieldset>
         <legend>Actuation</legend>
