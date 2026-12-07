@@ -2,7 +2,7 @@
 // view (view.js) and the readouts. All shapes shown are simulation output.
 import {
   cubeMoment, diagnose, makeDynamics, makeField, makeProfile, makeSheet, makeTerrain, nodePositions, simulate,
-  solveStatics, stableStep,
+  solveStatics, stableStep, turnToward,
 } from "./sim.js";
 import { createView } from "./view.js";
 
@@ -54,6 +54,9 @@ const ROLLS = {
     damping: 3e-4, tRamp: 0.03, tRest: 0.08 },
 };
 let ROLL = ROLLS.field;
+// Turning the square magnet by hand runs the dynamic model: the field direction follows the control at
+// up to `revs` turns per second of simulated time, shown `slow` times slower, so the sheet rolls and travels.
+const LIVE = { revs: 6.5, slow: 25, damping: 3e-4 };
 const SELF_K = 1e6;                       // self-contact stiffness, as in the Python model
 $("h-readout").textContent = (WALL[2] * 1e3).toFixed(0);
 
@@ -267,11 +270,9 @@ $("sim-controls").addEventListener("input", (event) => {
 // square magnet control: drag to turn, or arrow keys
 function setDirection(deg) {
   stopPlaying();
-  cancelJump();
+  if (jump && jump.mode !== "live") cancelJump();
   note = "";
-  state[dialKey()] = wrap180(Math.round(deg));
-  syncControls();
-  goToState();
+  liveTurn(wrap180(Math.round(deg)));
 }
 {
   const dial = $("dial");
@@ -347,10 +348,12 @@ $("play-rotate").addEventListener("click", (e) => togglePlay("rotate", e.current
 // instantly from the current resting state.
 function cancelJump() {
   if (!jump) return;
+  if (jump.mode === "live") { finishLive(); return; }   // keep the position the sheet has rolled to
   reset();   // the sheet may be in mid-air: start again from flat at the current settings
 }
 
 function startJump({ preset, pauseAt = null }) {
+  if (jump?.mode === "live") finishLive();
   stopPlaying();
   if (jump) reset();
   note = "";
@@ -526,6 +529,122 @@ function renderJump() {
   return { low, cx, cy };
 }
 
+// ------------------------------------------- turning the square magnet by hand (dynamic model)
+// `deg` is the new direction on the control; `extraTurns` adds whole turns (used by ?demo=dial).
+function liveTurn(deg, extraTurns = 0) {
+  const key = dialKey();
+  if (!jump) {
+    if (last.airborne || !Number.isFinite(last.energy)) {    // no resting state to start from
+      state[key] = deg;
+      syncControls();
+      goToState();
+      return;
+    }
+    const terrain = makeTerrain({ K: P("ground_K"), walls: traversal ? [WALL] : [] });
+    const startX = meanX(q);
+    jump = {
+      mode: "live", key, startX, lastX: startX * 1e3, angle: applied[key], target: applied[key],
+      dt: stableStep(sheet, q, terrain, 0.4, SELF_K),
+      dyn: makeDynamics(sheet, { terrain, g: P("g"), jointDamping: LIVE.damping, selfK: SELF_K }),
+      q: Float64Array.from(q), v: new Float64Array(sheet.N + 2),
+      t: 0, quiet: 0, lastFrame: null, rate: LIVE.slow, stopped: false,
+      restEnergy: 1e-4 * sheet.rho * sheet.A * sheet.L * P("g") * sheet.t,
+    };
+    requestAnimationFrame(liveFrame);
+  }
+  const J = jump;
+  J.target += wrap180(deg - wrap180(J.target)) + 360 * extraTurns;   // the short way round, turns add up
+  state[key] = deg;
+  syncControls();
+}
+
+function liveFrame(now) {
+  const J = jump;
+  if (!J || J.mode !== "live" || J.stopped) return;
+  const real = J.lastFrame === null ? 16 : Math.min(now - J.lastFrame, 50);
+  J.lastFrame = now;
+  const steps = Math.max(1, Math.round(real / 1e3 / LIVE.slow / J.dt));
+  const began = performance.now();
+  const base = targetOf();
+  let done = 0;
+  while (done < steps && !(done % 16 === 0 && performance.now() - began > 14)) {
+    J.angle = turnToward(J.angle, J.target, LIVE.revs * 360 * J.dt);
+    const info = J.dyn.step(J.q, J.v, makeField(fieldSpec({ ...base, [J.key]: J.angle })), J.dt);
+    J.t += J.dt;
+    J.quiet = info.T < J.restEnergy && J.angle === J.target ? J.quiet + J.dt : 0;
+    done += 1;
+  }
+  J.rate = real / 1e3 / (done * J.dt);
+  const cx = renderLive();
+  if (!Number.isFinite(cx) || Math.abs(cx) > 55) {
+    J.stopped = true;
+    $("sim-status").textContent = "The sheet left the simulated area. Press Reset.";
+  } else if (J.quiet > 0.01) {
+    finishLive();
+  } else {
+    requestAnimationFrame(liveFrame);
+  }
+}
+
+function renderLive() {
+  const J = jump;
+  const mm = nodePositions(sheet, J.q).map(([x, y]) => [x * 1e3, y * 1e3]);
+  const cx = mm.reduce((sum, p) => sum + p[0], 0) / mm.length;
+  const spec = fieldSpec({ ...targetOf(), [J.key]: J.angle });
+  if (Number.isFinite(cx)) view.pan(cx - J.lastX);       // the camera moves with the robot, keeping its angle
+  J.lastX = cx;
+  showOrientation(wrap180(J.angle), state.source === "magnet" || state.bmag > 0);
+  view.update({
+    nodes: mm, width: sheet.w * 1e3, thickness: sheet.t * 1e3,
+    mAngles: Array.from(sheet.phiMid, (phi, i) => phi + J.q[2 + i]),
+    showM: $("show-m").checked,
+    magnet: state.source === "magnet"
+      ? { x: spec.x * 1e3, y: spec.y * 1e3, angle: spec.angle, side: P("magnet_side") * 1e3 } : null,
+    uniform: state.source === "uniform" && state.bmag > 0 ? { angle: rad(J.angle) } : null,
+    wall: traversal ? WALL.map((v) => v * 1e3) : null,
+    startX: J.startX * 1e3,
+  });
+  const behind = Math.abs(J.target - J.angle);
+  $("sim-status").textContent = `Dynamic model: the ${state.source === "magnet" ? "pole" : "field"} follows the square magnet at up to `
+    + `${LIVE.revs} turns per second of simulated time, shown about ${LIVE.slow} times slower. Keep turning it to roll the sheet.`;
+  $("sim-status").classList.add("info");
+  const rows = [
+    ["Simulated time", `${(J.t * 1e3).toFixed(0)} ms`],
+    ["Playback", `${J.rate.toFixed(0)} × slower than simulated time`],
+    [state.source === "magnet" ? "Pole direction now" : "Field direction now",
+      `${wrap180(J.angle).toFixed(0)}°${behind > 0.5 ? ` (${behind.toFixed(0)}° still to turn)` : ""}`],
+    ["Robot travel since the start line", `${(cx - J.startX * 1e3).toFixed(2)} mm`],
+    ["State", "dynamic model, in motion"],
+  ];
+  $("readout").replaceChildren(...rows.flatMap(([k, v]) => {
+    const dt = document.createElement("dt");
+    dt.textContent = k;
+    const dd = document.createElement("dd");
+    dd.textContent = v;
+    return [dt, dd];
+  }));
+  return cx;
+}
+
+// the sheet has come to rest (or another control was used): hand its position back to the slow mode
+function finishLive() {
+  const J = jump;
+  jump = null;
+  const end = Float64Array.from(J.q);
+  const travel = (meanX(end) - J.startX) * 1e3;
+  state[J.key] = wrap180(Math.round(J.angle));
+  syncControls();
+  q = end;
+  OPTIONS.holdCentroidX = meanX(end);
+  applied = targetOf();
+  if (!solveAt(targetOf())) {
+    q = end;
+    applied = targetOf();
+  }
+  note = Math.abs(travel) > 0.05 ? `At rest. The robot travelled ${travel.toFixed(1)} mm while the square magnet was turned.` : "";
+  render();
+}
+
 // Rolling under the rotating, travelling magnet (dynamic model, time-compressed stage motion).
 function startRoll({ pauseAt = null, kind = "field" } = {}) {
   ROLL = ROLLS[kind];
@@ -623,6 +742,13 @@ reset();
   const pauseAt = pause > 0 ? pause / 1e3 : null;
   if (demo === "jump" || demo === "flip") startJump({ preset: demo === "jump", pauseAt });
   if (demo === "roll") startRoll({ pauseAt, kind: "field" });
+  // for checking: turn the square magnet by `turns` turns (default 2) with the uniform field
+  if (demo === "dial") {
+    if (query.get("source") !== "magnet") Object.assign(state, PRESETS.cshape);
+    syncControls();
+    reset();
+    liveTurn(state[dialKey()], -(Number(query.get("turns")) || 2));
+  }
   if (demo === "rotate") togglePlay("rotate", $("play-rotate"));   // the slow Rotate pole animation
   if (demo) $("sim").scrollIntoView();
 }

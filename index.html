@@ -210,7 +210,9 @@
             <span id="dial-label">Pole direction</span> <output id="dial-out"></output>
             <p class="small">Drag the square magnet to turn it, or focus it and use the arrow keys
               (Shift for 15 degree steps). Red is the north pole; the arrow is the direction the pole
-              or the field points, measured from the travel direction.</p>
+              or the field points, measured from the travel direction. Turning it runs the dynamic model
+              with ground friction, so the sheet rolls and travels: keep turning it round to keep rolling.
+              The field follows at up to 6.5 turns per second of simulated time, shown about 25 times slower.</p>
           </div>
           <svg id="dial" viewBox="-50 -50 100 100" role="slider" tabindex="0" aria-labelledby="dial-label"
                aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0">

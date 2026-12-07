@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { makeField, makeProfile, makeSheet, makeTerrain, nodePositions, selfCrossings, simulate, stableStep } from "../sim.js";
+import { makeField, makeProfile, makeSheet, makeTerrain, nodePositions, selfCrossings, simulate, stableStep, turnToward } from "../sim.js";
 
 const ref = JSON.parse(readFileSync(new URL("../data/reference_dynamics.json", import.meta.url)));
 const rad = (deg) => (deg * Math.PI) / 180;
@@ -131,4 +131,11 @@ test("jump from the flat resting sheet clears the 10 mm wall as in the Python st
   assert.ok(Math.abs(peak * 1e3 - 23.0) < 0.5, `peak clearance ${(peak * 1e3).toFixed(2)} mm`);
   assert.ok(Math.min(...end) > wall[1], "rests beyond the wall");
   assert.ok(Math.abs((end.reduce((a, b) => a + b, 0) / end.length) * 1e3 - 15.9) < 1.0, "rests where Python does");
+});
+
+test("turnToward moves an angle toward its target by at most the given step", () => {
+  assert.equal(turnToward(10, 100, 30), 40);
+  assert.equal(turnToward(10, -100, 30), -20);
+  assert.equal(turnToward(90, 100, 30), 100);
+  assert.equal(turnToward(100, 100, 30), 100);
 });

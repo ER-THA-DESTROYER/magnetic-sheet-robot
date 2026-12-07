@@ -703,3 +703,9 @@ export function simulate(sheet, fieldAt, q0, tEnd, options = {}) {
   }
   return out;
 }
+
+// move an angle toward a target by at most maxStep (same units; used to turn the field at a limited rate)
+export function turnToward(angle, target, maxStep) {
+  const d = target - angle;
+  return Math.abs(d) <= maxStep ? target : angle + Math.sign(d) * maxStep;
+}

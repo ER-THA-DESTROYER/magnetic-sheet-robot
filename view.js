@@ -259,5 +259,11 @@ export function createView(container) {
     renderer.render(scene, camera);
   });
 
-  return { update, viewRobot, viewSetup, viewJump };
+  // shift the camera sideways with the robot, keeping the viewing angle the user chose
+  function pan(dx) {
+    camera.position.x += dx;
+    controls.target.x += dx;
+  }
+
+  return { update, viewRobot, viewSetup, viewJump, pan };
 }
