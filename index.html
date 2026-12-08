@@ -72,7 +72,83 @@
 <section id="modeling">
   <h2>3. Modeling &amp; simulation</h2>
 
-  <h3>Model</h3>
+  <h3>The model in plain terms</h3>
+  <p>The real robot is a continuous elastic sheet. It bends easily, barely stretches, and bends the same
+    way across its whole width, so a side view is enough to describe it. The model cuts the sheet's
+    length into <em>N</em> equal rigid links joined by torsional springs (16 links in this page's
+    simulator, 24 to 40 in the Python reference). The unknowns are the position of the first joint and
+    one angle per link: <em>N</em> + 2 numbers in place of a full finite element mesh.</p>
+  <figure>
+    <svg viewBox="0 0 520 170" role="img" style="width:100%;max-width:640px;height:auto"
+      aria-label="Side view of the sheet as eight rigid links joined by torsional springs, each link with its own magnetization direction, in an applied field">
+      <defs>
+        <marker id="mdl-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/>
+        </marker>
+        <marker id="mdl-arrow-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#0e7490"/>
+        </marker>
+      </defs>
+      <line x1="20" y1="157.0" x2="500" y2="157.0" stroke="#9aa5b1" stroke-width="1.5"/>
+      <polyline points="62.0,80.2 104.6,110.0 151.7,132.0 202.0,145.5 253.8,150.0 305.6,145.5 355.8,132.0 402.9,110.0 445.5,80.2" fill="none" stroke="#1b2430" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+      <line x1="69.0" y1="104.3" x2="97.6" y2="86.0" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+      <line x1="127.4" y1="138.0" x2="128.9" y2="104.0" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+      <line x1="190.3" y1="149.1" x2="163.4" y2="128.4" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+      <line x1="244.1" y1="142.6" x2="211.6" y2="152.8" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+      <line x1="284.8" y1="131.5" x2="274.5" y2="163.9" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+      <line x1="320.3" y1="125.3" x2="341.0" y2="152.2" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+      <line x1="362.4" y1="121.8" x2="396.3" y2="120.3" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+      <line x1="415.1" y1="109.5" x2="433.3" y2="80.8" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+      <circle cx="104.6" cy="110.0" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+      <circle cx="151.7" cy="132.0" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+      <circle cx="202.0" cy="145.5" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+      <circle cx="253.8" cy="150.0" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+      <circle cx="305.6" cy="145.5" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+      <circle cx="355.8" cy="132.0" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+      <circle cx="402.9" cy="110.0" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+      <g font-size="13" font-family="system-ui, sans-serif">
+        <line x1="151.7" y1="124" x2="165" y2="50" stroke="#0b6e99" stroke-width="1"/>
+        <text x="120" y="44" fill="#0b6e99">torsional spring, k = EI/Δs</text>
+        <line x1="253.8" y1="141" x2="262" y2="84" stroke="#5b6776" stroke-width="1"/>
+        <text x="236" y="78" fill="#1b2430">joint</text>
+        <line x1="379" y1="115" x2="372" y2="50" stroke="#5b6776" stroke-width="1"/>
+        <text x="330" y="44" fill="#1b2430">rigid link</text>
+        <text x="22" y="72" fill="#c2410c">magnetization</text>
+        <line x1="440" y1="20" x2="495" y2="20" stroke="#0e7490" stroke-width="2.5" marker-end="url(#mdl-arrow-b)"/>
+        <text x="440" y="38" fill="#0e7490">field B</text>
+        <text x="22" y="152" fill="#5b6776">ground</text>
+      </g>
+    </svg>
+    <figcaption>Side view of the model, drawn with 8 links. Dark bars: rigid links. Circles: joints,
+      each with a torsional spring. Orange arrows: the magnetization of each link, which is fixed in
+      the material and turns with the link; along the sheet it makes one full turn.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>The springs are the sheet's bending stiffness.</strong> Each joint spring has stiffness
+      <em>k</em> = <em>EI</em>/Δ<em>s</em> (Young's modulus times the second moment of area, divided by
+      the link length), so the chain is a beam cut into pieces. With more links it approaches the
+      continuous beam. The links themselves cannot stretch.</li>
+    <li><strong>Each link is a small magnet.</strong> The applied field tries to turn every link until
+      its magnetization lines up with the field (a couple, <strong>m</strong> × <strong>B</strong>).
+      The magnetization points a different way on each link, so the links are turned by different
+      amounts, and that difference is what bends the sheet into its shapes.</li>
+    <li><strong>A field that changes in space also pulls.</strong> Near the cube magnet the field is
+      stronger on one side of a link than the other, so each link is also pulled toward the stronger
+      field (a force, (<strong>m</strong> · ∇)<strong>B</strong>). A uniform field gives no net
+      force, only couples.</li>
+    <li><strong>Other loads.</strong> Gravity on each link; the ground and the wall push back on any
+      joint that presses into them, with friction along the surface; the sheet pushes on itself where
+      it would otherwise pass through itself; a small damping acts at the joints.</li>
+  </ul>
+  <p>The same chain is solved in two ways. For a magnet or field that changes slowly, the model adds up
+    the energy stored in the springs, the magnetic energy, the gravitational energy and the contact
+    energy, and finds the shape with the lowest total (<strong>statics</strong>). For rolling, jumping
+    and turning the magnet by hand, each link is given its mass and rotary inertia and Newton's
+    equations are stepped forward in time (<strong>dynamics</strong>).</p>
+  <p>What the model leaves out is listed under "Assumptions and operating limits" below, and the tests
+    it passes under "Numerical method and checks".</p>
+
+  <h3>Model equations</h3>
   <p>The sheet is modeled in its bending plane as a chain of <em>N</em> rigid links joined by torsional
     springs, a discretized elastica (the reduced-order form allowed by the project description, and the
     discrete version of the beam equation Hu et al. solve, their SI Eq. S3.2). Link <em>i</em> has angle
@@ -97,11 +173,16 @@
   <h3>Assumptions and operating limits</h3>
   <ul>
     <li>Planar bending only; the sheet does not twist and its width stays straight.</li>
-    <li>Inextensible, linear elastic, no shear; no self-contact (tightly curled shapes can overlap).</li>
-    <li>Quasi-static: each shape is an equilibrium. There is no inertia or damping yet, so rolling travel
-      and jumping are not predicted by this version (the dynamic model is in progress).</li>
-    <li>Frictionless ground with the sheet's centre held in place, standing in for static friction. The
-      simulator reports the friction coefficient that would be needed.</li>
+    <li>Inextensible, linear elastic, no shear.</li>
+    <li>Statics (the slow controls: sweeps, presets, sliders): each shape is an equilibrium, with no
+      inertia. The ground is frictionless with the sheet's centre held in place, standing in for static
+      friction, and the simulator reports the friction coefficient that would be needed. There is no
+      self-contact in this solver, so tightly curled static shapes can overlap.</li>
+    <li>Dynamics (rolling, jumping, turning the magnet by hand, the motor stream): inertia, joint
+      damping, Coulomb friction on the ground and wall, and self-contact are included. Contact is a
+      stiff spring, so joints sink into the ground by a very small amount.</li>
+    <li>The links of the sheet do not act on each other magnetically; only the applied field acts on
+      them.</li>
     <li>Point-dipole magnet whose centre and pole axis lie in the bending plane.</li>
     <li>Several equilibria can exist at one magnet position, so the shape depends on how the magnet got
       there. The simulator follows the shape continuously as the controls move.</li>
