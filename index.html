@@ -109,7 +109,7 @@
     it for one second sends the stage back to the centre.</p>
 
   <figure>
-    <svg viewBox="30 30 840 370" role="img" aria-labelledby="jig-schem-title" style="width:100%;max-width:860px;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px">
+    <svg viewBox="-20 30 890 370" role="img" aria-labelledby="jig-schem-title" style="width:100%;max-width:860px;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px">
       <title id="jig-schem-title">Side-view schematic of the magnet jig with labels and dimensions</title>
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2430"/></marker>
@@ -170,6 +170,7 @@
       <text class="s-lbl" x="672" y="318">printed bearing ring</text>
       <line class="s-ln" x1="668" y1="306" x2="487" y2="319" marker-end="url(#ah)"/>
       <text class="s-lbl" x="672" y="356">Base plate</text>
+      <text class="s-dim" x="672" y="372">Ø 152.4 mm</text>
       <line class="s-ln" x1="668" y1="352" x2="502" y2="355" marker-end="url(#ah)"/>
       <text class="s-lbl" x="130" y="336">Turntable servo</text>
       <text class="s-lbl" x="130" y="352">(270 deg)</text>
@@ -177,14 +178,19 @@
       <!-- dimensions -->
       <line class="s-dl" x1="530" y1="110" x2="530" y2="146" marker-start="url(#ah)" marker-end="url(#ah)"/>
       <line class="s-ln" x1="372" y1="146" x2="536" y2="146" stroke-dasharray="4 3"/>
-      <text class="s-dim" x="524" y="124" text-anchor="end">29.5 mm</text>
-      <text class="s-dim" x="524" y="138" text-anchor="end">(estimated from video)</text>
+      <text class="s-dim" x="524" y="124" text-anchor="end">21.3 to 61.3 mm</text>
+      <text class="s-dim" x="524" y="138" text-anchor="end">(set by stand height)</text>
       <line class="s-dl" x1="262" y1="388" x2="458" y2="388" marker-start="url(#ah)" marker-end="url(#ah)"/>
       <text class="s-dim" x="300" y="384">rack travel ±45 mm</text>
+      <line class="s-dl" x1="60" y1="110" x2="60" y2="370" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <text class="s-dim" x="54" y="236" text-anchor="end">140.5 mm</text>
+      <text class="s-dim" x="54" y="250" text-anchor="end">stand</text>
     </svg>
-    <figcaption>Side view of the jig, schematic (not to scale). Blue dimensions: the magnet centre sits about
-      29.5 mm below the top of the table (estimated from the side-view video, not yet measured on the jig);
-      the rack can move 45 mm each way from centre (software limit; the hard stop is 47 mm). Drawn for this page
+    <figcaption>Side view of the jig, schematic (not to scale). Blue dimensions from the CAD: the magnet centre
+      sits 21.3 mm below the top of the acrylic at the lowest stand setting, and the stand can be raised so that
+      this is 29.3, 45.3 or 61.3 mm; the stand is 140.5 mm tall at the setting shown in the CAD; the base plate
+      is 152.4 mm (6 in) across; the rack can move 45 mm each way from centre (software limit; the hard stop
+      is 47 mm). Drawn for this page
       with AI assistance from the CAD and the controller code.</figcaption>
   </figure>
 
@@ -213,7 +219,9 @@
     <thead><tr><th>Quantity</th><th>Value</th><th>Where it comes from</th></tr></thead>
     <tbody>
       <tr><td>Magnet</td><td class="num">19.05 mm cube, N52</td><td>supplied (course)</td></tr>
-      <tr><td>Magnet centre below table top</td><td class="num">about 29.5 mm</td><td>estimated from the side-view video; <strong>to be measured</strong></td></tr>
+      <tr><td>Magnet centre below top of table</td><td class="num">21.3, 29.3, 45.3 or 61.3 mm</td><td>CAD; set by the stand height (the four heights used for the field measurements). The side-view video gave an estimate of 29.5 mm, within 0.2 mm of the 29.3 mm setting <span class="todo-inline">(confirm which setting the 12/3 run used)</span></td></tr>
+      <tr><td>Stand height</td><td class="num">140.5 mm</td><td>CAD</td></tr>
+      <tr><td>Base plate</td><td class="num">152.4 mm (6 in) diameter</td><td>CAD</td></tr>
       <tr><td>Table top</td><td class="num">2.3 mm acrylic, laser cut</td><td>CAD</td></tr>
       <tr><td>Rack travel</td><td class="num">±45 mm (hard stop ±47 mm)</td><td>controller code, from CAD</td></tr>
       <tr><td>Pinion</td><td class="num">20 teeth, module 2, 20 mm pitch radius</td><td>CAD</td></tr>
@@ -222,7 +230,6 @@
       <tr><td>Slide speed at full stick</td><td class="num">3 mm/s</td><td>controller code (set value)</td></tr>
       <tr><td>Magnet spin at full stick</td><td class="num">61 rpm (set value)</td><td>controller code; the video suggests the real speed is lower, see below</td></tr>
       <tr><td>Control and log rate</td><td class="num">50 Hz control, 10 Hz log at 115200 baud</td><td>controller code</td></tr>
-      <tr><td>Overall size of base, stage and table</td><td class="num todo-inline">to be added</td><td>CAD measurement</td></tr>
     </tbody>
   </table>
 
@@ -258,6 +265,10 @@
       and the spin is switched off when the rack reaches its end so the robot does not roll away from the magnet.</li>
     <li><strong>Magnet under the table.</strong> Chosen from the model result above, and it keeps the top of the
       table clear for filming.</li>
+    <li><strong>Adjustable table height.</strong> The stand posts slide in sleeves and lock with pins, so the
+      gap between magnet and robot can be set to 21.3, 29.3, 45.3 or 61.3 mm (centre of magnet to top of the
+      acrylic). A smaller gap gives a stronger field but also a stronger pull down onto the table. The field at
+      each height is being measured with the Infineon sensor.</li>
     <li><strong>Logged commands.</strong> The controller prints time, x and y of the magnet (mm), spin speed and
       spin direction ten times a second. That log is what the video tracking and the simulator use.</li>
   </ul>
@@ -278,8 +289,115 @@
 
 <section id="fabrication">
   <h2>2. Fabrication</h2>
-  <div class="todo">Sample fabrication and magnetization schematics (after Hu et al.), stage construction
-    photos, assembly steps, difficulties and revisions (hardware team).</div>
+
+  <h3>The magnetic sheet robot (provided sample)</h3>
+  <p>We did not make the sheet robot; it was supplied, made to the design of Hu et al. The process below is
+    how that design is fabricated and magnetized, from the paper's Supplementary Information (section S1A)
+    and the matching patent by the same authors (US 11,031,160). The numbers are theirs.</p>
+  <figure>
+    <svg viewBox="0 0 980 330" role="img" aria-labelledby="fab-title" style="width:100%;max-width:980px;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px">
+      <title id="fab-title">Five-step schematic of sheet fabrication and magnetization after Hu et al. 2018</title>
+      <defs>
+        <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2430"/></marker>
+        <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+        <marker id="ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b6e99"/></marker>
+      </defs>
+      <style>
+        .f-h { font: 600 14px system-ui, sans-serif; fill: #1b2430; }
+        .f-t { font: 12px system-ui, sans-serif; fill: #1b2430; }
+        .f-m { font: 12px system-ui, sans-serif; fill: #5b6776; }
+        .f-arrow { stroke: #1b2430; stroke-width: 1.5; fill: none; }
+        .f-mag { stroke: #c62828; stroke-width: 2; fill: none; }
+        .f-b { stroke: #0b6e99; stroke-width: 2.5; fill: none; }
+      </style>
+
+      <!-- 1 mix -->
+      <text class="f-h" x="20" y="28">1. Mix</text>
+      <path d="M40,70 L40,150 Q40,165 55,165 L125,165 Q140,165 140,150 L140,70" fill="#eef1f4" stroke="#1b2430"/>
+      <rect x="41" y="110" width="98" height="54" fill="#6b5d55" opacity="0.85"/>
+      <g fill="#2b2b2b"><circle cx="55" cy="125" r="2"/><circle cx="72" cy="140" r="2"/><circle cx="95" cy="120" r="2"/><circle cx="110" cy="150" r="2"/><circle cx="125" cy="130" r="2"/><circle cx="62" cy="155" r="2"/><circle cx="88" cy="148" r="2"/><circle cx="118" cy="118" r="2"/></g>
+      <text class="f-t" x="20" y="190">Ecoflex 00-10 silicone</text>
+      <text class="f-t" x="20" y="206">+ NdFeB microparticles</text>
+      <text class="f-t" x="20" y="222">(about 5 µm), 1 : 1 by mass</text>
+
+      <line class="f-arrow" x1="170" y1="120" x2="200" y2="120" marker-end="url(#fa)"/>
+
+      <!-- 2 cast -->
+      <text class="f-h" x="210" y="28">2. Cast and cure</text>
+      <rect x="215" y="130" width="150" height="16" fill="#cfe6f3" stroke="#1b2430"/>
+      <rect x="215" y="124" width="150" height="6" fill="#6b5d55"/>
+      <text class="f-m" x="215" y="118">film, 185 µm thick</text>
+      <text class="f-m" x="250" y="162">PMMA plate</text>
+      <text class="f-t" x="210" y="190">Spread on a flat plate,</text>
+      <text class="f-t" x="210" y="206">cure into a thin film</text>
+
+      <line class="f-arrow" x1="380" y1="120" x2="410" y2="120" marker-end="url(#fa)"/>
+
+      <!-- 3 cut -->
+      <text class="f-h" x="420" y="28">3. Laser cut</text>
+      <rect x="430" y="105" width="148" height="60" fill="#6b5d55" opacity="0.85" stroke="#1b2430" stroke-dasharray="4 3"/>
+      <text class="f-m" x="470" y="98">L = 3.7 mm</text>
+      <text class="f-m" x="584" y="140">w = 1.5 mm</text>
+      <path d="M566,58 L577,102" stroke="#e53935" stroke-width="2"/><text class="f-m" x="532" y="52">laser</text>
+      <text class="f-t" x="420" y="190">Cut the robot outline,</text>
+      <text class="f-t" x="420" y="206">then peel it off the plate</text>
+
+      <line class="f-arrow" x1="640" y1="120" x2="670" y2="120" marker-end="url(#fa)"/>
+
+      <!-- 4 wrap and magnetize -->
+      <text class="f-h" x="680" y="28">4. Wrap and magnetize</text>
+      <circle cx="760" cy="125" r="40" fill="none" stroke="#6b5d55" stroke-width="7"/>
+      <circle cx="760" cy="125" r="34" fill="#e8ecef" stroke="#1b2430"/>
+      <text class="f-m" x="738" y="129">rod</text>
+      <line class="f-b" x1="845" y1="160" x2="885" y2="90" marker-end="url(#ba)"/>
+      <line class="f-b" x1="870" y1="162" x2="910" y2="92" marker-end="url(#ba)"/>
+      <line class="f-b" x1="895" y1="164" x2="935" y2="94" marker-end="url(#ba)"/>
+      <text class="f-t" x="838" y="78" fill="#0b6e99">uniform B, 1.65 T</text>
+      <text class="f-t" x="680" y="190">Wrap the sheet once around a</text>
+      <text class="f-t" x="680" y="206">rod whose circumference = L,</text>
+      <text class="f-t" x="680" y="222">turned β = 45° about its axis,</text>
+      <text class="f-t" x="680" y="238">magnetize in a uniform field</text>
+
+      <!-- 5 unwrap -->
+      <text class="f-h" x="20" y="268">5. Unwrap: the magnetization turns once along the body</text>
+      <rect x="120" y="282" width="740" height="30" fill="#6b5d55" opacity="0.25" stroke="#1b2430"/>
+      <g id="fab-arrows"><line class="f-mag" x1="137.0" y1="306.1" x2="149.2" y2="287.9" marker-end="url(#ma)"/><line class="f-mag" x1="187.2" y1="307.8" x2="191.5" y2="286.2" marker-end="url(#ma)"/><line class="f-mag" x1="237.8" y1="307.8" x2="233.5" y2="286.2" marker-end="url(#ma)"/><line class="f-mag" x1="288.0" y1="306.1" x2="275.8" y2="287.9" marker-end="url(#ma)"/><line class="f-mag" x1="337.3" y1="303.1" x2="319.0" y2="290.9" marker-end="url(#ma)"/><line class="f-mag" x1="385.2" y1="299.1" x2="363.6" y2="294.9" marker-end="url(#ma)"/><line class="f-mag" x1="431.4" y1="294.9" x2="409.8" y2="299.1" marker-end="url(#ma)"/><line class="f-mag" x1="476.0" y1="290.9" x2="457.7" y2="303.1" marker-end="url(#ma)"/><line class="f-mag" x1="519.2" y1="287.9" x2="507.0" y2="306.1" marker-end="url(#ma)"/><line class="f-mag" x1="561.5" y1="286.2" x2="557.2" y2="307.8" marker-end="url(#ma)"/><line class="f-mag" x1="603.5" y1="286.2" x2="607.8" y2="307.8" marker-end="url(#ma)"/><line class="f-mag" x1="645.8" y1="287.9" x2="658.0" y2="306.1" marker-end="url(#ma)"/><line class="f-mag" x1="689.0" y1="290.9" x2="707.3" y2="303.1" marker-end="url(#ma)"/><line class="f-mag" x1="733.6" y1="294.9" x2="755.2" y2="299.1" marker-end="url(#ma)"/><line class="f-mag" x1="779.8" y1="299.1" x2="801.4" y2="294.9" marker-end="url(#ma)"/><line class="f-mag" x1="827.7" y1="303.1" x2="846.0" y2="290.9" marker-end="url(#ma)"/></g>
+      <text class="f-m" x="20" y="302">s = 0</text>
+      <text class="f-m" x="870" y="302">s = L</text>
+    </svg>
+    <figcaption>How the sheet is made and given its harmonic magnetization profile
+      <strong>m</strong>(<em>s</em>) = <em>M</em> (cos(2π<em>s</em>/<em>L</em> + β), sin(2π<em>s</em>/<em>L</em> + β)),
+      after Hu et al. (2018), SI section S1A. Every particle is magnetized in the same direction while the sheet
+      is wrapped; once it is flat again, that direction turns through one full circle from one end to the
+      other (red arrows). Schematic, not to scale; drawn for this page with AI assistance from the paper's
+      description.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Why wrap it:</strong> a uniform field alone would magnetize the whole sheet in one direction.
+      Wrapping it once around a rod of circumference <em>L</em> means each point along the body faces the field
+      at a different angle, so after unwrapping the magnetization direction rotates by 360 degrees along the
+      length. That one-turn profile is what lets a single uniform field curl the sheet into a "C" or "V"
+      and roll it.</li>
+    <li><strong>Phase β:</strong> how far the rod is turned relative to the field when it is magnetized; it sets
+      where along the body the magnetization points straight along it. Hu et al. use 45 degrees, and our
+      model uses the same (parameter β<sub>R</sub> in <a href="#modeling">Modeling</a>).</li>
+    <li><strong>Resulting sheet (paper values):</strong> 3.7 mm × 1.5 mm × 0.185 mm, density about
+      1.86 g/cm<sup>3</sup>, Young's modulus about 84.5 kPa, magnetization about 62 kA/m. The supplied sample
+      has not been measured yet; the video suggests it is somewhat larger.</li>
+  </ul>
+
+  <h3>Building the magnet jig</h3>
+  <ul>
+    <li><strong>3D printed:</strong> base plate, bearing ring (drum with outer race, inner race and a halo ring
+      that prints in place), rotating plate, rail and rack servo case, carriage with rack, 20-tooth pinion, top
+      servo case and magnet mount, stand posts, sleeves and pins, joystick console.
+      <span class="todo-inline">(printer, material and settings to be added)</span></li>
+    <li><strong>Laser cut:</strong> 2.3 mm acrylic table top.</li>
+    <li><strong>Bought or supplied:</strong> three servos, the cube magnet, Arduino, joystick module, screws
+      and jumper wires.</li>
+  </ul>
+  <div class="todo">Assembly steps with annotated CAD images and an exploded-view animation (in progress from the
+    Onshape model), photos of the built jig, wiring diagram, and the difficulties and revisions along the way.</div>
 </section>
 
 <section id="modeling">
@@ -306,16 +424,28 @@
     (<strong>m</strong> · ∇)<strong>B</strong>. The magnet is a point dipole with moment
     <em>B</em><sub>r</sub><em>a</em><sup>3</sup>/μ<sub>0</sub>, the simplification allowed by the project
     description.</p>
+  <p><strong>Dynamics.</strong> For rolling, jumping and the comparison with the video, the same chain is
+    given mass and rotary inertia (from the density) and moved in time: Newton's equations for every link
+    with the bending, magnetic and gravity forces from the energy above, damping in the joints, penalty
+    contact with damping against the ground, the wall and the sheet itself (self-contact), and Coulomb
+    friction (coefficient 0.5, smoothed near zero speed). The equations are stepped with a semi-implicit
+    Euler scheme.</p>
+  <p>The simulator has two modes: a <em>slow (quasi-static)</em> mode, where every shape is an energy minimum
+    and the sheet follows the sliders continuously, and a <em>dynamic</em> mode, used for rolling, for turning
+    the square magnet by hand, for "Flip field" and for the obstacle jump.</p>
 
   <h3>Assumptions and operating limits</h3>
   <ul>
     <li>Planar bending only; the sheet does not twist and its width stays straight.</li>
-    <li>Inextensible, linear elastic, no shear; no self-contact (tightly curled shapes can overlap).</li>
-    <li>Quasi-static: each shape is an equilibrium. There is no inertia or damping yet, so rolling travel
-      and jumping are not predicted by this version (the dynamic model is in progress).</li>
-    <li>Frictionless ground with the sheet's centre held in place, standing in for static friction. The
-      simulator reports the friction coefficient that would be needed.</li>
-    <li>Point-dipole magnet whose centre and pole axis lie in the bending plane.</li>
+    <li>Inextensible, linear elastic, no shear. Self-contact is included in the dynamic mode (the sheet cannot
+      pass through itself); the slow mode does not check it.</li>
+    <li>Slow mode: each shape is an equilibrium, with a frictionless ground and the sheet's centre held in place
+      as a stand-in for static friction (the simulator reports the friction coefficient that would be needed).
+      Travel is only predicted in the dynamic mode.</li>
+    <li>Dynamic mode: friction coefficient 0.5 (assumed, not measured). The smoothed friction law has no true
+      sticking, so a sheet that should stay put can creep slowly. No air drag.</li>
+    <li>Point-dipole magnet whose centre and pole axis lie in the bending plane. The robot and the magnet are
+      assumed to be in the same vertical plane.</li>
     <li>Several equilibria can exist at one magnet position, so the shape depends on how the magnet got
       there. The simulator follows the shape continuously as the controls move.</li>
   </ul>
@@ -325,19 +455,25 @@
     <thead><tr><th>Parameter</th><th>Value</th><th>Unit</th><th>Source</th><th>Reference / note</th></tr></thead>
     <tbody></tbody>
   </table>
-  <p class="small">Nothing is measured or calibrated yet; sheet values are those of the original robot in
-    Hu et al. and the supplied sample still has to be measured.</p>
+  <p class="small">Sheet values are those of the original robot in Hu et al.; the supplied sample still has to be
+    measured. For the comparison with the hardware video, length, width and thickness are scaled together by
+    1.25 (calibrated, see <a href="#comparison">Comparison</a>). Stage values (magnet 21.3 to 61.3 mm below the
+    table top) come from the CAD.</p>
 
   <h3>Inputs and outputs</h3>
   <p><strong>Inputs:</strong> magnet position (mm) and pole direction (deg), or a uniform field (mT, deg);
-    magnetization profile; Young's modulus (kPa); magnetization (kA/m); number of links.
+    magnetization profile (harmonic phase and number of turns, uniform, or two segments); Young's modulus (kPa);
+    magnetization (kA/m); sample size scale; number of links; and, for the live mode, the Arduino motor log
+    (time, magnet x and y in mm, spin speed and direction).
     <strong>Outputs:</strong> sheet shape (mm), peak height (mm), end-to-end distance (mm), field at the
-    sheet (mT), net magnetic force relative to weight, friction needed to stay in place, and whether the
-    state is stable or has lifted off.</p>
+    sheet (mT), net magnetic force relative to weight, friction needed to stay in place, whether the
+    state is stable or has lifted off, and in the dynamic mode the distance travelled (mm) and the height
+    cleared over the wall (mm).</p>
 
   <h3>Numerical method and checks</h3>
-  <p>The energy is minimized with a damped Newton method using the analytic gradient. The Python
-    reference model and this page's JavaScript solver are tested against:</p>
+  <p>Slow mode: the energy is minimized with BFGS followed by a damped Newton polish, using the analytic
+    gradient, and each result is checked for stability. Dynamic mode: semi-implicit Euler time stepping.
+    The Python reference model and this page's JavaScript solver are tested against:</p>
   <ul>
     <li>dipole field: on-axis and equatorial closed forms; gradient against finite differences; zero
       divergence and curl;</li>
@@ -640,7 +776,8 @@
     <li><strong>Sheet:</strong> material values of Hu et al.; length, width and thickness scaled together by
       1.25 (calibrated, see the table below; the sample is not measured yet), 16 links, self-contact on.</li>
     <li><strong>Estimated from the video:</strong> magnet centre on the servo axis, 29.5 mm below the plate
-      surface and 5.6 mm (give or take 2 mm) to the side of the robot at the start; millimetre scale from the
+      surface (the CAD stand settings give 21.3, 29.3, 45.3 or 61.3 mm; the estimate matches the 29.3 mm setting
+      to 0.2 mm) and 5.6 mm (give or take 2 mm) to the side of the robot at the start; millimetre scale from the
       controller log (11.24 px/mm in this copy of the video).</li>
     <li><strong>Assumed:</strong> friction coefficient 0.5; robot and magnet in one vertical plane.</li>
     <li><strong>Calibrated (chosen by best fit of the robot position out of 32 combinations):</strong>
@@ -679,6 +816,8 @@
   <ol>
     <li id="ref-hu">W. Hu, G. Z. Lum, M. Mastrangeli, M. Sitti, "Small-scale soft-bodied robot with multimodal
       locomotion," <em>Nature</em> 554, 81-85 (2018), and its Supplementary Information.</li>
+    <li id="ref-patent">M. Sitti, W. Hu, G. Z. Lum, "Magnetically actuated small-scale soft robot," US Patent 11,031,160
+      (fabrication and magnetization details, same values as the paper's SI section S1A).</li>
   </ol>
   <p>Libraries: <a href="https://threejs.org">three.js</a> r160 (MIT) for the 3D view; NumPy, SciPy,
     Matplotlib, OpenCV and scikit-image in the Python reference model and tracking tools. The model,
