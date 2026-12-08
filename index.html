@@ -201,18 +201,14 @@
     <a href="https://cad.onshape.com/documents/954a851f3941a788942a0d34/w/656541c58c82d20a13fd9bab/e/d9b21ef033615ba0213f5cb5">ME 696 Magnet (view-only link)</a>.</p>
   <div class="cad-grid">
     <figure>
-      <img src="media/cad_jig.jpg" alt="CAD of the magnet stage: round base plate, rotating plate, rail with rack and green pinion, top servo case holding the magnet" loading="lazy">
-      <figcaption>Magnet stage (Onshape part studio "Jig v2 parts"): base plate, rotating plate, rack servo case,
-        rail, carriage with rack, 20-tooth pinion (green) and the top servo case that holds and spins the magnet.</figcaption>
+      <img src="media/cad_jig.jpg" alt="CAD of the magnet stage: bearing drum, rotating plate, rail with rack and green pinion, servos and the magnet holder" loading="lazy">
+      <figcaption>Magnet stage: bearing drum on the base plate, rotating plate with the rail, rack servo and 20-tooth
+        pinion (green), carriage with the rack, and the top servo case with the spin servo and the magnet holder.</figcaption>
     </figure>
     <figure>
       <img src="media/cad_stand.jpg" alt="CAD of the table: square acrylic top on four posts" loading="lazy">
       <figcaption>Table ("Magnet stand"): laser-cut 2.3 mm acrylic top on four printed posts, each with a sleeve
         and a pin. The stage sits underneath.</figcaption>
-    </figure>
-    <figure>
-      <img src="media/cad_console.jpg" alt="CAD of the joystick console box with a round opening for the stick" loading="lazy">
-      <figcaption>Joystick console (box and lid).</figcaption>
     </figure>
   </div>
 
@@ -274,6 +270,29 @@
     <li><strong>Logged commands.</strong> The controller prints time, x and y of the magnet (mm), spin speed and
       spin direction ten times a second. That log is what the video tracking and the simulator use.</li>
   </ul>
+
+  <h3 id="design-history">How the design changed</h3>
+  <div class="cad-grid">
+    <figure>
+      <img src="media/concept_sketch.jpg" alt="Early concept sketch: turntable on rollers, a 270 degree servo turning it, rack and pinion with a second 270 degree servo, and the continuous servo spinning the magnet under a table" loading="lazy">
+      <figcaption>First concept (sketch, 15 November). Shown only as design history; the labelled drawing and
+        CAD above are the design drawings.</figcaption>
+    </figure>
+    <div>
+      <p>The first concept already had the three motions of the final jig: a 270 degree servo turning a round
+        platform, a rack and pinion driven by the second 270 degree servo, and the continuous servo spinning the
+        magnet under a table. Two things changed as we refined it in CAD:</p>
+      <ul>
+        <li><strong>Rollers replaced by a bearing ring.</strong> In the sketch the platform rests on roller posts
+          around its edge. We replaced them with a printed slewing ring (drum with outer race screwed to the
+          base, inner race screwed to the rotating plate, and a halo ring printed in place between them), which
+          carries the plate all the way round and keeps it level and centred on the servo.</li>
+        <li><strong>A rail for the rack.</strong> With only the pinion holding it, the rack could tilt and skip
+          teeth. A rail now guides the carriage and rack along their whole travel so they stay meshed with the
+          pinion.</li>
+      </ul>
+    </div>
+  </div>
 
   <h3>What testing showed about the design</h3>
   <p>From the 3 December recording and its log (details in <a href="#experiments">Experiments</a>):</p>
@@ -398,8 +417,88 @@
     <li><strong>Bought or supplied:</strong> three servos, the cube magnet, Arduino, joystick module, screws
       and jumper wires.</li>
   </ul>
-  <div class="todo">Assembly steps with annotated CAD images and an exploded-view animation (in progress from the
-    Onshape model), photos of the built jig, wiring diagram, and the difficulties and revisions along the way.</div>
+  <h3>Assembly of the jig</h3>
+  <figure>
+    <video src="media/jig_assembly.mp4" poster="media/jig_assembly_poster.jpg" controls muted loop playsinline preload="none" style="width:100%;max-width:960px;border-radius:8px;border:1px solid var(--line);background:#fff"></video>
+    <figcaption>Exploded view of the jig coming together, rendered from the team's Onshape assembly (8 s).</figcaption>
+  </figure>
+  <div class="assembly-steps">
+    <figure><img src="media/assembly_step1.jpg" alt="Step 1: turntable servo in the base plate" loading="lazy"></figure>
+    <figure><img src="media/assembly_step2.jpg" alt="Step 2: bearing ring drum and races on the base" loading="lazy"></figure>
+    <figure><img src="media/assembly_step3.jpg" alt="Step 3: Arduino Nano inside the drum, wired to the servos" loading="lazy"></figure>
+    <figure><img src="media/assembly_step4.jpg" alt="Step 4: rail, rack servo and pinion on the rotating plate" loading="lazy"></figure>
+    <figure><img src="media/assembly_step5.jpg" alt="Step 5: rotating plate screwed onto the bearing" loading="lazy"></figure>
+    <figure><img src="media/assembly_step6.jpg" alt="Step 6: carriage with rack, spin servo and magnet holder" loading="lazy"></figure>
+    <figure><img src="media/assembly_step7.jpg" alt="Step 7: stand posts and acrylic table" loading="lazy"></figure>
+  </div>
+  <p class="small">Images rendered from the Onshape assembly for this page (with AI assistance); new parts in each
+    step are orange. The joystick console and the wires are not in the CAD assembly and are shown in the wiring
+    diagram below.</p>
+
+  <h3>Wiring and joystick console</h3>
+  <figure>
+    <svg viewBox="0 0 900 380" role="img" aria-labelledby="wire-title" style="width:100%;max-width:900px;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px">
+      <title id="wire-title">Wiring diagram: Arduino Nano connected to three servos and the joystick</title>
+      <style>
+        .w-box { fill: #f4f6f9; stroke: #1b2430; stroke-width: 1.5; }
+        .w-h { font: 600 14px system-ui, sans-serif; fill: #1b2430; }
+        .w-t { font: 12px system-ui, sans-serif; fill: #1b2430; }
+        .w-s { font: 11px system-ui, sans-serif; fill: #5b6776; }
+        .w-sig { stroke: #e08a00; stroke-width: 2.5; fill: none; }
+        .w-pwr { stroke: #c62828; stroke-width: 2.5; fill: none; }
+        .w-gnd { stroke: #1b2430; stroke-width: 2.5; fill: none; }
+        .w-an { stroke: #2e7d32; stroke-width: 2.5; fill: none; }
+      </style>
+      <!-- Nano -->
+      <rect class="w-box" x="360" y="70" width="170" height="250" rx="8"/>
+      <text class="w-h" x="400" y="95">Arduino Nano</text>
+      <text class="w-t" x="372" y="130">D9</text><text class="w-t" x="372" y="170">D10</text><text class="w-t" x="372" y="210">D11</text>
+      <text class="w-t" x="372" y="290">GND</text>
+      <text class="w-t" x="490" y="130">A0</text><text class="w-t" x="490" y="170">A1</text><text class="w-t" x="490" y="210">D2</text>
+      <text class="w-t" x="490" y="250">5V</text><text class="w-t" x="486" y="290">GND</text>
+      <text class="w-s" x="380" y="312">USB to the laptop (log)</text>
+      <!-- servos -->
+      <rect class="w-box" x="40" y="105" width="190" height="40" rx="6"/><text class="w-t" x="52" y="130">Turntable servo (270 deg)</text>
+      <rect class="w-box" x="40" y="150" width="190" height="40" rx="6"/><text class="w-t" x="52" y="175">Rack servo (270 deg)</text>
+      <rect class="w-box" x="40" y="195" width="190" height="40" rx="6"/><text class="w-t" x="52" y="220">Spin servo (continuous)</text>
+      <path class="w-sig" d="M230,125 H360"/><path class="w-sig" d="M230,170 H360"/><path class="w-sig" d="M230,215 H360"/>
+      <!-- servo power -->
+      <rect class="w-box" x="40" y="275" width="190" height="50" rx="6"/>
+      <text class="w-t" x="52" y="296">Servo power supply</text><text class="w-s" x="52" y="313">5 to 6.8 V (servo rating)</text>
+      <path class="w-pwr" d="M135,275 V250 H20 V125 H40"/><path class="w-pwr" d="M20,170 H40"/><path class="w-pwr" d="M20,215 H40"/>
+      <path class="w-gnd" d="M230,300 H300 V290 H360"/>
+      <text class="w-s" x="245" y="320">common ground</text>
+      <!-- joystick -->
+      <rect class="w-box" x="680" y="70" width="190" height="250" rx="8"/>
+      <text class="w-h" x="740" y="95">Joystick module</text>
+      <text class="w-s" x="740" y="111">in the printed console</text>
+      <circle cx="805" cy="200" r="34" fill="#dfe3e8" stroke="#1b2430"/><circle cx="805" cy="200" r="14" fill="#5b6370"/>
+      <text class="w-t" x="690" y="130">VRx</text><text class="w-t" x="690" y="170">VRy</text><text class="w-t" x="690" y="210">SW</text>
+      <text class="w-t" x="690" y="250">+5V</text><text class="w-t" x="690" y="290">GND</text>
+      <path class="w-an" d="M530,125 H680"/><path class="w-an" d="M530,165 H680"/>
+      <path class="w-sig" d="M530,205 H680"/><path class="w-pwr" d="M530,245 H680"/><path class="w-gnd" d="M530,285 H680"/>
+      <text class="w-s" x="560" y="345">SW uses the Nano's internal pull-up (pressed = LOW)</text>
+      <!-- legend -->
+      <text class="w-s" x="40" y="40">Lines: </text>
+      <path class="w-sig" d="M80,36 H105"/><text class="w-s" x="110" y="40">servo / button signal</text>
+      <path class="w-an" d="M230,36 H255"/><text class="w-s" x="260" y="40">analog stick</text>
+      <path class="w-pwr" d="M345,36 H370"/><text class="w-s" x="375" y="40">power</text>
+      <path class="w-gnd" d="M425,36 H450"/><text class="w-s" x="455" y="40">ground</text>
+    </svg>
+    <figcaption>Wiring, from the pin numbers in the controller code: servo signals on D9 (turntable), D10 (rack)
+      and D11 (spin); joystick on A0 (x), A1 (y) and D2 (button). The servo power source and its voltage are
+      <span class="todo-inline">to be confirmed</span>; the DS3225MG is rated 4.8 to 6.8 V, and the supply ground
+      must be shared with the Arduino. Drawn for this page with AI assistance.</figcaption>
+  </figure>
+  <div class="cad-grid" style="max-width:480px">
+    <figure>
+      <img src="media/cad_console.jpg" alt="CAD of the joystick console box" loading="lazy">
+      <figcaption>Joystick console (printed box and lid). The joystick module sits under the round opening and its
+        cable runs to the Nano.</figcaption>
+    </figure>
+  </div>
+  <div class="todo">Photos of the built jig and of printing and assembling it, print settings, and the problems
+    met while building and testing (see <a href="#design-history">How the design changed</a> for the CAD revisions).</div>
 </section>
 
 <section id="modeling">
