@@ -15,7 +15,7 @@
   <h1>Millimeter-scale magnetic soft robot</h1>
   <p class="lede">A 3.7 mm magnetic elastomer sheet, driven by a servo-positioned permanent magnet,
     with a physics-based simulator that predicts how it bends and moves.</p>
-  <p class="team">Team: <span class="todo-inline">names to be added</span></p>
+  <p class="team">Team: Ethan Rocheville, Austin Cataluna, Kate Kaneshiro</p>
 </header>
 
 <nav class="site-nav" aria-label="Sections">
@@ -900,8 +900,45 @@
       and the video scale is not checked against a known length.</li>
     <li>Only one recording so far.</li>
   </ul>
-  <div class="todo">Comparison with the real recordings at three or more conditions, discussion of
-    discrepancies, calibration, and the model refinement with its measured effect on the error.</div>
+  <h3>Model refinement (graduate-level contribution)</h3>
+  <p><span class="badge badge-sim">SIMULATION</span> against the 3 December recording.</p>
+  <ol>
+    <li><strong>Baseline.</strong> The dynamic model with every sheet value taken from Hu et al.
+      (3.7 mm × 1.5 mm × 0.185 mm, 84.5 kPa, 62 kA/m), driven by the magnet motion tracked in the
+      video.</li>
+    <li><strong>Limitation found by comparing with the video.</strong> The baseline sheet curls into a
+      ring that is too small: its outline is 33% too low and 22% too narrow, and it travels 14% too
+      little per magnet turn (4.17 against 4.84 mm). A ring that is too small rolls a shorter distance
+      per turn, so the error in shape and the error in travel have the same cause.</li>
+    <li><strong>Refinement.</strong> The supplied sample has not been measured, and its outline in the
+      video is larger than the paper's sheet would give. The model was therefore given one extra
+      parameter, a size factor applied to length, width and thickness together (which keeps the
+      proportions of the paper's design), and the comparison was rerun at three values. The factor
+      1.25 was chosen because it matches travel per turn and outline width best; 1.55 matches the
+      outline height but rolls too far. The parameter is tagged "calibrated" and is a control in the
+      simulator.</li>
+    <li><strong>Did it improve the prediction?</strong> For three of four measures, yes:
+      <table class="data">
+        <thead><tr><th>Measure</th><th>Video</th><th>Baseline (size 1.0)</th><th>Refined (size 1.25)</th></tr></thead>
+        <tbody>
+          <tr><td>Travel per magnet turn (mm)</td><td class="num">4.84</td><td class="num">4.17 (error -14%)</td><td class="num">5.08 (error +5%)</td></tr>
+          <tr><td>Mean outline height (mm)</td><td class="num">2.00</td><td class="num">1.33 (error -33%)</td><td class="num">1.66 (error -17%)</td></tr>
+          <tr><td>Mean outline width (mm)</td><td class="num">1.92</td><td class="num">1.50 (error -22%)</td><td class="num">1.88 (error -2%)</td></tr>
+          <tr><td>Robot position over the run, RMS error (mm)</td><td class="num"></td><td class="num">2.53</td><td class="num">2.58</td></tr>
+        </tbody>
+      </table>
+      The position error over the whole run did not improve. It is dominated by something the size
+      factor does not touch: while the magnet is parked the simulated robot creeps toward it and the
+      real one stays put, because the model's smoothed friction law has no true sticking.</li>
+    <li><strong>What this says about the model.</strong> One size factor cannot match height and width
+      at once (the real outline is taller than it is wide, the simulated ring is not), so stiffness,
+      magnetization or field strength are probably also off. The next refinements are a friction law
+      with true sticking, and measured values for the sample size and the field in place of the
+      fitted factor.</li>
+  </ol>
+  <p class="small">The size factor is fitted to this one recording, so the improvement is a fit and
+    not yet a prediction. It becomes a test when the same factor is used on a second recording.</p>
+  <div class="todo">Comparison with the real recordings at three or more conditions.</div>
 </section>
 
 <section id="references">
@@ -930,7 +967,12 @@
 
 <section id="team">
   <h2>Team contributions</h2>
-  <div class="todo">Names, roles and graduate-level contributions.</div>
+  <p>Ethan Rocheville, Austin Cataluna and Kate Kaneshiro.</p>
+  <ul>
+    <li><strong>Ethan Rocheville:</strong> model, simulator, video tracking and the comparison, including the
+      graduate-level model refinement in <a href="#comparison">Comparison</a>.</li>
+  </ul>
+  <div class="todo">Roles of Austin Cataluna and Kate Kaneshiro, and any further graduate-level contributions.</div>
 </section>
 </main>
 
