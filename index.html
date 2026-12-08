@@ -136,15 +136,30 @@
       stronger on one side of a link than the other, so each link is also pulled toward the stronger
       field (a force, (<strong>m</strong> · ∇)<strong>B</strong>). A uniform field gives no net
       force, only couples.</li>
-    <li><strong>Other loads.</strong> Gravity on each link; the ground and the wall push back on any
-      joint that presses into them, with friction along the surface; the sheet pushes on itself where
-      it would otherwise pass through itself; a small damping acts at the joints.</li>
+    <li><strong>Other loads.</strong> Gravity on each link; the ground pushes back on any joint that
+      presses into it. When the motion is simulated in time there is also friction along the ground, a
+      small damping at the joints, the wall in the obstacle example, and self-contact: the sheet pushes
+      on itself where it would otherwise pass through itself.</li>
   </ul>
   <p>The same chain is solved in two ways. For a magnet or field that changes slowly, the model adds up
     the energy stored in the springs, the magnetic energy, the gravitational energy and the contact
     energy, and finds the shape with the lowest total (<strong>statics</strong>). For rolling, jumping
     and turning the magnet by hand, each link is given its mass and rotary inertia and Newton's
     equations are stepped forward in time (<strong>dynamics</strong>).</p>
+  <p>The two solvers do not include the same effects. In particular, self-contact is only in the
+    dynamics:</p>
+  <table class="data">
+    <thead><tr><th></th><th>Statics</th><th>Dynamics</th></tr></thead>
+    <tbody>
+      <tr><td>Used by</td><td>Sliders, the at-rest presets, "Sweep distance", "Rotate pole", "Flip field"</td>
+        <td>Rolling, the jump, turning the square magnet by hand, the live motor stream</td></tr>
+      <tr><td>Bending, magnetic couple and force, gravity, ground</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Self-contact (sheet cannot pass through itself)</td><td>No: a tightly curled shape can overlap itself</td><td>Yes</td></tr>
+      <tr><td>Mass and inertia</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Ground friction</td><td>No: the sheet's centre is held in place instead</td><td>Yes (Coulomb)</td></tr>
+      <tr><td>Wall</td><td>No</td><td>Yes, in the obstacle example</td></tr>
+    </tbody>
+  </table>
   <p>What the model leaves out is listed under "Assumptions and operating limits" below, and the tests
     it passes under "Numerical method and checks".</p>
 
