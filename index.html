@@ -111,89 +111,13 @@
     it for one second sends the stage back to the centre.</p>
 
   <figure>
-    <svg viewBox="-20 30 890 370" role="img" aria-labelledby="jig-schem-title" style="width:100%;max-width:860px;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px">
-      <title id="jig-schem-title">Side-view schematic of the magnet jig with labels and dimensions</title>
-      <defs>
-        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2430"/></marker>
-      </defs>
-      <style>
-        .s-lbl { font: 13px system-ui, sans-serif; fill: #1b2430; }
-        .s-dim { font: 12px system-ui, sans-serif; fill: #0b6e99; }
-        .s-ln { stroke: #1b2430; stroke-width: 1; fill: none; }
-        .s-dl { stroke: #0b6e99; stroke-width: 1.2; fill: none; }
-      </style>
-      <!-- floor -->
-      <line x1="40" y1="370" x2="720" y2="370" stroke="#8a94a3" stroke-width="2"/>
-      <!-- stand posts -->
-      <rect x="90" y="110" width="22" height="252" fill="#9cc3dd" stroke="#1b2430"/>
-      <rect x="78" y="358" width="46" height="12" rx="4" fill="#9cc3dd" stroke="#1b2430"/>
-      <rect x="608" y="110" width="22" height="252" fill="#9cc3dd" stroke="#1b2430"/>
-      <rect x="596" y="358" width="46" height="12" rx="4" fill="#9cc3dd" stroke="#1b2430"/>
-      <!-- acrylic top -->
-      <rect x="70" y="100" width="580" height="10" fill="#cfe6f3" stroke="#1b2430"/>
-      <!-- robot -->
-      <path d="M352,100 q8,-22 16,0" stroke="#c2410c" stroke-width="3" fill="none"/>
-      <!-- base plate and turntable -->
-      <rect x="220" y="350" width="280" height="10" fill="#3a3f47" stroke="#1b2430"/>
-      <rect x="245" y="325" width="70" height="25" fill="#555c66" stroke="#1b2430"/>
-      <rect x="235" y="314" width="250" height="10" fill="#3a3f47" stroke="#1b2430"/>
-      <rect x="300" y="324" width="120" height="6" fill="#77808c" stroke="#1b2430"/>
-      <!-- rail, carriage + rack -->
-      <rect x="250" y="250" width="220" height="64" fill="#4a5059" stroke="#1b2430"/>
-      <rect x="262" y="230" width="196" height="20" fill="#2f343b" stroke="#1b2430"/>
-      <!-- pinion -->
-      <circle cx="420" cy="262" r="26" fill="#4caf50" stroke="#1b2430"/>
-      <!-- spin servo and magnet -->
-      <rect x="320" y="190" width="80" height="40" fill="#2f343b" stroke="#1b2430"/>
-      <rect x="349" y="135" width="22" height="22" fill="#c62828" stroke="#1b2430" transform="rotate(20 360 146)"/>
-      <rect x="335" y="157" width="50" height="33" fill="none" stroke="#1b2430" stroke-dasharray="3 2"/>
-      <!-- labels -->
-      <text class="s-lbl" x="430" y="50">Sheet robot on the acrylic table</text>
-      <line class="s-ln" x1="428" y1="54" x2="368" y2="92" marker-end="url(#ah)"/>
-      <text class="s-lbl" x="672" y="100">Acrylic top</text>
-      <text class="s-lbl" x="672" y="116">(laser cut, 2.3 mm)</text>
-      <line class="s-ln" x1="668" y1="104" x2="652" y2="104" marker-end="url(#ah)"/>
-      <text class="s-lbl" x="140" y="140">N52 cube magnet,</text>
-      <text class="s-lbl" x="140" y="156">19.05 mm, spun about</text>
-      <text class="s-lbl" x="140" y="172">a horizontal axis</text>
-      <line class="s-ln" x1="292" y1="150" x2="344" y2="146" marker-end="url(#ah)"/>
-      <text class="s-lbl" x="140" y="212">Spin servo (continuous)</text>
-      <line class="s-ln" x1="292" y1="208" x2="318" y2="208" marker-end="url(#ah)"/>
-      <text class="s-lbl" x="140" y="244">Carriage + rack</text>
-      <line class="s-ln" x1="242" y1="240" x2="260" y2="240" marker-end="url(#ah)"/>
-      <text class="s-lbl" x="244" y="278" text-anchor="end">Rail</text>
-      <text class="s-lbl" x="244" y="294" text-anchor="end">(rack servo case)</text>
-      <text class="s-lbl" x="672" y="196">Pinion, 20 teeth, module 2</text>
-      <text class="s-lbl" x="672" y="212">(rack servo, 270 deg)</text>
-      <line class="s-ln" x1="668" y1="200" x2="446" y2="256" marker-end="url(#ah)"/>
-      <text class="s-lbl" x="672" y="246">Stand post and sleeve</text>
-      <line class="s-ln" x1="668" y1="242" x2="632" y2="242" marker-end="url(#ah)"/>
-      <text class="s-lbl" x="672" y="302">Rotating plate on</text>
-      <text class="s-lbl" x="672" y="318">printed bearing ring</text>
-      <line class="s-ln" x1="668" y1="306" x2="487" y2="319" marker-end="url(#ah)"/>
-      <text class="s-lbl" x="672" y="356">Base plate</text>
-      <text class="s-dim" x="672" y="372">Ø 152.4 mm</text>
-      <line class="s-ln" x1="668" y1="352" x2="502" y2="355" marker-end="url(#ah)"/>
-      <text class="s-lbl" x="130" y="336">Turntable servo</text>
-      <text class="s-lbl" x="130" y="352">(270 deg)</text>
-      <line class="s-ln" x1="226" y1="338" x2="244" y2="338" marker-end="url(#ah)"/>
-      <!-- dimensions -->
-      <line class="s-dl" x1="530" y1="110" x2="530" y2="146" marker-start="url(#ah)" marker-end="url(#ah)"/>
-      <line class="s-ln" x1="372" y1="146" x2="536" y2="146" stroke-dasharray="4 3"/>
-      <text class="s-dim" x="524" y="124" text-anchor="end">21.3 to 61.3 mm</text>
-      <text class="s-dim" x="524" y="138" text-anchor="end">(set by stand height)</text>
-      <line class="s-dl" x1="262" y1="388" x2="458" y2="388" marker-start="url(#ah)" marker-end="url(#ah)"/>
-      <text class="s-dim" x="300" y="384">rack travel ±45 mm</text>
-      <line class="s-dl" x1="60" y1="110" x2="60" y2="370" marker-start="url(#ah)" marker-end="url(#ah)"/>
-      <text class="s-dim" x="54" y="236" text-anchor="end">140.5 mm</text>
-      <text class="s-dim" x="54" y="250" text-anchor="end">stand</text>
-    </svg>
-    <figcaption>Side view of the jig, schematic (not to scale). Blue dimensions from the CAD: the magnet centre
-      sits 21.3 mm below the top of the acrylic at the lowest stand setting, and the stand can be raised so that
-      this is 29.3, 45.3 or 61.3 mm; the stand is 140.5 mm tall at the setting shown in the CAD; the base plate
-      is 152.4 mm (6 in) across; the rack can move 45 mm each way from centre (software limit; the hard stop
-      is 47 mm). Drawn for this page
-      with AI assistance from the CAD and the controller code.</figcaption>
+    <img src="media/jig_side_view.png" alt="Dimensioned side view of the magnet jig rendered from the CAD, with each part labelled" style="width:100%;max-width:1100px;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px">
+    <figcaption>Side view of the jig, rendered orthographically from the team's Onshape assembly so it is to
+      scale, with the rack along the page. Blue dimensions: the magnet centre sits 21.3 mm below the top of the
+      acrylic at the stand setting shown, and the stand pins also give 29.3, 45.3 or 61.3 mm; the stand is 140.5 mm
+      tall at this setting; the base plate is 152.4 mm (6 in) across; the rack can move 45 mm each way from centre
+      (software limit; the hard stop is 47 mm). The turntable servo and the Arduino Nano sit inside the drum.
+      Labelled for this page with AI assistance.</figcaption>
   </figure>
 
   <h3>CAD</h3>
@@ -239,8 +163,8 @@
       <tr><td>N52 cube magnet, 3/4 inch</td><td>provided</td><td>NdFeB</td></tr>
       <tr><td>Two 270 degree servos (turntable, rack)</td><td>provided</td><td>modelled in CAD as DS3225MG</td></tr>
       <tr><td>Continuous rotation servo (magnet spin)</td><td>provided</td><td></td></tr>
-      <tr><td>Arduino board and breadboard</td><td>provided</td><td>code and CAD use an Arduino Nano <span class="todo-inline">(confirm which board was used)</span></td></tr>
-      <tr><td>Base plate, rotating plate, bearing ring</td><td>ours</td><td>3D printed <span class="todo-inline">(material to be added)</span></td></tr>
+      <tr><td>Arduino board and breadboard</td><td>provided</td><td>Arduino Nano</td></tr>
+      <tr><td>Base plate, rotating plate, bearing ring</td><td>ours</td><td>3D printed on a Bambu Lab printer, 15% infill, default Bambu settings</td></tr>
       <tr><td>Rail, carriage with rack, pinion, rack servo case</td><td>ours</td><td>3D printed</td></tr>
       <tr><td>Top servo case and magnet mount</td><td>ours</td><td>3D printed</td></tr>
       <tr><td>Table: posts, sleeves, pins</td><td>ours</td><td>3D printed</td></tr>
@@ -412,9 +336,9 @@
     <li><strong>3D printed:</strong> base plate, bearing ring (drum with outer race, inner race and a halo ring
       that prints in place), rotating plate, rail and rack servo case, carriage with rack, 20-tooth pinion, top
       servo case and magnet mount, stand posts, sleeves and pins, joystick console.
-      <span class="todo-inline">(printer, material and settings to be added)</span></li>
+      Printed on a Bambu Lab printer at 15% infill with the default Bambu settings.</li>
     <li><strong>Laser cut:</strong> 2.3 mm acrylic table top.</li>
-    <li><strong>Bought or supplied:</strong> three servos, the cube magnet, Arduino, joystick module, screws
+    <li><strong>Bought or supplied:</strong> three servos, a 6 V 5 A servo power supply, the cube magnet, Arduino Nano, joystick module, screws
       and jumper wires.</li>
   </ul>
   <h3>Assembly of the jig</h3>
@@ -430,10 +354,11 @@
     <figure><img src="media/assembly_step5.jpg" alt="Step 5: rotating plate screwed onto the bearing" loading="lazy"></figure>
     <figure><img src="media/assembly_step6.jpg" alt="Step 6: carriage with rack, spin servo and magnet holder" loading="lazy"></figure>
     <figure><img src="media/assembly_step7.jpg" alt="Step 7: stand posts and acrylic table" loading="lazy"></figure>
+    <figure><img src="media/assembly_step8.jpg" alt="Step 8: joystick console wired to the Nano" loading="lazy"></figure>
   </div>
   <p class="small">Images rendered from the Onshape assembly for this page (with AI assistance); new parts in each
-    step are orange. The joystick console and the wires are not in the CAD assembly and are shown in the wiring
-    diagram below.</p>
+    step are orange. The joystick console is a separate CAD part, so in step 8 it is shown from its own render
+    (not to scale with the jig). The wires are not in the CAD and are shown in the wiring diagram below.</p>
 
   <h3>Wiring and joystick console</h3>
   <figure>
@@ -464,7 +389,7 @@
       <path class="w-sig" d="M230,125 H360"/><path class="w-sig" d="M230,170 H360"/><path class="w-sig" d="M230,215 H360"/>
       <!-- servo power -->
       <rect class="w-box" x="40" y="275" width="190" height="50" rx="6"/>
-      <text class="w-t" x="52" y="296">Servo power supply</text><text class="w-s" x="52" y="313">5 to 6.8 V (servo rating)</text>
+      <text class="w-t" x="52" y="296">Servo power supply</text><text class="w-s" x="52" y="313">6 V, 5 A</text>
       <path class="w-pwr" d="M135,275 V250 H20 V125 H40"/><path class="w-pwr" d="M20,170 H40"/><path class="w-pwr" d="M20,215 H40"/>
       <path class="w-gnd" d="M230,300 H300 V290 H360"/>
       <text class="w-s" x="245" y="320">common ground</text>
@@ -486,9 +411,8 @@
       <path class="w-gnd" d="M425,36 H450"/><text class="w-s" x="455" y="40">ground</text>
     </svg>
     <figcaption>Wiring, from the pin numbers in the controller code: servo signals on D9 (turntable), D10 (rack)
-      and D11 (spin); joystick on A0 (x), A1 (y) and D2 (button). The servo power source and its voltage are
-      <span class="todo-inline">to be confirmed</span>; the DS3225MG is rated 4.8 to 6.8 V, and the supply ground
-      must be shared with the Arduino. Drawn for this page with AI assistance.</figcaption>
+      and D11 (spin); joystick on A0 (x), A1 (y) and D2 (button). The servos run from a separate 6 V, 5 A supply
+      (the DS3225MG is rated 4.8 to 6.8 V), and the supply ground is shared with the Arduino. Drawn for this page with AI assistance.</figcaption>
   </figure>
   <div class="cad-grid" style="max-width:480px">
     <figure>
@@ -497,7 +421,7 @@
         cable runs to the Nano.</figcaption>
     </figure>
   </div>
-  <div class="todo">Photos of the built jig and of printing and assembling it, print settings, and the problems
+  <div class="todo">Photos of the built jig and of printing and assembling it, and the problems
     met while building and testing (see <a href="#design-history">How the design changed</a> for the CAD revisions).</div>
 </section>
 
