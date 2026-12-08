@@ -179,3 +179,6 @@ video { max-width: 100%; height: auto; border-radius: 8px; background: #000; }
 .cad-grid figure { margin: 0; }
 .cad-grid img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .cad-grid figcaption, figure figcaption { font-size: 0.88rem; color: var(--muted); }
+.assembly-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; }
+.assembly-steps figure { margin: 0; }
+.assembly-steps img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
