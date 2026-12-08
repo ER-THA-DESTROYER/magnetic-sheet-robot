@@ -1,0 +1,14 @@
+{
+ "stem": "20261208_sideview-45mm_01",
+ "fps": 30.0,
+ "frames": 360,
+ "px_per_mm_ruler": 7.744966328676472,
+ "px_per_mm_magnet_face": 8.503937007874015,
+ "px_per_mm_used": 8.124451668275244,
+ "scale_uncertainty_fraction": 0.04670904020275049,
+ "robot_found_fraction": 1.0,
+ "holder_found_fraction": 1.0,
+ "magnet_turns_total": 2.0816442354958773,
+ "ruler_score_min": 0.638094961643219,
+ "servo_score_min": 0.7569761872291565
+}

@@ -1,0 +1,14 @@
+{
+ "stem": "20261208_sideview-21mm_01",
+ "fps": 29.97616735810751,
+ "frames": 566,
+ "px_per_mm_ruler": 7.560571795680305,
+ "px_per_mm_magnet_face": 8.575273500426691,
+ "px_per_mm_used": 8.067922648053498,
+ "scale_uncertainty_fraction": 0.06288494256890263,
+ "robot_found_fraction": 1.0,
+ "holder_found_fraction": 1.0,
+ "magnet_turns_total": 2.121246300452289,
+ "ruler_score_min": 0.8392300605773926,
+ "servo_score_min": 0.8216672539710999
+}

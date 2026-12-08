@@ -62,7 +62,7 @@ const LIVE = { revs: 6.5, slow: 25, damping: 3e-4 };
 // follows the logged stage position and rotation. The sheet responds within milliseconds, so the
 // model runs `compress` times less simulated time than real time and still keeps up (the offline
 // video comparison uses 20). depth and offset are the values estimated from the 12/3 video.
-const HW = { compress: 10, depth: 29.5, offset: 5.6, pole: 90, N: 16, scale: 1.25 };
+const HW = { compress: 10, depth: 29.5, offset: 5.6, pole: 90, N: 16, scale: 1 };
 const SELF_K = 1e6;                       // self-contact stiffness, as in the Python model
 $("h-readout").textContent = (WALL[2] * 1e3).toFixed(0);
 

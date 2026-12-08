@@ -34,9 +34,9 @@
 <section id="overview">
   <h2>Overview</h2>
   <figure>
-    <video controls muted loop playsinline preload="metadata" poster="media/20261208_sideview-rolling_demo.jpg"
+    <video controls muted loop playsinline preload="metadata" poster="media/20261208_sideview-21mm_01.jpg"
       style="width:100%;max-width:860px">
-      <source src="media/20261208_sideview-rolling_demo.mp4" type="video/mp4">
+      <source src="media/20261208_sideview-21mm_01.mp4" type="video/mp4">
     </video>
     <figcaption><span class="badge badge-exp">EXPERIMENT</span> The working setup from the side
       (8 December 2026, 19 s, no sound). The cube magnet in its green holder spins under the clear
@@ -650,8 +650,7 @@
     <tbody></tbody>
   </table>
   <p class="small">Sheet values are those of the original robot in Hu et al.; the supplied sample still has to be
-    measured. For the comparison with the hardware video, length, width and thickness are scaled together by
-    1.25 (calibrated, see <a href="#comparison">Comparison</a>). Stage values (magnet 21.3 to 61.3 mm below the
+    measured. Stage values (magnet 21.3 to 61.3 mm below the
     table top) come from the CAD.</p>
 
   <h3>Inputs and outputs</h3>
@@ -742,7 +741,7 @@
           the computer the Arduino is plugged into, with the Arduino Serial Monitor closed. Without an
           <code>angle_deg</code> column the rotation is integrated from the logged speed times the correction
           above (0.635 for the 12/3 run). Assumed here: magnet 29.5 mm below the plate, pole pointing up at the
-          start, robot 5.6 mm behind the magnet, sheet size scale 1.25. The test stream is made-up data in the
+          start, robot 5.6 mm behind the magnet. The test stream is made-up data in the
           same format. Not yet tried on the real hardware.</p>
       </fieldset>
 
@@ -829,8 +828,8 @@
           <input type="range" id="N" min="10" max="60" step="2" data-unit=""></label>
         <label class="row">Sample size scale <output for="scale"></output>
           <input type="range" id="scale" min="1" max="2" step="0.05" data-unit="×"></label>
-        <p class="small">Scales length, width and thickness together. 1 is the sheet of Hu et al.; the comparison
-          with the hardware video uses 1.25. Now:
+        <p class="small">Scales length, width and thickness together. 1 is the sheet of Hu et al. (3.7 mm × 1.5 mm ×
+          0.185 mm), which is what the comparison with the hardware videos uses. Now:
           <span id="l-readout"></span> mm (length × width).</p>
       </fieldset>
     </form>
@@ -913,8 +912,63 @@
 
 <section id="experiments">
   <h2>4. Experiments</h2>
-  <div class="todo">Setup, procedure, conditions and measurements; real recordings of sheet deformation and
-    steered rolling (hardware team).</div>
+  <p><span class="badge badge-exp">EXPERIMENT</span> <strong>Setup.</strong> The sheet robot sits on the clear
+    acrylic table with the magnet stage underneath (see <a href="#design">Design</a>). A phone films from the
+    side, level with the table, so the robot and the magnet holder are in one picture.</p>
+  <p><strong>Procedure.</strong> The stand is set to one of its heights, the robot is placed above the magnet,
+    and the joystick drives the stage: the rack slides the magnet while the spin servo turns it, and the robot
+    rolls along above it. Each run goes out in one direction; two of the three also come back.</p>
+  <p><strong>Measurements.</strong> From each video we track, frame by frame, the position of the robot, the
+    position of the magnet and the rotation of the magnet. Travel per magnet turn and the position over time
+    are the numbers compared with the model in <a href="#comparison">Comparison</a>.</p>
+  <table class="data">
+    <thead><tr><th>Recording</th><th>Magnet centre below table top</th><th>Motion</th><th>Length</th><th>Millimetre scale from</th></tr></thead>
+    <tbody>
+      <tr><td>8 December, clip 1</td><td class="num">21.3 mm</td><td>out about 9 mm and back, 2 magnet turns each way</td><td class="num">19 s</td><td>ruler and magnet face in the picture</td></tr>
+      <tr><td>3 December</td><td class="num">29.3 mm setting (29.5 mm estimated from the video)</td><td>back and forth over 40 mm, 39 rpm</td><td class="num">77 s</td><td>controller log</td></tr>
+      <tr><td>8 December, clip 2</td><td class="num">45.3 mm</td><td>out about 13 mm, 2 magnet turns</td><td class="num">12 s used</td><td>ruler and magnet face in the picture</td></tr>
+    </tbody>
+  </table>
+  <div class="todo">Recordings of steered rolling in the second direction and of the sheet's shape with the
+    magnet held still.</div>
+
+  <h3>Rolling at 21.3 mm and 45.3 mm (8 December 2026)</h3>
+  <div class="cad-grid">
+    <figure>
+      <video controls muted loop playsinline preload="metadata" poster="media/20261208_sideview-21mm_01.jpg" style="width:100%">
+        <source src="media/20261208_sideview-21mm_01.mp4" type="video/mp4"></video>
+      <figcaption><span class="badge badge-exp">EXPERIMENT</span> Magnet centre 21.3 mm below the table top.</figcaption>
+    </figure>
+    <figure>
+      <video controls muted loop playsinline preload="metadata" poster="media/20261208_sideview-45mm_01.jpg" style="width:100%">
+        <source src="media/20261208_sideview-45mm_01.mp4" type="video/mp4"></video>
+      <figcaption><span class="badge badge-exp">EXPERIMENT</span> Magnet centre 45.3 mm below the table top
+        (first 12 s; the camera is moved after that).</figcaption>
+    </figure>
+  </div>
+  <p>These two clips are hand-held and have no controller log, so they are tracked differently from the
+    3 December recording:</p>
+  <ul>
+    <li><strong>Camera drift:</strong> every frame is lined up on the ruler.</li>
+    <li><strong>Robot:</strong> a strip along the table surface is taken from each frame; stacked over time
+      it gives the maps below, in which the robot is the bright trace.</li>
+    <li><strong>Magnet:</strong> position from the servo body, rotation from the edges of the square green
+      holder (counted in quarter turns).</li>
+    <li><strong>Scale:</strong> the ruler stands behind the robot and the magnet face is in front of it, so
+      the two bracket the robot's plane (7.6 and 8.6 px/mm in clip 1, 7.7 and 8.5 in clip 2). The mean is
+      used, so distances from these clips carry an uncertainty of about 5 to 6%.</li>
+    <li><strong>Not measured:</strong> the robot's outline height and width (it is about 15 px tall in these clips).</li>
+  </ul>
+  <figure>
+    <img src="media/20261208_sideview-21mm_01_tracking.png" alt="Time-position map and tracked robot and magnet for the 21.3 mm clip" style="max-width:100%;height:auto" loading="lazy">
+    <figcaption>21.3 mm clip. Top: time-position map along the table with the tracked robot (orange) and magnet
+      axis (cyan). Middle: positions in mm and magnet turns. Bottom: two frames with the tracked positions.</figcaption>
+  </figure>
+  <figure>
+    <img src="media/20261208_sideview-45mm_01_tracking.png" alt="Time-position map and tracked robot and magnet for the 45.3 mm clip" style="max-width:100%;height:auto" loading="lazy">
+    <figcaption>45.3 mm clip, same layout.</figcaption>
+  </figure>
+
   <h3>First hardware recording (3 December 2026)</h3>
   <p>Side view of the robot on the plate with the magnet stage underneath. The magnet carriage and the
     robot are tracked in every frame; the overlay shows what the tracker found, and the simulated sheet
@@ -952,10 +1006,37 @@
 
 <section id="comparison">
   <h2>5. Comparison</h2>
-  <p><span class="badge badge-sim">SIMULATION</span> against the first hardware recording. The dynamic
+  <p><span class="badge badge-sim">SIMULATION</span> against three hardware recordings. In each, the dynamic
     model (rigid links, inertia, ground contact with friction, cube magnet as a point dipole) is driven by
-    the magnet position and rotation tracked in the video, and the simulated sheet is drawn on the video
-    in the <a href="#experiments">Experiments</a> player (magenta line, "Show simulation").</p>
+    the magnet position and rotation tracked in that video, and its robot is compared with the tracked robot.
+    The sheet is the same in all three: the Hu et al. values, 3.7 mm × 1.5 mm × 0.185 mm.</p>
+
+  <h3>Rolling at three magnet distances</h3>
+  <table class="data">
+    <thead><tr><th>Recording</th><th>Magnet centre below table top</th><th>Travel per magnet turn, video (mm)</th>
+      <th>Travel per magnet turn, simulation (mm)</th><th>Error</th><th>Robot position, RMS error (mm)</th></tr></thead>
+    <tbody>
+      <tr><td>8 December, clip 1</td><td class="num">21.3 mm</td><td class="num">4.74</td><td class="num">4.05</td><td class="num">-15%</td><td class="num">0.78</td></tr>
+      <tr><td>3 December</td><td class="num">29.3 mm</td><td class="num">4.84</td><td class="num">4.17</td><td class="num">-14%</td><td class="num">2.53</td></tr>
+      <tr><td>8 December, clip 2</td><td class="num">45.3 mm</td><td class="num">6.21</td><td class="num">4.71</td><td class="num">-24%</td><td class="num">1.30</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Travel per magnet turn is the slope of robot position against magnet rotation over the
+    steady one-way stretch of each run. The position error is over the whole simulated stretch (19 s, 48 s and
+    12 s). Distances in the two 8 December clips carry a scale uncertainty of about 5 to 6%.</p>
+  <figure>
+    <img src="media/20261208_sideview-21mm_01_sim_vs_video.png" alt="Simulated and tracked robot position, 21.3 mm clip" style="max-width:100%;height:auto" loading="lazy">
+    <figcaption>21.3 mm: robot position from the video and from the simulation, their difference, and the
+      simulated outline height (not measured in this clip).</figcaption>
+  </figure>
+  <figure>
+    <img src="media/20261208_sideview-45mm_01_sim_vs_video.png" alt="Simulated and tracked robot position, 45.3 mm clip" style="max-width:100%;height:auto" loading="lazy">
+    <figcaption>45.3 mm, same layout.</figcaption>
+  </figure>
+
+  <h3>The 3 December recording in detail</h3>
+  <p>For this recording the simulated sheet is also drawn on the video in the
+    <a href="#experiments">Experiments</a> player (magenta line, "Show simulation").</p>
   <table id="hw-metrics" class="data">
     <thead><tr><th>Measure</th><th>Value</th></tr></thead>
     <tbody></tbody>
@@ -967,79 +1048,65 @@
   </figure>
   <h3>What went into this comparison</h3>
   <ul>
-    <li><strong>Sheet:</strong> material values of Hu et al.; length, width and thickness scaled together by
-      1.25 (calibrated, see the table below; the sample is not measured yet), 16 links, self-contact on.</li>
-    <li><strong>Estimated from the video:</strong> magnet centre on the servo axis, 29.5 mm below the plate
+    <li><strong>Sheet:</strong> the values of Hu et al., 3.7 mm × 1.5 mm × 0.185 mm, 16 links,
+      self-contact on.</li>
+    <li><strong>Magnet distance:</strong> 21.3 and 45.3 mm for the 8 December clips (stand settings); for
+      3 December see the next item.</li>
+    <li><strong>Estimated from the 3 December video:</strong> magnet centre on the servo axis, 29.5 mm below the plate
       surface (the CAD stand settings give 21.3, 29.3, 45.3 or 61.3 mm; the estimate matches the 29.3 mm setting
       to 0.2 mm) and 5.6 mm (give or take 2 mm) to the side of the robot at the start; millimetre scale from the
       controller log (11.24 px/mm in this copy of the video).</li>
     <li><strong>Assumed:</strong> friction coefficient 0.5; robot and magnet in one vertical plane.</li>
-    <li><strong>Calibrated (chosen by best fit of the robot position out of 32 combinations):</strong>
+    <li><strong>Calibrated for each recording (chosen by best fit of the robot position out of 32 combinations):</strong>
       which way the sheet lies, the pole direction at the start (the tracked holder edge fixes it only up to
-      a quarter turn) and the rotation sense. Best: <span id="hw-calibrated"></span>.</li>
-    <li><strong>Time:</strong> the 48 s of magnet motion are replayed 20 times faster in the model; the
+      a quarter turn) and the rotation sense. Best for 3 December: <span id="hw-calibrated"></span>.</li>
+    <li><strong>Time:</strong> the magnet motion is replayed 20 times faster in the model; the
       sheet responds within milliseconds, so the motion stays quasi-static.</li>
   </ul>
   <h3>Discrepancies</h3>
   <ul>
-    <li>The simulated robot follows the magnet over the whole run but drifts by up to about 5 mm; it creeps
-      toward the magnet while the real robot stays put (the model's friction law has no true sticking).</li>
-    <li><strong>Sheet size.</strong> At the Hu et al. size the simulated sheet curls into a tighter ring than
-      the real robot, so it covers less distance per magnet turn. One size factor cannot match everything:
-      <table class="data">
-        <thead><tr><th>Sheet size</th><th>Travel per magnet turn (mm)</th><th>Mean outline height (mm)</th>
-          <th>Mean outline width (mm)</th><th>Position RMS error (mm)</th></tr></thead>
-        <tbody>
-          <tr><td>Video (measured)</td><td class="num">4.84</td><td class="num">2.00</td><td class="num">1.92</td><td class="num"></td></tr>
-          <tr><td>1.0 (Hu et al.)</td><td class="num">4.17</td><td class="num">1.33</td><td class="num">1.50</td><td class="num">2.53</td></tr>
-          <tr><td>1.25 (used)</td><td class="num">5.08</td><td class="num">1.66</td><td class="num">1.88</td><td class="num">2.58</td></tr>
-          <tr><td>1.55</td><td class="num">5.71</td><td class="num">2.04</td><td class="num">2.42</td><td class="num">3.84</td></tr>
-        </tbody>
-      </table>
-      The magnet itself travels 4.56 mm per turn. The remaining mismatch points at the stiffness, the
-      magnetization or the field strength also being off; the sample and the magnet distance need measuring,
-      and the video scale is not checked against a known length.</li>
-    <li>Only one recording so far.</li>
+    <li><strong>Travel per magnet turn is too small in all three recordings,</strong> by 14 to 24%, and the
+      gap is largest at the largest magnet distance. The simulated robot still follows the magnet over each
+      run, with a position error of 0.8 to 2.5 mm.</li>
+    <li><strong>The simulated ring is too small.</strong> In the 3 December video the robot's outline while
+      rolling is 2.00 mm high and 1.92 mm wide; the simulated one is 1.33 mm by 1.50 mm. A smaller ring
+      covers less ground per turn, so the two errors go together.</li>
+    <li><strong>Creep.</strong> While the magnet is parked the simulated robot creeps toward it and the real
+      one stays put, because the model's smoothed friction law has no true sticking. This is most of the
+      2.5 mm position error in the long 3 December run.</li>
+    <li><strong>Close magnet.</strong> At 21.3 mm the sheet is about one cube width from the magnet centre,
+      where a point dipole is a rough description of a cube.</li>
   </ul>
-  <h3>Model refinement</h3>
-  <p><span class="badge badge-sim">SIMULATION</span> against the 3 December recording.</p>
-  <ol>
-    <li><strong>Baseline.</strong> The dynamic model with every sheet value taken from Hu et al.
-      (3.7 mm × 1.5 mm × 0.185 mm, 84.5 kPa, 62 kA/m), driven by the magnet motion tracked in the
-      video.</li>
-    <li><strong>Limitation found by comparing with the video.</strong> The baseline sheet curls into a
-      ring that is too small: its outline is 33% too low and 22% too narrow, and it travels 14% too
-      little per magnet turn (4.17 against 4.84 mm). A ring that is too small rolls a shorter distance
-      per turn, so the error in shape and the error in travel have the same cause.</li>
-    <li><strong>Refinement.</strong> The supplied sample has not been measured, and its outline in the
-      video is larger than the paper's sheet would give. The model was therefore given one extra
-      parameter, a size factor applied to length, width and thickness together (which keeps the
-      proportions of the paper's design), and the comparison was rerun at three values. The factor
-      1.25 was chosen because it matches travel per turn and outline width best; 1.55 matches the
-      outline height but rolls too far. The parameter is tagged "calibrated" and is a control in the
-      simulator.</li>
-    <li><strong>Did it improve the prediction?</strong> For three of four measures, yes:
-      <table class="data">
-        <thead><tr><th>Measure</th><th>Video</th><th>Baseline (size 1.0)</th><th>Refined (size 1.25)</th></tr></thead>
-        <tbody>
-          <tr><td>Travel per magnet turn (mm)</td><td class="num">4.84</td><td class="num">4.17 (error -14%)</td><td class="num">5.08 (error +5%)</td></tr>
-          <tr><td>Mean outline height (mm)</td><td class="num">2.00</td><td class="num">1.33 (error -33%)</td><td class="num">1.66 (error -17%)</td></tr>
-          <tr><td>Mean outline width (mm)</td><td class="num">1.92</td><td class="num">1.50 (error -22%)</td><td class="num">1.88 (error -2%)</td></tr>
-          <tr><td>Robot position over the run, RMS error (mm)</td><td class="num"></td><td class="num">2.53</td><td class="num">2.58</td></tr>
-        </tbody>
-      </table>
-      The position error over the whole run did not improve. It is dominated by something the size
-      factor does not touch: while the magnet is parked the simulated robot creeps toward it and the
-      real one stays put, because the model's smoothed friction law has no true sticking.</li>
-    <li><strong>What this says about the model.</strong> One size factor cannot match height and width
-      at once (the real outline is taller than it is wide, the simulated ring is not), so stiffness,
-      magnetization or field strength are probably also off. The next refinements are a friction law
-      with true sticking, and measured values for the sample size and the field in place of the
-      fitted factor.</li>
-  </ol>
-  <p class="small">The size factor is fitted to this one recording, so the improvement is a fit and
-    not yet a prediction. It becomes a test when the same factor is used on a second recording.</p>
-  <div class="todo">Comparison with the real recordings at three or more conditions.</div>
+
+  <h3>Sensitivity to the sheet size</h3>
+  <p>To see what would close the gap, the comparison was repeated with length, width and thickness all
+    multiplied by one factor. This is a test of the model's sensitivity; the sheet in the model stays at the
+    Hu et al. size.</p>
+  <table class="data">
+    <thead><tr><th>Recording</th><th>Travel per turn, video (mm)</th><th>Simulation, size 1.0 (mm)</th><th>Simulation, size 1.25 (mm)</th></tr></thead>
+    <tbody>
+      <tr><td>21.3 mm</td><td class="num">4.74</td><td class="num">4.05 (-15%)</td><td class="num">4.76 (+0%)</td></tr>
+      <tr><td>29.3 mm (3 December)</td><td class="num">4.84</td><td class="num">4.17 (-14%)</td><td class="num">5.08 (+5%)</td></tr>
+      <tr><td>45.3 mm</td><td class="num">6.21</td><td class="num">4.71 (-24%)</td><td class="num">6.40 (+3%)</td></tr>
+    </tbody>
+  </table>
+  <p>The factor 1.25 was first chosen on the 3 December recording alone, and it then also matches the two
+    8 December clips, which were tracked afterwards (position error 0.66 and 0.50 mm in place of 0.78 and
+    1.30 mm). So the real robot rolls like a sheet about 25% larger than the design. We have no measurement
+    saying the sample is larger, so the factor is not used in the model. It does say where to look: anything that makes the rolling
+    ring larger (a longer or softer sheet, weaker magnetization, a weaker field than the dipole estimate)
+    moves the model the right way.</p>
+
+  <h3>Proposed improvements</h3>
+  <ul>
+    <li>Measure the sample (length, width, thickness) and the field above the table with the magnetic
+      sensor, and replace the literature and dipole values.</li>
+    <li>Replace the smoothed friction law with one that can stick, to remove the creep.</li>
+    <li>Model the cube magnet as a cube, at least at the 21.3 mm setting.</li>
+    <li>Record the sheet's shape with the magnet held still, and steered rolling in the second direction.</li>
+    <li>Film with a fixed camera and a ruler in the robot's plane, so the scale is known to better than 5%.</li>
+    <li>Drive the simulator from the Arduino motor log instead of video tracking (built, not yet tried on the hardware).</li>
+  </ul>
 </section>
 
 <section id="references">
@@ -1053,7 +1120,11 @@
   <p>Libraries: <a href="https://threejs.org">three.js</a> r160 (MIT) for the 3D view; NumPy, SciPy,
     Matplotlib, OpenCV and scikit-image in the Python reference model and tracking tools. The model,
     solver and tracker code are our own (written with AI assistance, see below).</p>
-  <div class="todo">Link to the source code repository and design files.</div>
+  <p><strong>Source code:</strong> <a href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot">github.com/ER-THA-DESTROYER/magnetic-sheet-robot</a>.
+    The website and the in-browser simulator are at the top level (<code>sim.js</code>, <code>app.js</code>,
+    <code>view.js</code>, <code>serial.js</code>, with tests in <code>tests/</code>). The Python reference
+    model, its tests, the tracking tools and the tracked data are in <code>source/</code>.
+    <strong>Design files:</strong> the Onshape model linked in <a href="#design">Design</a>.</p>
 </section>
 
 <section id="ai">
@@ -1063,17 +1134,29 @@
     result from the paper before it was used; the log of prompts and checks is part of the report package.
     The 3D view and all plots on this page are generated by code written with AI assistance and show
     simulation output unless labeled otherwise.</p>
-  <div class="todo">Reflection: where AI helped, where it made mistakes, what we learned.</div>
+  <h3>Reflection</h3>
+  <p>AI was useful for writing, implementing and building the model and the website. It will usually miss
+    one or two small details, so everything has to be double-checked, or those errors build up.</p>
+  <p>Examples of details it missed, each caught by a check:</p>
+  <ul>
+    <li>The first ground contact let the sheet sink through the table (caught by plotting the shape).</li>
+    <li>The first jump passed through itself (caught by a test that counted 159 link crossings; self-contact was then added).</li>
+    <li>The magnet holder edge was first drawn mirrored on the video (caught by looking at the overlay).</li>
+    <li>Rolling by hand in the simulator was reported as working after a check that never moved the mouse (caught by trying it).</li>
+    <li>A table on this page listed "Flip field" under the wrong solver (caught by a teammate's text disagreeing with it).</li>
+    <li>A sheet size factor fitted to one video was presented as a model improvement (caught by putting the
+      sheet's real size back in).</li>
+  </ul>
 </section>
 
 <section id="team">
   <h2>Team contributions</h2>
   <p>Ethan Rocheville, Austin Cataluna and Kate Kaneshiro.</p>
   <ul>
-    <li><strong>Ethan Rocheville:</strong> model, simulator, video tracking and the comparison, including the
-      model refinement in <a href="#comparison">Comparison</a>.</li>
+    <li><strong>Kate Kaneshiro and Austin Cataluna:</strong> all of the hardware (the magnet stage, table,
+      joystick console and controller).</li>
+    <li><strong>Ethan Rocheville:</strong> the model, the simulator, the video tracking and the comparison.</li>
   </ul>
-  <div class="todo">Roles of Austin Cataluna and Kate Kaneshiro.</div>
 </section>
 </main>
 
