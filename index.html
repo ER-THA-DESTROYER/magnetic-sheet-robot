@@ -854,18 +854,23 @@
   <p><span class="badge badge-exp">EXPERIMENT</span> <strong>Setup.</strong> The sheet robot sits on the clear
     acrylic table with the magnet stage underneath (see <a href="#design">Design</a>). A phone films from the
     side, level with the table, so the robot and the magnet holder are in one picture.</p>
-  <p><strong>Procedure.</strong> The stand is set to one of its heights, the robot is placed above the magnet,
-    and the joystick drives the stage: the rack slides the magnet while the spin servo turns it, and the robot
-    rolls along above it. Each run goes out in one direction; two of the three also come back.</p>
-  <p><strong>Measurements.</strong> From each video we track, frame by frame, the position of the robot, the
-    position of the magnet and the rotation of the magnet. Travel per magnet turn and the position over time
-    are the numbers compared with the model in <a href="#comparison">Comparison</a>.</p>
+  <p><strong>Procedure.</strong> Two kinds of test, both on 8 December unless noted:</p>
+  <ul>
+    <li><strong>Field:</strong> with the robot removed, a magnetic sensor on the table records the field while
+      the cube spins in place, at each of the four stand heights.</li>
+    <li><strong>Rolling:</strong> the robot is placed above the magnet and one button press runs the same
+      automatic move at each height: two cube turns to the right at half speed (the magnet slides 12 mm), a 2 s
+      pause, two turns back.</li>
+  </ul>
+  <p><strong>Measurements.</strong> Field: the three field components over time. Rolling: the robot's travel,
+    measured with a ruler on the table and read off the video, plus, frame by frame, the position of the robot
+    and of the magnet. These are the numbers compared with the model in <a href="#comparison">Comparison</a>.</p>
   <table class="data">
-    <thead><tr><th>Recording</th><th>Magnet centre below table top</th><th>Motion</th><th>Length</th><th>Millimetre scale from</th></tr></thead>
+    <thead><tr><th>Recording</th><th>Magnet centre below table top</th><th>Motion</th><th>Millimetre scale from</th></tr></thead>
     <tbody>
-      <tr><td>8 December, clip 1</td><td class="num">21.3 mm</td><td>out about 9 mm and back, 2 magnet turns each way</td><td class="num">19 s</td><td>ruler and magnet face in the picture</td></tr>
-      <tr><td>3 December</td><td class="num">29.3 mm setting (29.5 mm estimated from the video)</td><td>back and forth over 40 mm, 39 rpm</td><td class="num">77 s</td><td>controller log</td></tr>
-      <tr><td>8 December, clip 2</td><td class="num">45.3 mm</td><td>out about 13 mm, 2 magnet turns</td><td class="num">12 s used</td><td>ruler and magnet face in the picture</td></tr>
+      <tr><td>8 December, field</td><td class="num">21.3, 29.3, 45.3, 61.3 mm</td><td>cube spinning in place, both directions</td><td>sensor (calibrated, mT)</td></tr>
+      <tr><td>8 December, rolling</td><td class="num">21.3, 29.3, 45.3 mm</td><td>out and back, 2 magnet turns each way</td><td>ruler on the table and in the picture</td></tr>
+      <tr><td>3 December</td><td class="num">29.3 mm setting (29.5 mm estimated from the video)</td><td>back and forth over 40 mm, 39 rpm (joystick)</td><td>controller log</td></tr>
     </tbody>
   </table>
 
@@ -903,18 +908,22 @@
   </ul>
   <p class="small">Data: <a href="data/field_20261208.csv">data/field_20261208.csv</a>.</p>
 
-  <h3>Three heights side by side (8 December 2026)</h3>
-  <p><span class="badge badge-exp">EXPERIMENT</span> One automatic run at each of three heights: a single button
-    press drives two cube turns to the right at half speed (the magnet slides 12 mm), pauses for 2 s and drives
-    two turns back. The three clips are synced on the moment the magnet starts to move. The robot is the small
-    dark speck on the table surface just below the ruler.</p>
-  <figure>
-    <video controls muted loop playsinline preload="metadata" poster="media/20261208_three-heights_synced.jpg" style="width:100%">
-      <source src="media/20261208_three-heights_synced.mp4" type="video/mp4"></video>
-    <figcaption><span class="badge badge-exp">EXPERIMENT</span> Left, top: measured field at the robot at each height
-      (dotted line: the 18.5 mT Hu et al. used). Left, bottom: how far the robot rolled in two cube turns, against
-      the magnet's 12 mm slide. Right: the three runs, synced.</figcaption>
-  </figure>
+  <h3>Rolling at three heights (8 December 2026)</h3>
+  <p><span class="badge badge-exp">EXPERIMENT</span> The same automatic run at each height. In the video the
+    three clips are synced on the moment the magnet starts to move; the robot is the small dark speck on the
+    table surface just below the ruler.</p>
+  <div class="cad-grid">
+    <figure>
+      <img src="media/20261208_three-heights_graph.png" alt="Field at the robot and robot travel at the three heights" loading="lazy">
+      <figcaption>Top: measured field at the robot (dotted line: the 18.5 mT Hu et al. used). Bottom: how far the
+        robot rolled in two cube turns, against the magnet's 12 mm slide. Plot generated by code written with AI assistance.</figcaption>
+    </figure>
+    <figure>
+      <video controls muted loop playsinline preload="metadata" poster="media/20261208_three-heights_synced.jpg" style="width:100%">
+        <source src="media/20261208_three-heights_synced.mp4" type="video/mp4"></video>
+      <figcaption><span class="badge badge-exp">EXPERIMENT</span> The three runs, synced (top to bottom: 21.3, 29.3, 45.3 mm).</figcaption>
+    </figure>
+  </div>
   <table class="data">
     <thead><tr><th>Magnet centre below table top</th><th>Field at robot</th><th>Robot travel, one way (ruler)</th><th>Read off the video</th><th>Robot / magnet travel</th><th>Motion</th></tr></thead>
     <tbody>
@@ -928,21 +937,7 @@
     it keeps pace but in stick-and-hop steps. Per cube turn it covers 4.5 to 6.3 mm, more than its 3.7 mm
     length, so the sliding magnet also drags it along rather than it only rolling.</p>
 
-  <h3>Rolling at 21.3 mm and 45.3 mm (8 December 2026)</h3>
-  <div class="cad-grid">
-    <figure>
-      <video controls muted loop playsinline preload="metadata" poster="media/20261208_sideview-21mm_01.jpg" style="width:100%">
-        <source src="media/20261208_sideview-21mm_01.mp4" type="video/mp4"></video>
-      <figcaption><span class="badge badge-exp">EXPERIMENT</span> Magnet centre 21.3 mm below the table top.</figcaption>
-    </figure>
-    <figure>
-      <video controls muted loop playsinline preload="metadata" poster="media/20261208_sideview-45mm_01.jpg" style="width:100%">
-        <source src="media/20261208_sideview-45mm_01.mp4" type="video/mp4"></video>
-      <figcaption><span class="badge badge-exp">EXPERIMENT</span> Magnet centre 45.3 mm below the table top
-        (first 12 s; the camera is moved after that).</figcaption>
-    </figure>
-  </div>
-  <p>These two clips are hand-held and have no controller log, so they are tracked differently from the
+  <p><strong>Frame-by-frame tracking.</strong> The clips are hand-held, so they are tracked differently from the
     3 December recording:</p>
   <ul>
     <li><strong>Camera drift:</strong> every frame is lined up on the ruler.</li>
