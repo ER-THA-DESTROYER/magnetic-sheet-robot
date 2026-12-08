@@ -2,7 +2,7 @@
 // view (view.js) and the readouts. All shapes shown are simulation output.
 import {
   cubeMoment, diagnose, makeDynamics, makeField, makeProfile, makeSheet, makeTerrain, nodePositions, simulate,
-  solveStatics, stableStep, turnToward,
+  solveStatics, stableStep, turnToward, slideWithSpin,
 } from "./sim.js";
 import { createView } from "./view.js";
 import { BAUD, fakeStreamText, makeLineSplitter, makeMagnetTracker, parseLine } from "./serial.js";
@@ -50,11 +50,17 @@ const LAUNCH = { hold: 1200, until: 6e-3, slow: 800, halfWidth: 3.5, height: 4 }
 // A second rolling example uses a rotating uniform field instead (rolling as in Hu et al.): there the
 // sheet turns evenly, while under the nearby stage magnet (30 to 60 mT, pulsing twice per turn, pulling
 // the sheet down) it sticks and then snaps round.
+// The rig (magnet stage): stand settings for the magnet centre below the table top [mm], where the
+// magnet starts relative to the robot, and how far the stage slides per magnet turn (5.2 to 5.7 mm
+// in the 8 December 2026 clips, 4.6 mm on 3 December). A counter-clockwise turn goes with +x travel.
+const RIG = { depths: [21.3, 29.3, 45.3, 61.3], depth: 29.3, offset: 5.6, pole: 90, perTurn: 5.4 };
 const ROLLS = {
+  rig: { kind: "magnet", dist: RIG.depth, offset: RIG.offset, pole: RIG.pole, sense: 1, perTurn: RIG.perTurn,
+    revs: 6.5, turns: 4, slow: 25, scale: P("size_factor"), N: 16, damping: 3e-4, tRamp: 0.03, tRest: 0.08 },
   field: { kind: "uniform", bmag: 18.5, pole: 270, sense: -1, revs: 6.5, turns: 4, slow: 25, scale: 1, N: 16,
     damping: 3e-4, tRamp: 0.03, tRest: 0.08 },
 };
-let ROLL = ROLLS.field;
+let ROLL = ROLLS.rig;
 // Turning the square magnet by hand runs the dynamic model: the field direction follows the control at
 // up to `revs` turns per second of simulated time, shown `slow` times slower, so the sheet rolls and travels.
 const LIVE = { revs: 6.5, slow: 25, damping: 3e-4 };
@@ -62,20 +68,20 @@ const LIVE = { revs: 6.5, slow: 25, damping: 3e-4 };
 // follows the logged stage position and rotation. The sheet responds within milliseconds, so the
 // model runs `compress` times less simulated time than real time and still keeps up (the offline
 // video comparison uses 20). depth and offset are the values estimated from the 12/3 video.
-const HW = { compress: 10, depth: 29.5, offset: 5.6, pole: 90, N: 16, scale: P("size_factor") };
+const HW = { compress: 10, depth: 29.3, offset: 5.6, pole: 90, N: 16, scale: P("size_factor") };
 const SELF_K = 1e6;                       // self-contact stiffness, as in the Python model
 $("h-readout").textContent = (WALL[2] * 1e3).toFixed(0);
 
 // -------------------------------------------------------------------- state
 const DEFAULTS = {
-  source: "uniform", side: "below", dist: 50, offset: 0, pole: 90, bmag: 18.5, bdir: -135,
+  source: "magnet", side: "below", dist: RIG.depth, offset: RIG.offset, pole: RIG.pole, bmag: 18.5, bdir: -135,
   profile: "harmonic", beta: 45, turns: 1, uangle: 0, sega: 90, segb: -90, split: 0.5,
-  E: P("E") / 1e3, M: P("M") / 1e3, N: 40, scale: 1,
+  E: P("E") / 1e3, M: P("M") / 1e3, N: 40, scale: P("size_factor"),
 };
 const PRESETS = {
   default: { source: "magnet" },
-  cshape: { source: "uniform", bmag: 18.5, bdir: -135 },
-  vshape: { source: "uniform", bmag: 18.5, bdir: 45 },
+  cshape: { source: "uniform", bmag: 18.5, bdir: -135, scale: 1 },     // Hu et al.: design size, uniform field
+  vshape: { source: "uniform", bmag: 18.5, bdir: 45, scale: 1 },
 };
 const ACTUATION = ["dist", "offset", "pole", "bmag", "bdir"];
 const MAX_STEP = { dist: 2.5, offset: 2.5, pole: 5, bmag: 1, bdir: 5 };
@@ -315,7 +321,20 @@ document.querySelectorAll("[data-preset]").forEach((button) => {
 });
 $("reset").addEventListener("click", () => { stopPlaying(); traversal = false; reset(); view.viewRobot(); });
 $("preset-jump").addEventListener("click", () => startJump({ preset: true }));
-$("preset-roll").addEventListener("click", () => startRoll({ kind: "field" }));
+$("preset-roll").addEventListener("click", () => startRoll({ kind: "rig" }));
+$("preset-roll-field").addEventListener("click", () => startRoll({ kind: "field" }));
+// stand settings of the rig: magnet centre below the table top
+document.querySelectorAll("[data-stand]").forEach((button) => {
+  button.addEventListener("click", () => {
+    stopPlaying();
+    cancelJump();
+    note = "";
+    const changed = state.source !== "magnet" || state.side !== "below";
+    Object.assign(state, { source: "magnet", side: "below", dist: Number(button.dataset.stand) });
+    syncControls();
+    if (changed) { traversal = false; reset(); } else goToState();
+  });
+});
 $("flip").addEventListener("click", () => startJump({ preset: false }));
 $("view-robot").addEventListener("click", view.viewRobot);
 $("view-setup").addEventListener("click", view.viewSetup);
@@ -562,9 +581,8 @@ function startLive() {
     const startX = meanX(q);
     jump = {
       mode: "live", key, startX, lastX: startX * 1e3, angle: applied[key], target: applied[key],
-      // a fixed cube magnet pulls the sheet back toward itself, so the magnet travels with the robot
-      // (as the stage does in the hardware): its offset from the robot stays what it was at the start
-      rel: state.offset - startX * 1e3,
+      // as on the rig, the stage slides while the magnet turns (RIG.perTurn mm per turn)
+      offset0: state.offset, angle0: applied[key],
       dt: stableStep(sheet, q, terrain, 0.4, SELF_K),
       dyn: makeDynamics(sheet, { terrain, g: P("g"), jointDamping: LIVE.damping, selfK: SELF_K }),
       q: Float64Array.from(q), v: new Float64Array(sheet.N + 2),
@@ -676,10 +694,11 @@ function liveFrame(now) {
       J.angle += dAngle;
       J.target = J.angle;
       base.offset = J.hw.offset += dOffset;
-    } else if (done % 16 === 0 && state.source === "magnet") {
-      base.offset = state.offset = meanX(J.q) * 1e3 + J.rel;
     }
     J.angle = turnToward(J.angle, J.target, LIVE.revs * 360 * J.dt);
+    if (!J.hw && state.source === "magnet") {
+      base.offset = state.offset = slideWithSpin(J.offset0, J.angle0, J.angle, RIG.perTurn);
+    }
     const info = J.dyn.step(J.q, J.v, makeField(fieldSpec({ ...base, [J.key]: J.angle })), J.dt);
     J.t += J.dt;
     J.quiet = info.T < J.restEnergy && J.angle === J.target ? J.quiet + J.dt : 0;
@@ -750,7 +769,7 @@ function renderLive() {
   }
   $("sim-status").textContent = `Dynamic model: the ${state.source === "magnet" ? "pole" : "field"} follows the square magnet at up to `
     + `${LIVE.revs} turns per second of simulated time, shown about ${LIVE.slow} times slower. Keep turning it to roll the sheet.`
-    + (state.source === "magnet" ? " The magnet travels along with the robot." : "");
+    + (state.source === "magnet" ? ` As on the rig, the stage slides ${RIG.perTurn} mm per magnet turn.` : "");
   $("sim-status").classList.add("info");
   const rows = [
     ["Simulated time", `${(J.t * 1e3).toFixed(0)} ms`],
@@ -758,7 +777,7 @@ function renderLive() {
     [state.source === "magnet" ? "Pole direction now" : "Field direction now",
       `${wrap180(J.angle).toFixed(0)}°${behind > 0.5 ? ` (${behind.toFixed(0)}° still to turn)` : ""}`],
     ["Robot travel since the start line", `${(cx - J.startX * 1e3).toFixed(2)} mm`],
-    ...(state.source === "magnet" ? [["Magnet position", `${state.offset.toFixed(2)} mm (travels with the robot)`]] : []),
+    ...(state.source === "magnet" ? [["Magnet position", `${state.offset.toFixed(2)} mm (slides ${RIG.perTurn} mm per turn)`]] : []),
     ["State", "dynamic model, in motion"],
   ];
   $("readout").replaceChildren(...rows.flatMap(([k, v]) => {
@@ -778,7 +797,7 @@ function finishLive() {
   const end = Float64Array.from(J.q);
   const travel = (meanX(end) - J.startX) * 1e3;
   state[J.key] = wrap180(Math.round(J.angle));
-  if (state.source === "magnet" && !J.hw) state.offset = meanX(end) * 1e3 + J.rel;
+  if (state.source === "magnet" && !J.hw) state.offset = slideWithSpin(J.offset0, J.angle0, J.angle, RIG.perTurn);
   syncControls();
   q = end;
   OPTIONS.holdCentroidX = meanX(end);
@@ -887,10 +906,11 @@ reset();
   if (Number(query.get("turns")) > 0) for (const r of Object.values(ROLLS)) r.turns = Number(query.get("turns"));
   const pauseAt = pause > 0 ? pause / 1e3 : null;
   if (demo === "jump" || demo === "flip") startJump({ preset: demo === "jump", pauseAt });
-  if (demo === "roll") startRoll({ pauseAt, kind: "field" });
+  if (demo === "roll") startRoll({ pauseAt, kind: "rig" });
+  if (demo === "rollfield") startRoll({ pauseAt, kind: "field" });
   // for checking: turn the square magnet by `turns` turns (default 2) with the uniform field
   if (demo === "dial") {
-    if (query.get("source") !== "magnet") Object.assign(state, PRESETS.cshape);
+    if (query.get("source") === "uniform") Object.assign(state, PRESETS.cshape);
     syncControls();
     reset();
     liveTurn(state[dialKey()], -(Number(query.get("turns")) || 2));

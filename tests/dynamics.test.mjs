@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { makeField, makeProfile, makeSheet, makeTerrain, nodePositions, selfCrossings, simulate, stableStep, turnToward } from "../sim.js";
+import { makeField, makeProfile, makeSheet, makeTerrain, nodePositions, selfCrossings, simulate, slideWithSpin, stableStep, turnToward } from "../sim.js";
+import { cubeMoment } from "../sim.js";
 
 const ref = JSON.parse(readFileSync(new URL("../data/reference_dynamics.json", import.meta.url)));
 const rad = (deg) => (deg * Math.PI) / 180;
@@ -138,4 +139,34 @@ test("turnToward moves an angle toward its target by at most the given step", ()
   assert.equal(turnToward(10, -100, 30), -20);
   assert.equal(turnToward(90, 100, 30), 100);
   assert.equal(turnToward(100, 100, 30), 100);
+});
+
+test("slideWithSpin moves the stage a fixed distance per magnet turn, in the direction of the turn", () => {
+  assert.equal(slideWithSpin(5.6, 90, 90, 5.4), 5.6);
+  assert.ok(Math.abs(slideWithSpin(5.6, 90, 90 + 720, 5.4) - (5.6 + 10.8)) < 1e-12);
+  assert.ok(Math.abs(slideWithSpin(5.6, 90, 90 - 180, 5.4) - (5.6 - 2.7)) < 1e-12);
+});
+
+test("rolling as on the rig: under the cube magnet that spins and slides, the robot keeps up with it", () => {
+  // the simulator's rig example: magnet 29.3 mm below, 5.6 mm ahead, pole up, 5.4 mm of slide per turn,
+  // refined model (size factor 1.25), 16 links
+  const params = JSON.parse(readFileSync(new URL("../data/params.json", import.meta.url)));
+  const P = (name) => params[name].value;
+  const s = P("size_factor");
+  const sheet = makeSheet({ L: P("L") * s, w: P("w") * s, t: P("t") * s, rho: P("rho"), E: P("E"), M: P("M"), N: 16,
+    phi: makeProfile({ type: "harmonic", beta: P("beta_R"), turns: 1 }) });
+  const terrain = makeTerrain({ K: P("ground_K") });
+  const moment = cubeMoment(P("magnet_Br"), P("magnet_side"));
+  const turns = 3, revs = 6.5;
+  const magnet = (n, k = 1) => makeField({ type: "dipole", x: slideWithSpin(5.6, 90, 90 + 360 * n, 5.4) * 1e-3, y: -29.3e-3,
+    moment: moment * k, angle: rad(90 + 360 * n) });
+  const flat = new Float64Array(sheet.N + 2);
+  flat[0] = -sheet.L / 2;
+  flat[1] = sheet.t / 2;
+  const options = { terrain, g: P("g"), jointDamping: 3e-4, selfK: 1e6, recordDt: 1e-2 };
+  const rest = simulate(sheet, (t) => magnet(0, Math.min(1, t / 0.03)), flat, 0.08, options);
+  const out = simulate(sheet, (t) => magnet(Math.min(t * revs, turns)), rest.q.at(-1), turns / revs + 0.05, options);
+  const meanX = (q) => nodePositions(sheet, q).reduce((sum, p) => sum + p[0], 0) / (sheet.N + 1);
+  const perTurn = ((meanX(out.q.at(-1)) - meanX(rest.q.at(-1))) * 1e3) / turns;
+  assert.ok(perTurn > 4.5 && perTurn < 6.5, `robot travel ${perTurn.toFixed(2)} mm per magnet turn (magnet 5.4)`);
 });

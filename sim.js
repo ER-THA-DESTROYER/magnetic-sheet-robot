@@ -709,3 +709,9 @@ export function turnToward(angle, target, maxStep) {
   const d = target - angle;
   return Math.abs(d) <= maxStep ? target : angle + Math.sign(d) * maxStep;
 }
+
+// The rig ties the stage's slide to the magnet's spin: stage position [mm] after the magnet has turned
+// from angle0 to angle [deg], at mmPerTurn of slide per turn (positive turn = positive x).
+export function slideWithSpin(offset0, angle0, angle, mmPerTurn) {
+  return offset0 + (mmPerTurn * (angle - angle0)) / 360;
+}
