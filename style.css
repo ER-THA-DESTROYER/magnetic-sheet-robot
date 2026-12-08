@@ -68,6 +68,7 @@ table.data td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   padding: 3px 8px; border-radius: 4px; color: #fff;
 }
 .badge-sim { background: var(--sim); }
+.badge-exp { background: var(--exp); }
 .badge-dummy { background: #8a5a00; }
 
 button, select { font: inherit; }
