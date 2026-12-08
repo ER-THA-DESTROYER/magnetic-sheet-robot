@@ -51,3 +51,10 @@ def test_uniform_profile_is_constant():
 def test_piecewise_profile_switches_angle_at_the_breaks():
     phi = mag.piecewise(breaks=[1e-3, 2e-3], angles=[0.0, np.pi / 2, np.pi])
     assert phi(np.array([0.5e-3, 1.5e-3, 2.5e-3])) == pytest.approx([0.0, np.pi / 2, np.pi])
+
+
+def test_size_factor_is_a_calibrated_parameter_that_leaves_the_design_size_alone():
+    # the effective size factor used against the hardware recordings (model refinement, 2026-12-08)
+    p = PARAMS["size_factor"]
+    assert p.source == "calibrated" and p.value == 1.25 and p.ref
+    assert value("L") == 3.7e-3 and value("w") == 1.5e-3 and value("t") == 185e-6

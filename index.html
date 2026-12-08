@@ -572,7 +572,9 @@
     <tbody></tbody>
   </table>
   <p class="small">Sheet values are those of the original robot in Hu et al.; the supplied sample still has to be
-    measured. Stage values (magnet 21.3 to 61.3 mm below the
+    measured. The size factor is the model refinement described in <a href="#comparison">Comparison</a>: it is
+    used when the model is compared with the hardware, and the simulator below starts at the design size
+    (factor 1). Stage values (magnet 21.3 to 61.3 mm below the
     table top) come from the CAD.</p>
 
   <h3>Inputs and outputs</h3>
@@ -663,7 +665,7 @@
           the computer the Arduino is plugged into, with the Arduino Serial Monitor closed. Without an
           <code>angle_deg</code> column the rotation is integrated from the logged speed times the correction
           above (0.635 for the 12/3 run). Assumed here: magnet 29.5 mm below the plate, pole pointing up at the
-          start, robot 5.6 mm behind the magnet. The test stream is made-up data in the
+          start, robot 5.6 mm behind the magnet, effective size factor 1.25. The test stream is made-up data in the
           same format. Not yet tried on the real hardware.</p>
       </fieldset>
 
@@ -750,8 +752,8 @@
           <input type="range" id="N" min="10" max="60" step="2" data-unit=""></label>
         <label class="row">Sample size scale <output for="scale"></output>
           <input type="range" id="scale" min="1" max="2" step="0.05" data-unit="×"></label>
-        <p class="small">Scales length, width and thickness together. 1 is the sheet of Hu et al. (3.7 mm × 1.5 mm ×
-          0.185 mm), which is what the comparison with the hardware videos uses. Now:
+        <p class="small">Scales length, width and thickness together. 1 is the design size (3.7 mm × 1.5 mm ×
+          0.185 mm); the refined model in the comparison with the hardware videos uses 1.25. Now:
           <span id="l-readout"></span> mm (length × width).</p>
       </fieldset>
     </form>
@@ -929,30 +931,52 @@
   <p><span class="badge badge-sim">SIMULATION</span> against three hardware recordings. In each, the dynamic
     model (rigid links, inertia, ground contact with friction, cube magnet as a point dipole) is driven by
     the magnet position and rotation tracked in that video, and its robot is compared with the tracked robot.
-    The sheet is the same in all three: the Hu et al. values, 3.7 mm × 1.5 mm × 0.185 mm.</p>
+    Two versions of the model are shown: the <strong>baseline</strong>, with the sheet at its design size
+    (3.7 mm × 1.5 mm × 0.185 mm), and the <strong>refined</strong> model, with an effective size factor of
+    1.25 (see "Model refinement" below).</p>
 
   <h3>Rolling at three magnet distances</h3>
   <table class="data">
-    <thead><tr><th>Recording</th><th>Magnet centre below table top</th><th>Travel per magnet turn, video (mm)</th>
-      <th>Travel per magnet turn, simulation (mm)</th><th>Error</th><th>Robot position, RMS error (mm)</th></tr></thead>
+    <thead><tr><th rowspan="2">Recording</th><th rowspan="2">Magnet centre below table top</th>
+      <th colspan="3">Travel per magnet turn (mm)</th><th colspan="2">Robot position, RMS error (mm)</th></tr>
+      <tr><th>Video</th><th>Baseline</th><th>Refined</th><th>Baseline</th><th>Refined</th></tr></thead>
     <tbody>
-      <tr><td>8 December, clip 1</td><td class="num">21.3 mm</td><td class="num">4.74</td><td class="num">4.05</td><td class="num">-15%</td><td class="num">0.78</td></tr>
-      <tr><td>3 December</td><td class="num">29.3 mm</td><td class="num">4.84</td><td class="num">4.17</td><td class="num">-14%</td><td class="num">2.53</td></tr>
-      <tr><td>8 December, clip 2</td><td class="num">45.3 mm</td><td class="num">6.21</td><td class="num">4.71</td><td class="num">-24%</td><td class="num">1.30</td></tr>
+      <tr><td>8 December, clip 1</td><td class="num">21.3 mm</td><td class="num">4.74</td><td class="num">4.05 (-15%)</td><td class="num">4.76 (+0%)</td><td class="num">0.78</td><td class="num">0.66</td></tr>
+      <tr><td>3 December</td><td class="num">29.3 mm</td><td class="num">4.84</td><td class="num">4.17 (-14%)</td><td class="num">5.08 (+5%)</td><td class="num">2.53</td><td class="num">2.58</td></tr>
+      <tr><td>8 December, clip 2</td><td class="num">45.3 mm</td><td class="num">6.21</td><td class="num">4.71 (-24%)</td><td class="num">6.40 (+3%)</td><td class="num">1.30</td><td class="num">0.50</td></tr>
     </tbody>
   </table>
   <p class="small">Travel per magnet turn is the slope of robot position against magnet rotation over the
     steady one-way stretch of each run. The position error is over the whole simulated stretch (19 s, 48 s and
     12 s). Distances in the two 8 December clips carry a scale uncertainty of about 5 to 6%.</p>
   <figure>
-    <img src="media/20261208_sideview-21mm_01_sim_vs_video.png" alt="Simulated and tracked robot position, 21.3 mm clip" style="max-width:100%;height:auto" loading="lazy">
-    <figcaption>21.3 mm: robot position from the video and from the simulation, their difference, and the
-      simulated outline height (not measured in this clip).</figcaption>
+    <img src="media/refinement_three_recordings.png" alt="Robot position against time in the three recordings: video, baseline model and refined model" style="max-width:100%;height:auto" loading="lazy">
+    <figcaption>Robot position in the three recordings: tracked from the video (black), baseline model
+      (dotted) and refined model (dashed). Plot generated by code written with AI assistance.</figcaption>
   </figure>
-  <figure>
-    <img src="media/20261208_sideview-45mm_01_sim_vs_video.png" alt="Simulated and tracked robot position, 45.3 mm clip" style="max-width:100%;height:auto" loading="lazy">
-    <figcaption>45.3 mm, same layout.</figcaption>
-  </figure>
+
+  <h3>Model refinement: effective size factor</h3>
+  <ol>
+    <li><strong>Limitation of the baseline.</strong> With the design dimensions the simulated sheet curls into
+      a ring that is too small (in the 3 December video the rolling outline is 2.00 mm high and 1.92 mm wide;
+      the baseline gives 1.33 mm by 1.50 mm), so it covers too little ground per magnet turn: 14 to 24% too
+      little in all three recordings.</li>
+    <li><strong>Refinement.</strong> One new parameter, an effective size factor that multiplies length, width
+      and thickness together. It was set to 1.25 using the 3 December recording only (1.0, 1.25 and 1.55 were
+      tried; 1.55 matches the outline height but rolls too far). It is listed in the parameter table with the
+      source "calibrated".</li>
+    <li><strong>Test on recordings it was not fitted to.</strong> The two 8 December clips were tracked after
+      the factor was fixed. With the same 1.25 the travel per magnet turn is within 0% and 3% of the video
+      (baseline: 15% and 24% low), and the position error drops from 0.78 to 0.66 mm and from 1.30 to 0.50 mm.</li>
+    <li><strong>Where it does not help.</strong> The position error of the 3 December run stays at about
+      2.5 mm. Most of that is creep: while the magnet is parked the simulated robot drifts toward it and the
+      real one stays put, because the model's smoothed friction law has no true sticking.</li>
+    <li><strong>What the factor means.</strong> The sample is 3.7 mm × 1.5 mm × 0.185 mm by design, and we
+      have no measurement showing it is larger, so 1.25 is an <em>effective</em> size and not a measured one.
+      It may be standing in for a softer sheet, a weaker magnetization or a weaker field than the dipole
+      estimate, all of which also make the rolling ring larger. Measuring the sample and the field would
+      tell these apart.</li>
+  </ol>
 
   <h3>The 3 December recording in detail</h3>
   <p>For this recording the simulated sheet is also drawn on the video in the
@@ -969,7 +993,7 @@
   <h3>What went into this comparison</h3>
   <ul>
     <li><strong>Sheet:</strong> the values of Hu et al., 3.7 mm × 1.5 mm × 0.185 mm, 16 links,
-      self-contact on.</li>
+      self-contact on. The table and overlay for this recording use the refined model (size factor 1.25).</li>
     <li><strong>Magnet distance:</strong> 21.3 and 45.3 mm for the 8 December clips (stand settings); for
       3 December see the next item.</li>
     <li><strong>Estimated from the 3 December video:</strong> magnet centre on the servo axis, 29.5 mm below the plate
@@ -985,37 +1009,18 @@
   </ul>
   <h3>Discrepancies</h3>
   <ul>
-    <li><strong>Travel per magnet turn is too small in all three recordings,</strong> by 14 to 24%, and the
-      gap is largest at the largest magnet distance. The simulated robot still follows the magnet over each
-      run, with a position error of 0.8 to 2.5 mm.</li>
-    <li><strong>The simulated ring is too small.</strong> In the 3 December video the robot's outline while
-      rolling is 2.00 mm high and 1.92 mm wide; the simulated one is 1.33 mm by 1.50 mm. A smaller ring
-      covers less ground per turn, so the two errors go together.</li>
-    <li><strong>Creep.</strong> While the magnet is parked the simulated robot creeps toward it and the real
-      one stays put, because the model's smoothed friction law has no true sticking. This is most of the
-      2.5 mm position error in the long 3 December run.</li>
+    <li><strong>Baseline:</strong> travel per magnet turn is too small in all three recordings, by 14 to 24%,
+      with the largest gap at the largest magnet distance. The refined model removes most of this (0 to 5% high).</li>
+    <li><strong>Outline shape.</strong> One size factor cannot match the outline height and width together:
+      at 1.25 the simulated outline in the 3 December run is 1.66 mm high and 1.88 mm wide against 2.00 and
+      1.92 mm in the video.</li>
+    <li><strong>Creep.</strong> The simulated robot drifts toward a parked magnet (see above); this is most
+      of the 2.5 mm position error in the long 3 December run.</li>
     <li><strong>Close magnet.</strong> At 21.3 mm the sheet is about one cube width from the magnet centre,
       where a point dipole is a rough description of a cube.</li>
+    <li><strong>Fitted per recording.</strong> Which way the sheet lies and the pole direction at the start
+      are not known from the videos and are chosen by best fit for each run, so they absorb some error.</li>
   </ul>
-
-  <h3>Sensitivity to the sheet size</h3>
-  <p>To see what would close the gap, the comparison was repeated with length, width and thickness all
-    multiplied by one factor. This is a test of the model's sensitivity; the sheet in the model stays at the
-    Hu et al. size.</p>
-  <table class="data">
-    <thead><tr><th>Recording</th><th>Travel per turn, video (mm)</th><th>Simulation, size 1.0 (mm)</th><th>Simulation, size 1.25 (mm)</th></tr></thead>
-    <tbody>
-      <tr><td>21.3 mm</td><td class="num">4.74</td><td class="num">4.05 (-15%)</td><td class="num">4.76 (+0%)</td></tr>
-      <tr><td>29.3 mm (3 December)</td><td class="num">4.84</td><td class="num">4.17 (-14%)</td><td class="num">5.08 (+5%)</td></tr>
-      <tr><td>45.3 mm</td><td class="num">6.21</td><td class="num">4.71 (-24%)</td><td class="num">6.40 (+3%)</td></tr>
-    </tbody>
-  </table>
-  <p>The factor 1.25 was first chosen on the 3 December recording alone, and it then also matches the two
-    8 December clips, which were tracked afterwards (position error 0.66 and 0.50 mm in place of 0.78 and
-    1.30 mm). So the real robot rolls like a sheet about 25% larger than the design. We have no measurement
-    saying the sample is larger, so the factor is not used in the model. It does say where to look: anything that makes the rolling
-    ring larger (a longer or softer sheet, weaker magnetization, a weaker field than the dipole estimate)
-    moves the model the right way.</p>
 
   <h3>Proposed improvements</h3>
   <ul>
@@ -1075,7 +1080,7 @@
   <ul>
     <li><strong>Kate Kaneshiro and Austin Cataluna:</strong> all of the hardware (the magnet stage, table,
       joystick console and controller).</li>
-    <li><strong>Ethan Rocheville:</strong> the model, the simulator, the video tracking and the comparison.</li>
+    <li><strong>Ethan Rocheville:</strong> the model and its refinement, the simulator, the video tracking and the comparison.</li>
   </ul>
 </section>
 </main>

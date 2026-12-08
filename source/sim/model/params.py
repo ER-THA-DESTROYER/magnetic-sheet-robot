@@ -39,6 +39,11 @@ PARAMS = {
                "magnetization magnitude, +/- 10000 A/m; calibration candidate"),
     "beta_R": Param(np.deg2rad(45.0), "rad", "literature", HU_SI + " S1A",
                     "phase shift of the harmonic profile, Eq. (S3.1)"),
+    "size_factor": Param(1.25, "-", "calibrated",
+                         "fit to the robot's travel per magnet turn in the 3 December 2026 recording",
+                         "effective size: multiplies L, w and t together when the model is compared with "
+                         "the hardware; then checked on the two 8 December 2026 recordings; not a measured "
+                         "dimension (the sample is 3.7 x 1.5 x 0.185 mm by design)"),
     # ---- actuation magnet
     "magnet_side": Param(19.05e-3, "m", "literature", "course project description v1.0",
                          "3/4 inch N52 cube"),

@@ -14,9 +14,10 @@ position follows the tracked robot best is kept (reported as calibrated):
   * the pole direction at the start (4 values 90 deg apart, because the tracked
     holder edge fixes the angle only up to a quarter turn),
   * the rotation sense in the model plane.
-The sheet is the literature sheet scaled uniformly (L, w, t together) by
---size-scale; 1.25 matches the travel per magnet turn and the outline width in the
-video (1.55 matches the outline height but rolls too far). A uniform scale keeps the shape.
+The sheet is the design sheet (3.7 x 1.5 x 0.185 mm) with L, w and t multiplied
+together by --size-scale. 1.0 is the baseline model; the default is the calibrated
+effective size factor of params.py (1.25, fitted on the 3 December recording and
+checked on the two 8 December clips).
 
 Writes OUT.json (simulated shape for every 30 Hz video sample, mm, plate frame,
 x measured from the robot's parked start, y up from the plate surface) and
@@ -99,8 +100,8 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--speedup", type=float, default=20.0)
     ap.add_argument("--links", type=int, default=16)
-    ap.add_argument("--size-scale", type=float, default=1.25,
-                    help="uniform scale on L, w, t of the literature sheet (calibrated to the video outline height)")
+    ap.add_argument("--size-scale", type=float, default=value("size_factor"),
+                    help="uniform factor on L, w, t of the design sheet (1.0 = baseline, default = calibrated size_factor)")
     ap.add_argument("--depth-mm", type=float, default=MAGNET_DEPTH * 1e3, help="magnet centre below the table top")
     ap.add_argument("--x0-mm", type=float, default=MAGNET_X0 * 1e3,
                     help="added to magnet_x_mm of the track to get magnet x from the robot's start")
