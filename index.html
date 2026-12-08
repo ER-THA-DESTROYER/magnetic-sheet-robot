@@ -38,28 +38,241 @@
 
 <section id="overview">
   <h2>Overview</h2>
-  <p>We study how the magnetization pattern of a small soft sheet and the motion of an external magnet
-    together produce bending and locomotion, following the soft-bodied robot of Hu et al.
-    (<a href="#ref-hu">Nature, 2018</a>). The project has three parts: a motorized permanent-magnet stage,
-    experiments on sheet deformation and rolling, and a model with an interactive simulator that is
-    compared with the measurements.</p>
-  <div class="todo">Photo or demonstration video of the working setup (hardware team).</div>
+  <p>Soft robots only a few millimetres long could one day move through places that rigid tools cannot reach,
+    such as the inside of the body or a sealed channel. At that size there is no room for an onboard motor or
+    battery, so the robot has to be powered and steered from outside. A magnetic field is a good way to do this:
+    it passes through air, water and tissue, and it can both bend the robot and push it along.</p>
+  <p>Hu et al. (<a href="#ref-hu">Nature, 2018</a>) showed that a thin elastomer sheet filled with hard magnetic
+    microparticles, magnetized in a pattern that turns once along its length, can curl, roll, walk, swim and jump
+    when an external field is changed in strength and direction. Their robot is 3.7 mm long, 1.5 mm wide and
+    0.185 mm thick, and they drove it with a set of electromagnetic coils.</p>
+  <p>Our project asks how far the same robot can be controlled with much simpler hardware: one permanent
+    magnet moved by hobby servos. The work has three parts:</p>
+  <ul>
+    <li><strong>Hardware.</strong> A motorized stage that carries the supplied 19 mm N52 cube magnet under a clear
+      acrylic table. A turntable points a rack and pinion in the chosen direction, the rack slides the magnet,
+      and a third servo spins the magnet so the sheet rolls along with it. A joystick steers it and the Arduino
+      logs every move (see <a href="#design">Design</a>).</li>
+    <li><strong>Experiments.</strong> Video of the sheet deforming and rolling on the table, time-synced to the
+      controller log, with the magnet and the robot tracked frame by frame (see <a href="#experiments">Experiments</a>).</li>
+    <li><strong>Model and simulator.</strong> A rigid-link elastica model of the sheet in the field of the magnet,
+      with ground contact and friction, run live in this page and compared with the recordings (see
+      <a href="#modeling">Modeling</a> and <a href="#comparison">Comparison</a>). The model is also used to study
+      jumping over an obstacle at least ten times the sheet thickness, which the supplied stage cannot do.</li>
+  </ul>
+  <h3>Contributions</h3>
+  <ul>
+    <li>A three-servo polar magnet stage (turn, slide, spin) with joystick steering and a 10 Hz motor log.</li>
+    <li>Video tracking of the magnet and the robot, synced to the motor log, to turn recordings into numbers.</li>
+    <li>A predictive sheet model (statics and dynamics, cube magnet as a dipole, self-contact) checked against
+      closed-form results and the paper, with an in-browser simulator.</li>
+    <li>A simulated obstacle traversal (10 mm wall) and an answer to whether the supplied hardware can do it.</li>
+  </ul>
+  <div class="todo">Photo or short demonstration video of the working setup at the top of the page
+    (the 3 December side-view recording is in <a href="#experiments">Experiments</a>; a still of the whole jig
+    and a clip of steered rolling from the top view would fit here).</div>
 </section>
 
 <section id="design">
   <h2>1. Design</h2>
-  <div class="todo">Purpose, working principle, requirements and design choices for the magnet stage;
-    labeled CAD images with dimensions and materials; list of provided and student-built components
-    (hardware team).</div>
-  <h3>What the model says about the stage layout</h3>
-  <p>Two results from the simulation bear on the stage design (both are predictions, not measurements):</p>
+
+  <h3>Purpose and requirements</h3>
+  <p>The stage has to move a permanent magnet underneath the sheet robot so that the robot bends on command and
+    rolls in a direction we choose. From the project description and the model, the requirements were:</p>
   <ul>
-    <li><strong>Put the magnet under the substrate.</strong> With the supplied 19 mm N52 cube above the sheet,
-      the model finds no resting state once the magnet is closer than about 42 to 62 mm (depending on pole
-      direction): the pull exceeds the sheet's weight and it jumps to the magnet. Below the substrate the
-      sheet rests at every distance down to 35 mm.</li>
-    <li><strong>Working distance.</strong> The 18.5 mT used for rolling by Hu et al. needs the cube centre
-      about 44 mm from the sheet along the pole axis (dipole estimate, remanence 1.45 T).</li>
+    <li>Use the supplied parts: the 3/4 inch (19.05 mm) N52 cube magnet, two 270 degree servos, one continuous
+      rotation servo and an Arduino.</li>
+    <li>Position the magnet in two dimensions under the robot (steered rolling, not only a straight line).</li>
+    <li>Turn the magnet continuously, because the sheet rolls by following a rotating field.</li>
+    <li>Keep the magnet <strong>below</strong> the robot. The model predicts that with the magnet above, the
+      sheet is pulled up off the table once the magnet is closer than about 42 to 62 mm; from below it stays
+      on the table at every distance tried (see <a href="#modeling">Modeling</a>).</li>
+    <li>A flat, clear and non-magnetic table so the robot can be filmed from the side and from above.</li>
+    <li>Record what the magnet did (position, rotation speed and direction) so experiments can be repeated and
+      fed to the simulator.</li>
+  </ul>
+
+  <h3>Working principle</h3>
+  <p>The jig is a <strong>polar stage</strong> (angle and radius) rather than an X-Y gantry, because it gives two
+    dimensions of travel with the two 270 degree servos and no long linear rails:</p>
+  <ol>
+    <li><strong>Turn.</strong> A 270 degree servo in the base turns the rotating plate (on a printed bearing ring)
+      so the rail points left/right (0 degrees) or up/down (plus or minus 90 degrees).</li>
+    <li><strong>Slide.</strong> The second 270 degree servo drives a 20-tooth, module 2 pinion (20 mm pitch
+      radius) that moves a rack and carriage along the rail. One radian of pinion is 20 mm of rack.</li>
+    <li><strong>Spin.</strong> The continuous servo rides on the carriage and spins the cube magnet about a
+      horizontal axis. The rotating field makes the curled sheet roll, and the carriage moves at the same time
+      so the magnet stays under the robot.</li>
+  </ol>
+  <p>A joystick picks the direction and speed. Pushing harder slides faster and spins faster; a tap on the button
+    swaps which spin direction goes with which travel direction (if the robot rolls the wrong way), and holding
+    it for one second sends the stage back to the centre.</p>
+
+  <figure>
+    <svg viewBox="30 30 840 370" role="img" aria-labelledby="jig-schem-title" style="width:100%;max-width:860px;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px">
+      <title id="jig-schem-title">Side-view schematic of the magnet jig with labels and dimensions</title>
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2430"/></marker>
+      </defs>
+      <style>
+        .s-lbl { font: 13px system-ui, sans-serif; fill: #1b2430; }
+        .s-dim { font: 12px system-ui, sans-serif; fill: #0b6e99; }
+        .s-ln { stroke: #1b2430; stroke-width: 1; fill: none; }
+        .s-dl { stroke: #0b6e99; stroke-width: 1.2; fill: none; }
+      </style>
+      <!-- floor -->
+      <line x1="40" y1="370" x2="720" y2="370" stroke="#8a94a3" stroke-width="2"/>
+      <!-- stand posts -->
+      <rect x="90" y="110" width="22" height="252" fill="#9cc3dd" stroke="#1b2430"/>
+      <rect x="78" y="358" width="46" height="12" rx="4" fill="#9cc3dd" stroke="#1b2430"/>
+      <rect x="608" y="110" width="22" height="252" fill="#9cc3dd" stroke="#1b2430"/>
+      <rect x="596" y="358" width="46" height="12" rx="4" fill="#9cc3dd" stroke="#1b2430"/>
+      <!-- acrylic top -->
+      <rect x="70" y="100" width="580" height="10" fill="#cfe6f3" stroke="#1b2430"/>
+      <!-- robot -->
+      <path d="M352,100 q8,-22 16,0" stroke="#c2410c" stroke-width="3" fill="none"/>
+      <!-- base plate and turntable -->
+      <rect x="220" y="350" width="280" height="10" fill="#3a3f47" stroke="#1b2430"/>
+      <rect x="245" y="325" width="70" height="25" fill="#555c66" stroke="#1b2430"/>
+      <rect x="235" y="314" width="250" height="10" fill="#3a3f47" stroke="#1b2430"/>
+      <rect x="300" y="324" width="120" height="6" fill="#77808c" stroke="#1b2430"/>
+      <!-- rail, carriage + rack -->
+      <rect x="250" y="250" width="220" height="64" fill="#4a5059" stroke="#1b2430"/>
+      <rect x="262" y="230" width="196" height="20" fill="#2f343b" stroke="#1b2430"/>
+      <!-- pinion -->
+      <circle cx="420" cy="262" r="26" fill="#4caf50" stroke="#1b2430"/>
+      <!-- spin servo and magnet -->
+      <rect x="320" y="190" width="80" height="40" fill="#2f343b" stroke="#1b2430"/>
+      <rect x="349" y="135" width="22" height="22" fill="#c62828" stroke="#1b2430" transform="rotate(20 360 146)"/>
+      <rect x="335" y="157" width="50" height="33" fill="none" stroke="#1b2430" stroke-dasharray="3 2"/>
+      <!-- labels -->
+      <text class="s-lbl" x="430" y="50">Sheet robot on the acrylic table</text>
+      <line class="s-ln" x1="428" y1="54" x2="368" y2="92" marker-end="url(#ah)"/>
+      <text class="s-lbl" x="672" y="100">Acrylic top</text>
+      <text class="s-lbl" x="672" y="116">(laser cut, 2.3 mm)</text>
+      <line class="s-ln" x1="668" y1="104" x2="652" y2="104" marker-end="url(#ah)"/>
+      <text class="s-lbl" x="140" y="140">N52 cube magnet,</text>
+      <text class="s-lbl" x="140" y="156">19.05 mm, spun about</text>
+      <text class="s-lbl" x="140" y="172">a horizontal axis</text>
+      <line class="s-ln" x1="292" y1="150" x2="344" y2="146" marker-end="url(#ah)"/>
+      <text class="s-lbl" x="140" y="212">Spin servo (continuous)</text>
+      <line class="s-ln" x1="292" y1="208" x2="318" y2="208" marker-end="url(#ah)"/>
+      <text class="s-lbl" x="140" y="244">Carriage + rack</text>
+      <line class="s-ln" x1="242" y1="240" x2="260" y2="240" marker-end="url(#ah)"/>
+      <text class="s-lbl" x="244" y="278" text-anchor="end">Rail</text>
+      <text class="s-lbl" x="244" y="294" text-anchor="end">(rack servo case)</text>
+      <text class="s-lbl" x="672" y="196">Pinion, 20 teeth, module 2</text>
+      <text class="s-lbl" x="672" y="212">(rack servo, 270 deg)</text>
+      <line class="s-ln" x1="668" y1="200" x2="446" y2="256" marker-end="url(#ah)"/>
+      <text class="s-lbl" x="672" y="246">Stand post and sleeve</text>
+      <line class="s-ln" x1="668" y1="242" x2="632" y2="242" marker-end="url(#ah)"/>
+      <text class="s-lbl" x="672" y="302">Rotating plate on</text>
+      <text class="s-lbl" x="672" y="318">printed bearing ring</text>
+      <line class="s-ln" x1="668" y1="306" x2="487" y2="319" marker-end="url(#ah)"/>
+      <text class="s-lbl" x="672" y="356">Base plate</text>
+      <line class="s-ln" x1="668" y1="352" x2="502" y2="355" marker-end="url(#ah)"/>
+      <text class="s-lbl" x="130" y="336">Turntable servo</text>
+      <text class="s-lbl" x="130" y="352">(270 deg)</text>
+      <line class="s-ln" x1="226" y1="338" x2="244" y2="338" marker-end="url(#ah)"/>
+      <!-- dimensions -->
+      <line class="s-dl" x1="530" y1="110" x2="530" y2="146" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <line class="s-ln" x1="372" y1="146" x2="536" y2="146" stroke-dasharray="4 3"/>
+      <text class="s-dim" x="524" y="124" text-anchor="end">29.5 mm</text>
+      <text class="s-dim" x="524" y="138" text-anchor="end">(estimated from video)</text>
+      <line class="s-dl" x1="262" y1="388" x2="458" y2="388" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <text class="s-dim" x="300" y="384">rack travel ±45 mm</text>
+    </svg>
+    <figcaption>Side view of the jig, schematic (not to scale). Blue dimensions: the magnet centre sits about
+      29.5 mm below the top of the table (estimated from the side-view video, not yet measured on the jig);
+      the rack can move 45 mm each way from centre (software limit; the hard stop is 47 mm). Drawn for this page
+      with AI assistance from the CAD and the controller code.</figcaption>
+  </figure>
+
+  <h3>CAD</h3>
+  <p>The full model is in Onshape:
+    <a href="https://cad.onshape.com/documents/954a851f3941a788942a0d34/w/656541c58c82d20a13fd9bab/e/d9b21ef033615ba0213f5cb5">ME 696 Magnet (view-only link)</a>.</p>
+  <div class="cad-grid">
+    <figure>
+      <img src="media/cad_jig.jpg" alt="CAD of the magnet stage: round base plate, rotating plate, rail with rack and green pinion, top servo case holding the magnet" loading="lazy">
+      <figcaption>Magnet stage (Onshape part studio "Jig v2 parts"): base plate, rotating plate, rack servo case,
+        rail, carriage with rack, 20-tooth pinion (green) and the top servo case that holds and spins the magnet.</figcaption>
+    </figure>
+    <figure>
+      <img src="media/cad_stand.jpg" alt="CAD of the table: square acrylic top on four posts" loading="lazy">
+      <figcaption>Table ("Magnet stand"): laser-cut 2.3 mm acrylic top on four printed posts, each with a sleeve
+        and a pin. The stage sits underneath.</figcaption>
+    </figure>
+    <figure>
+      <img src="media/cad_console.jpg" alt="CAD of the joystick console box with a round opening for the stick" loading="lazy">
+      <figcaption>Joystick console (box and lid).</figcaption>
+    </figure>
+  </div>
+
+  <h3>Key numbers</h3>
+  <table class="data">
+    <thead><tr><th>Quantity</th><th>Value</th><th>Where it comes from</th></tr></thead>
+    <tbody>
+      <tr><td>Magnet</td><td class="num">19.05 mm cube, N52</td><td>supplied (course)</td></tr>
+      <tr><td>Magnet centre below table top</td><td class="num">about 29.5 mm</td><td>estimated from the side-view video; <strong>to be measured</strong></td></tr>
+      <tr><td>Table top</td><td class="num">2.3 mm acrylic, laser cut</td><td>CAD</td></tr>
+      <tr><td>Rack travel</td><td class="num">±45 mm (hard stop ±47 mm)</td><td>controller code, from CAD</td></tr>
+      <tr><td>Pinion</td><td class="num">20 teeth, module 2, 20 mm pitch radius</td><td>CAD</td></tr>
+      <tr><td>Turntable range</td><td class="num">±135 deg (code uses 0 and ±90 deg)</td><td>controller code</td></tr>
+      <tr><td>Turntable speed</td><td class="num">180 deg/s</td><td>controller code (set value)</td></tr>
+      <tr><td>Slide speed at full stick</td><td class="num">3 mm/s</td><td>controller code (set value)</td></tr>
+      <tr><td>Magnet spin at full stick</td><td class="num">61 rpm (set value)</td><td>controller code; the video suggests the real speed is lower, see below</td></tr>
+      <tr><td>Control and log rate</td><td class="num">50 Hz control, 10 Hz log at 115200 baud</td><td>controller code</td></tr>
+      <tr><td>Overall size of base, stage and table</td><td class="num todo-inline">to be added</td><td>CAD measurement</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Components: provided and student-developed</h3>
+  <table class="data">
+    <thead><tr><th>Component</th><th>Provided or ours</th><th>Material / part</th></tr></thead>
+    <tbody>
+      <tr><td>Magnetic sheet robot (Hu et al. design)</td><td>provided</td><td>magnetic elastomer</td></tr>
+      <tr><td>N52 cube magnet, 3/4 inch</td><td>provided</td><td>NdFeB</td></tr>
+      <tr><td>Two 270 degree servos (turntable, rack)</td><td>provided</td><td>modelled in CAD as DS3225MG</td></tr>
+      <tr><td>Continuous rotation servo (magnet spin)</td><td>provided</td><td></td></tr>
+      <tr><td>Arduino board and breadboard</td><td>provided</td><td>code and CAD use an Arduino Nano <span class="todo-inline">(confirm which board was used)</span></td></tr>
+      <tr><td>Base plate, rotating plate, bearing ring</td><td>ours</td><td>3D printed <span class="todo-inline">(material to be added)</span></td></tr>
+      <tr><td>Rail, carriage with rack, pinion, rack servo case</td><td>ours</td><td>3D printed</td></tr>
+      <tr><td>Top servo case and magnet mount</td><td>ours</td><td>3D printed</td></tr>
+      <tr><td>Table: posts, sleeves, pins</td><td>ours</td><td>3D printed</td></tr>
+      <tr><td>Table top</td><td>ours</td><td>2.3 mm acrylic, laser cut</td></tr>
+      <tr><td>Joystick console (box, lid) and joystick</td><td>ours</td><td>3D printed box; joystick module <span class="todo-inline">(source to be added)</span></td></tr>
+      <tr><td>Controller code (steering, homing, motor log)</td><td>ours</td><td>Arduino C++ (written with AI assistance)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Design choices</h3>
+  <ul>
+    <li><strong>Polar stage instead of X-Y.</strong> Two 270 degree servos give a turn and a slide, which covers a
+      disc of about 45 mm radius under the robot. An X-Y stage would need two long linear axes from the same two
+      servos.</li>
+    <li><strong>Rail points one way at a time.</strong> The plate turns quickly (180 deg/s) to the direction the
+      joystick picks (left/right or up/down), and the rack only slides once the plate is within 1 degree of it.
+      If the carriage is off centre when the direction changes, the magnet swings along an arc around the centre,
+      so direction changes work best near the middle of the table.</li>
+    <li><strong>Slow slide, spin tied to slide.</strong> The rack moves at most 3 mm/s so the small robot can keep up,
+      and the spin is switched off when the rack reaches its end so the robot does not roll away from the magnet.</li>
+    <li><strong>Magnet under the table.</strong> Chosen from the model result above, and it keeps the top of the
+      table clear for filming.</li>
+    <li><strong>Logged commands.</strong> The controller prints time, x and y of the magnet (mm), spin speed and
+      spin direction ten times a second. That log is what the video tracking and the simulator use.</li>
+  </ul>
+
+  <h3>What testing showed about the design</h3>
+  <p>From the 3 December recording and its log (details in <a href="#experiments">Experiments</a>):</p>
+  <ul>
+    <li>The magnet carriage follows the logged position to 0.20 mm RMS (0.55 mm at most) over a run from
+      -11.3 to +26.9 mm. There is a 0.2 to 0.4 mm offset that depends on the direction of travel, which looks
+      like backlash in the rack and pinion.</li>
+    <li>The magnet turned only 0.635 times as much as the logged spin speed implies (close to 2/π), so the 61 rpm
+      in the code is not the real spin speed and needs measuring with a stopwatch.</li>
+    <li>The "return to centre" move logged 3.22 mm but the carriage moved 2.45 mm.</li>
+    <li>Only left/right driving was used in that run (y = 0 throughout), so steering in the second direction
+      still needs to be recorded.</li>
   </ul>
 </section>
 
