@@ -1,0 +1,9 @@
+# Field above the spinning cube magnet, Infineon TLE493D-W2B6 MS2GO, 8 December 2026
+# height = magnet centre to sensor chip; amplitudes are half peak-to-peak over the spin (mT)
+# model columns: Br = 1.45 T (N52 grade value), 19.05 mm cube, nothing fitted
+height_mm,Bz_meas_mT,Bx_meas_mT,Bz_cube_mT,Bx_cube_mT,Bz_dipole_mT,Bx_dipole_mT,note
+21.3,,77.1,147.5,73.7,165.1,82.5,Bz clipped at the sensor limit (about 142 mT)
+29.3,61.7,30.8,61.2,30.6,63.4,31.7,
+45.3,17.6,8.8,17.1,8.5,17.2,8.6,
+61.3,6.9,3.6,6.9,3.5,6.9,3.5,
+# spin speed at 1700 us (constant spin): 15.2 to 16.0 rpm; at 1300 us: 13.4 to 14.0 rpm (sensor sample rate about 1 kHz, synced to the controller log)
