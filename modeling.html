@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modeling and Simulation | Magnetic Soft Robot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500&family=Source+Sans+3:wght@400;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="index.html">
+      <span class="brand-title">Millimeter-Scale Magnetic Soft Robot</span>
+      <span class="brand-sub">ME 696 Miniature Mobile Bio-inspired Soft Robotics (Fall 2026)</span>
+    </a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="design.html">Design &amp; Fabrication</a>
+      <a href="modeling.html" aria-current="page">Modeling &amp; Simulation</a>
+      <a href="validation.html">Experimental Validation</a>
+      <a href="references.html">References &amp; AI</a>
+      <a href="team.html">Team</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="page-title">
+  <div class="wrap">
+    <p class="eyebrow">Required section 3</p>
+    <h1>Modeling and Simulation</h1>
+    <p class="lede">An interactive simulator of the sheet robot, the physics it is built on, and how we refined it to match
+      our hardware.</p>
+    <ul class="toc">
+      <li><a href="#simulator">Simulator</a></li>
+      <li><a href="#how-to-use">How to use</a></li>
+      <li><a href="#math">The model and its equations</a></li>
+      <li><a href="#article-vs-refined">Article model vs refined model</a></li>
+      <li><a href="#obstacle">Obstacle traversal</a></li>
+      <li><a href="#documentation">Assumptions, parameters and checks</a></li>
+    </ul>
+  </div>
+</div>
+
+<section id="simulator" class="band">
+  <div class="wrap">
+    <h2>Interactive simulator</h2>
+    <p>Everything shown in the 3D view is simulation output. Choose the <strong>article model</strong> (the sheet exactly as
+      published by Hu et al.) or the <strong>refined model</strong> (adjusted to match our recordings), then pick an example
+      or move the controls. The controls on the right scroll on their own, so the robot stays in view.</p>
+    <div class="sim" id="sim">
+      <div class="sim-left">
+        <div class="sim-view">
+          <div id="view3d" aria-label="3D view of the simulated sheet"></div>
+          <span class="badge badge-sim">SIMULATION</span>
+          <span class="model-tag" id="model-tag"></span>
+          <span class="view-hint">drag to rotate, scroll to zoom · ground lines every 5 mm</span>
+          <div class="view-magnet" id="view-magnet" aria-live="off">
+            <svg viewBox="-50 -50 100 100" aria-hidden="true">
+              <circle r="47" class="dial-ring"/>
+              <g id="view-magnet-g">
+                <rect x="-21" y="-21" width="21" height="42" class="dial-s"/>
+                <rect x="0" y="-21" width="21" height="42" class="dial-n"/>
+                <text x="-10.5" y="4.5">S</text><text x="10.5" y="4.5">N</text>
+                <path d="M23,0 H41 M34,-6 L42,0 L34,6" class="dial-arrow"/>
+              </g>
+            </svg>
+            <span id="view-magnet-text"></span>
+          </div>
+          <div class="view-buttons">
+            <button type="button" id="view-robot">View robot</button>
+            <button type="button" id="view-setup">View whole setup</button>
+          </div>
+          <div class="sim-status" id="sim-status" role="status"></div>
+        </div>
+        <div class="sim-readout">
+          <h4>Predicted state</h4>
+          <dl id="readout"></dl>
+          <p class="small" style="margin:8px 0 0">Obstacle example: wall height h = <span id="h-readout"></span> mm, body
+            thickness t = <span id="t-readout"></span> mm, so h = <span id="ht-readout"></span> t.</p>
+        </div>
+      </div>
+
+      <form class="sim-controls" id="sim-controls" onsubmit="return false">
+        <fieldset>
+          <legend>Model</legend>
+          <div class="model-switch">
+            <button type="button" id="model-article" class="article">Article model<small>Hu et al. 2018 values, design size 3.7 mm</small></button>
+            <button type="button" id="model-refined">Refined model<small>size factor 1.25, matched to our videos</small></button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Examples</legend>
+          <p class="group-label">Our rig (refined model)</p>
+          <div class="button-row">
+            <button type="button" data-preset="default">Rig at rest: magnet 29.3 mm below (experimental reference)</button>
+            <button type="button" id="preset-roll">Rolling on the rig: magnet spins and slides</button>
+          </div>
+          <p class="group-label">From the article (article model, uniform coil field)</p>
+          <div class="button-row">
+            <button type="button" id="preset-roll-field">Rolling in a uniform field</button>
+            <button type="button" data-preset="cshape">"C" shape</button>
+            <button type="button" data-preset="vshape">"V" shape</button>
+            <button type="button" id="preset-jump">Obstacle: jump over a 10 mm wall</button>
+          </div>
+          <p class="group-label">Play</p>
+          <div class="button-row">
+            <button type="button" id="reset" class="primary">Reset</button>
+            <button type="button" id="play-distance">Sweep distance</button>
+            <button type="button" id="play-rotate">Rotate pole</button>
+            <button type="button" id="flip" title="Reverse the field or pole direction instantly and play the motion">Flip field (jump)</button>
+          </div>
+        </fieldset>
+    <fieldset>
+      <legend>Actuation</legend>
+      <label class="row">Field source
+        <select id="source">
+          <option value="magnet">Cube magnet (dipole)</option>
+          <option value="uniform">Uniform field (coils, as in Hu et al.)</option>
+        </select>
+      </label>
+      <div data-show="magnet">
+        <label class="row">Magnet side
+          <select id="side"><option value="below">below the substrate</option><option value="above">above the sheet</option></select>
+        </label>
+        <div class="row">Stand setting of the rig (magnet centre below the table top)
+          <div class="button-row">
+            <button type="button" data-stand="21.3">21.3 mm</button>
+            <button type="button" data-stand="29.3">29.3 mm</button>
+            <button type="button" data-stand="45.3">45.3 mm</button>
+            <button type="button" data-stand="61.3">61.3 mm</button>
+          </div>
+        </div>
+        <label class="row">Distance to magnet centre <output for="dist"></output>
+          <input type="range" id="dist" min="20" max="120" step="0.5" data-unit="mm"></label>
+        <label class="row">Sideways offset <output for="offset"></output>
+          <input type="range" id="offset" min="-60" max="60" step="0.01" data-unit="mm"></label>
+      </div>
+      <div data-show="uniform">
+        <label class="row">Field magnitude <output for="bmag"></output>
+          <input type="range" id="bmag" min="0" max="45" step="0.1" data-unit="mT"></label>
+      </div>
+      <div class="dial-row">
+        <div class="dial-text">
+          <span id="dial-label">Pole direction</span> <output id="dial-out"></output>
+          <p class="small">Drag the square magnet to turn it, or focus it and use the arrow keys
+            (Shift for 15 degree steps). Red is the north pole; the arrow is the direction the pole
+            or the field points, measured from the travel direction. Turning it runs the dynamic model
+            with ground friction, so the sheet rolls and travels: keep turning it round to keep rolling.
+            With the cube magnet the stage also slides 5.4 mm per turn, as the rig does.
+            The field follows at up to 6.5 turns per second of simulated time, shown about 25 times slower.</p>
+        </div>
+        <svg id="dial" viewBox="-50 -50 100 100" role="slider" tabindex="0" aria-labelledby="dial-label"
+             aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0">
+          <circle r="47" class="dial-ring"/>
+          <g id="dial-magnet">
+            <rect x="-21" y="-21" width="21" height="42" class="dial-s"/>
+            <rect x="0" y="-21" width="21" height="42" class="dial-n"/>
+            <text x="-10.5" y="4.5">S</text><text x="10.5" y="4.5">N</text>
+            <path d="M23,0 H41 M34,-6 L42,0 L34,6" class="dial-arrow"/>
+          </g>
+        </svg>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Magnetization profile</legend>
+      <label class="row">Profile
+        <select id="profile">
+          <option value="harmonic">Harmonic (Hu et al.)</option>
+          <option value="uniform">Uniform</option>
+          <option value="two-segment">Two segments</option>
+        </select>
+      </label>
+      <div data-show-profile="harmonic">
+        <label class="row"><span>Phase β<sub>R</sub></span> <output for="beta"></output>
+          <input type="range" id="beta" min="-180" max="180" step="1" data-unit="deg"></label>
+        <label class="row">Turns along the length <output for="turns"></output>
+          <input type="range" id="turns" min="0.5" max="2" step="0.25" data-unit=""></label>
+      </div>
+      <div data-show-profile="uniform">
+        <label class="row">Direction <output for="uangle"></output>
+          <input type="range" id="uangle" min="-180" max="180" step="1" data-unit="deg"></label>
+      </div>
+      <div data-show-profile="two-segment">
+        <label class="row">First segment direction <output for="sega"></output>
+          <input type="range" id="sega" min="-180" max="180" step="1" data-unit="deg"></label>
+        <label class="row">Second segment direction <output for="segb"></output>
+          <input type="range" id="segb" min="-180" max="180" step="1" data-unit="deg"></label>
+        <label class="row">Split position <output for="split"></output>
+          <input type="range" id="split" min="0.1" max="0.9" step="0.05" data-unit="of L"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="show-m" checked> Show magnetization arrows</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Sheet</legend>
+      <label class="row">Young's modulus E <output for="E"></output>
+        <input type="range" id="E" min="40" max="160" step="0.5" data-unit="kPa"></label>
+      <label class="row">Magnetization M <output for="M"></output>
+        <input type="range" id="M" min="20" max="100" step="1" data-unit="kA/m"></label>
+      <label class="row">Links N <output for="N"></output>
+        <input type="range" id="N" min="10" max="60" step="2" data-unit=""></label>
+      <label class="row">Sample size scale <output for="scale"></output>
+        <input type="range" id="scale" min="1" max="2" step="0.05" data-unit="×"></label>
+      <p class="small">Scales length, width and thickness together. 1 is the design size (3.7 mm × 1.5 mm ×
+        0.185 mm); the refined model in the comparison with the hardware videos uses 1.25. Now:
+        <span id="l-readout"></span> mm (length × width).</p>
+    </fieldset>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="how-to-use" class="band alt">
+  <div class="wrap">
+    <h2>How to use the simulator</h2>
+    <div class="cols-2 sim-help">
+      <ol>
+        <li><strong>Pick a model.</strong> The label on the 3D view says which one is running. The article model uses
+          the published sheet; the refined model scales its length, width and thickness by 1.25 (see
+          <a href="#article-vs-refined">below</a>).</li>
+        <li><strong>Pick an example.</strong> <em>Rig at rest</em> is the default and matches our experiments: the cube
+          magnet 29.3 mm below the table, 5.6 mm ahead of the robot, pole up. The stand buttons under Actuation give the
+          other heights we tested.</li>
+        <li><strong>Move the sliders.</strong> The sheet follows continuously, as if the magnet were moved slowly
+          (static model). Changing the magnetization or the sheet restarts from a flat sheet.</li>
+        <li><strong>Turn the square magnet</strong> (drag it, or use the arrow keys) to roll the robot. This runs the
+          dynamic model with friction, so the sheet rolls and travels; keep turning to keep rolling.</li>
+      </ol>
+      <ol start="5">
+        <li><strong>Rolling on the rig</strong> spins the magnet and slides the stage 5.4 mm per turn, as the real stage
+          does. <strong>Rolling in a uniform field</strong> rolls the design-size sheet in a rotating 18.5 mT field, as in
+          Hu et al.; our rig cannot make that field.</li>
+        <li><strong>Flip field</strong> reverses the field instantly and plays the jump in slow motion.</li>
+        <li><strong>Obstacle</strong> replays the traversal: the sheet starts flat, a uniform 40 mT field at 15° is
+          switched on for 50 ms, and the sheet jumps the 10 mm wall. <strong>Reset</strong> removes the wall.</li>
+        <li>Direct links: <a href="modeling.html?demo=roll">rolling on the rig</a> and
+          <a href="modeling.html?demo=jump">obstacle jump</a>.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="math" class="band">
+  <div class="wrap">
+    <h2>The model and its equations</h2>
+    <div class="split">
+      <div>
+        <p>The sheet bends easily, barely stretches, and bends the same way across its width, so a side view describes
+          it. The model cuts its length into <em>N</em> rigid links joined by torsional springs, a discrete version of the
+          elastic beam (elastica) that Hu et al. solve in their SI (Eq. S3.2). The unknowns are the position of the first
+          joint and one angle per link.</p>
+        <ul>
+          <li><strong>Bending.</strong> Each joint spring has stiffness <em>k</em> = <em>EI</em>/Δ<em>s</em>, with
+            <em>I</em> = <em>wt</em>³/12, so the chain approaches the continuous beam as <em>N</em> grows.</li>
+          <li><strong>Magnetic couple.</strong> Each link is a small magnet with a fixed magnetization that turns once along
+            the sheet. The field turns each link toward it (<strong>m</strong> × <strong>B</strong>) by a different amount,
+            which bends the sheet.</li>
+          <li><strong>Magnetic pull.</strong> Near the cube magnet the field also varies in space, so each link is pulled
+            toward the stronger field ((<strong>m</strong> · ∇)<strong>B</strong>). A uniform field gives no net pull.</li>
+          <li><strong>Other loads.</strong> Gravity, ground contact and, in the dynamic model, friction, joint damping,
+            the wall and self-contact.</li>
+        </ul>
+      </div>
+<figure>
+  <svg viewBox="0 0 520 170" role="img" style="width:100%;max-width:640px;height:auto"
+    aria-label="Side view of the sheet as eight rigid links joined by torsional springs, each link with its own magnetization direction, in an applied field">
+    <defs>
+      <marker id="mdl-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/>
+      </marker>
+      <marker id="mdl-arrow-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#0e7490"/>
+      </marker>
+    </defs>
+    <line x1="20" y1="157.0" x2="500" y2="157.0" stroke="#9aa5b1" stroke-width="1.5"/>
+    <polyline points="62.0,80.2 104.6,110.0 151.7,132.0 202.0,145.5 253.8,150.0 305.6,145.5 355.8,132.0 402.9,110.0 445.5,80.2" fill="none" stroke="#1b2430" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+    <line x1="69.0" y1="104.3" x2="97.6" y2="86.0" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+    <line x1="127.4" y1="138.0" x2="128.9" y2="104.0" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+    <line x1="190.3" y1="149.1" x2="163.4" y2="128.4" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+    <line x1="244.1" y1="142.6" x2="211.6" y2="152.8" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+    <line x1="284.8" y1="131.5" x2="274.5" y2="163.9" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+    <line x1="320.3" y1="125.3" x2="341.0" y2="152.2" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+    <line x1="362.4" y1="121.8" x2="396.3" y2="120.3" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+    <line x1="415.1" y1="109.5" x2="433.3" y2="80.8" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mdl-arrow)"/>
+    <circle cx="104.6" cy="110.0" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+    <circle cx="151.7" cy="132.0" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+    <circle cx="202.0" cy="145.5" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+    <circle cx="253.8" cy="150.0" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+    <circle cx="305.6" cy="145.5" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+    <circle cx="355.8" cy="132.0" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+    <circle cx="402.9" cy="110.0" r="5.5" fill="#fff" stroke="#0b6e99" stroke-width="2.2"/>
+    <g font-size="13" font-family="system-ui, sans-serif">
+      <line x1="151.7" y1="124" x2="165" y2="50" stroke="#0b6e99" stroke-width="1"/>
+      <text x="120" y="44" fill="#0b6e99">torsional spring, k = EI/Δs</text>
+      <line x1="253.8" y1="141" x2="262" y2="84" stroke="#5b6776" stroke-width="1"/>
+      <text x="236" y="78" fill="#1b2430">joint</text>
+      <line x1="379" y1="115" x2="372" y2="50" stroke="#5b6776" stroke-width="1"/>
+      <text x="330" y="44" fill="#1b2430">rigid link</text>
+      <text x="22" y="72" fill="#c2410c">magnetization</text>
+      <line x1="440" y1="20" x2="495" y2="20" stroke="#0e7490" stroke-width="2.5" marker-end="url(#mdl-arrow-b)"/>
+      <text x="440" y="38" fill="#0e7490">field B</text>
+      <text x="22" y="152" fill="#5b6776">ground</text>
+    </g>
+  </svg>
+  <figcaption>Side view of the model, drawn with 8 links. Dark bars: rigid links. Circles: joints,
+    each with a torsional spring. Orange arrows: the magnetization of each link, which is fixed in
+    the material and turns with the link; along the sheet it makes one full turn.</figcaption>
+</figure>
+    </div>
+
+    <h3>Governing equations</h3>
+    <p>The resting shape minimizes the total potential energy (bending, magnetic, gravity, ground contact):</p>
+    <p class="equation">
+      U = Σ ½ k (θ<sub>i+1</sub> − θ<sub>i</sub>)<sup>2</sup>
+      − Σ V <strong>m</strong><sub>i</sub> · <strong>B</strong>(<strong>r</strong><sub>i</sub>)
+      + Σ ρ V g y<sub>i</sub>
+      + ½ K Σ ℓ<sub>j</sub> max(0, t/2 − y<sub>j</sub>)<sup>2</sup>
+    </p>
+    <p>θ<sub>i</sub> is the angle of link <em>i</em>, <em>V</em> its volume, <strong>m</strong><sub>i</sub> its
+      magnetization (the programmed profile angle φ(<em>s</em>) plus the link's rotation), <strong>r</strong><sub>i</sub>
+      its position and <em>y</em> the height above the ground. Because <strong>B</strong> is evaluated at each link's
+      deformed position, the one magnetic term gives both the couple and the pull. The cube magnet is a point dipole
+      with moment <em>B</em><sub>r</sub><em>a</em>³/μ<sub>0</sub>:</p>
+    <p class="equation">
+      <strong>B</strong>(<strong>r</strong>) = (μ<sub>0</sub> / 4π) [ 3 (<strong>m</strong><sub>c</sub> · <strong>r̂</strong>) <strong>r̂</strong> − <strong>m</strong><sub>c</sub> ] / |<strong>r</strong>|<sup>3</sup>,
+      &nbsp;&nbsp; <strong>m</strong><sub>c</sub> = (<em>B</em><sub>r</sub> <em>a</em><sup>3</sup> / μ<sub>0</sub>) (cos α, sin α)
+    </p>
+    <p>with <em>a</em> = 19.05 mm the cube side and α the pole direction. The magnetization profile is
+      <strong>m</strong>(<em>s</em>) = <em>M</em> (cos(2π<em>s</em>/<em>L</em> + β<sub>R</sub>), sin(2π<em>s</em>/<em>L</em> + β<sub>R</sub>)).</p>
+    <p><strong>Dynamics.</strong> For rolling, jumping and the comparison with video, each link gets its mass and rotary
+      inertia and Newton's equations are stepped in time with a semi-implicit Euler scheme: the forces above plus joint
+      damping, penalty contact with damping against the ground, the wall and the sheet itself, and Coulomb friction
+      (coefficient 0.5, smoothed near zero speed).</p>
+    <p>The two solvers include different effects:</p>
+<table class="data">
+  <thead><tr><th></th><th>Statics</th><th>Dynamics</th></tr></thead>
+  <tbody>
+    <tr><td>Used by</td><td>Sliders, the at-rest presets, "Sweep distance", "Rotate pole"</td>
+      <td>Rolling, the jump, "Flip field", turning the square magnet by hand</td></tr>
+    <tr><td>Bending, magnetic couple and force, gravity, ground</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Self-contact (sheet cannot pass through itself)</td><td>No: a tightly curled shape can overlap itself</td><td>Yes</td></tr>
+    <tr><td>Mass and inertia</td><td>No</td><td>Yes</td></tr>
+    <tr><td>Ground friction</td><td>No: the sheet's centre is held in place instead</td><td>Yes (Coulomb)</td></tr>
+    <tr><td>Wall</td><td>No</td><td>Yes, in the obstacle example</td></tr>
+  </tbody>
+</table>
+  </div>
+</section>
+
+<section id="article-vs-refined" class="band green">
+  <div class="wrap">
+    <p class="section-num">Graduate-level refinement</p>
+    <h2>Article model vs refined model</h2>
+    <p>The <strong>article model</strong> uses the sheet exactly as published by Hu et al. When we drove it with the magnet
+      motion tracked in our videos, it rolled 14 to 24% too little per magnet turn in all three recordings, because its
+      sheet curls into a smaller ring than the real one (1.33 × 1.50 mm against 2.00 × 1.92 mm in the 3 December video).
+      The <strong>refined model</strong> adds one calibrated parameter, an effective size factor that multiplies length,
+      width and thickness together.</p>
+    <div class="table-scroll">
+    <table class="data">
+      <thead><tr><th></th><th>Article model</th><th>Refined model</th></tr></thead>
+      <tbody>
+        <tr><td>Sheet size</td><td>3.7 × 1.5 × 0.185 mm (Hu et al.)</td><td>× 1.25: 4.63 × 1.88 × 0.231 mm (effective)</td></tr>
+        <tr><td>E, M, density, β<sub>R</sub></td><td colspan="2">Hu et al. values in both</td></tr>
+        <tr><td>How the size was set</td><td>literature</td><td>fit to the 3 December recording only (1.0, 1.25 and 1.55 tried)</td></tr>
+        <tr><td>Travel per magnet turn vs video, 21.3 / 29.3 / 45.3 mm</td><td>−15% / −14% / −24%</td><td>+0% / +5% / +3%</td></tr>
+        <tr><td>Robot position RMS error, 21.3 / 29.3 / 45.3 mm</td><td>0.78 / 2.53 / 1.30 mm</td><td>0.66 / 2.58 / 0.50 mm</td></tr>
+        <tr><td>Used in the simulator by</td><td>uniform-field rolling, "C" and "V" shapes, obstacle jump</td><td>rig at rest, rolling on the rig</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <ul>
+      <li><strong>Tested on data it was not fitted to.</strong> The two 8 December clips (21.3 and 45.3 mm) were tracked after
+        the factor was fixed, and the refined model matches their travel per turn within 0 to 3%.</li>
+      <li><strong>Where it does not help.</strong> In the long 3 December run the position error stays near 2.5 mm, mostly
+        creep: the simulated robot drifts toward a parked magnet because the smoothed friction law cannot stick. One factor
+        also cannot match the outline height and width together (1.66 × 1.88 mm against 2.00 × 1.92 mm).</li>
+      <li><strong>What the factor means.</strong> It is an effective size, not a measured one. It may stand in for a softer
+        sheet, weaker magnetization or a weaker field than assumed, which all make the rolling ring larger. Measuring the
+        sample would separate these.</li>
+    </ul>
+    <p>Full results: <a href="validation.html#comparison">Experimental validation, Comparison</a>.</p>
+  </div>
+</section>
+
+<section id="obstacle" class="band">
+  <div class="wrap">
+    <h2>Obstacle traversal (simulation only)</h2>
+    <div class="split">
+      <figure>
+        <img src="media/jump_study.png" alt="Simulated jump over a 10 mm wall and jump height against field strength and field rise time" loading="lazy">
+        <figcaption><span class="badge badge-sim">SIMULATION</span> Top: the complete traversal, shape drawn every 4 ms.
+          Bottom: peak clearance against field strength, against how fast the field rises, and for the supplied cube
+          magnet turned by 180°. Dotted line: wall height.</figcaption>
+      </figure>
+      <div>
+        <ul>
+          <li><strong>Obstacle:</strong> rigid wall 10 mm high and 1 mm thick, h = 54 t for the 0.185 mm body thickness.
+            Rigid ground and wall, penalty contact with damping, Coulomb friction 0.5, self-contact on.</li>
+          <li><strong>Magnetization:</strong> harmonic, one turn, β<sub>R</sub> = 45° (Hu et al.). At 30 mT the best of
+            12 field directions jumps 28.4 mm with this profile, 10.3 mm with two turns and 55.5 mm with uniform
+            magnetization.</li>
+          <li><strong>Actuation:</strong> the sheet lies flat with no field; a uniform 40 mT field at 15° is switched on for
+            50 ms and then off. The sheet snaps toward its curled shape, strikes the ground and leaves it.</li>
+          <li><strong>Result:</strong> the lowest point of the body peaks 22.9 mm above the ground, passes 11.0 mm over the
+            wall, and the sheet lands about 6 mm beyond it (24 links; 23.0 and 22.7 mm with 16 and 32 links).</li>
+          <li><strong>Field needed:</strong> about 25 mT or more, switched on within about 2 ms. With a 5 ms rise the jump is
+            6.6 mm, with 20 ms it is 1.5 mm.</li>
+          <li><strong>Achievable with the supplied setup? No.</strong> Turning the cube magnet 180° in 50 to 300 ms (servo
+            speed) at 30 to 45 mm gives a hop of at most 0.5 mm, and even an instant reversal gives 3 to 8 mm, because the
+            magnet also pulls the sheet down. The jump needs a coil system.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="documentation" class="band alt">
+  <div class="wrap">
+    <h2>Assumptions, parameters and checks</h2>
+
+    <h3>Physical principles</h3>
+    <p>The sheet is an elastic beam (Euler–Bernoulli bending, large rotations) carrying a fixed, programmed magnetization.
+      A magnetic field exerts a torque <strong>m</strong> × <strong>B</strong> and, where it varies, a force
+      (<strong>m</strong> · ∇)<strong>B</strong> on each piece of the sheet; the sheet takes the shape where these balance
+      its bending stiffness, gravity and contact (equations <a href="#math">above</a>). Rolling comes from turning the
+      field: the curled sheet turns with it and, with friction at the ground, travels.</p>
+
+    <h3>Assumptions and why they are reasonable</h3>
+    <div class="table-scroll">
+    <table class="data">
+      <thead><tr><th>Assumption</th><th>Justification</th></tr></thead>
+      <tbody>
+        <tr><td>Bending in one plane; no twist</td><td>The sheet is 8 times wider than thick, so it is about 65 times stiffer
+          across its width; Hu et al. also model it in 2D. On the rig the magnet slides along the line of the robot.</td></tr>
+        <tr><td>Inextensible, no shear</td><td>Stretching is about 12(<em>L</em>/<em>t</em>)² ≈ 4800 times stiffer than
+          bending for this sheet, and it is slender (<em>L</em>/<em>t</em> = 20).</td></tr>
+        <tr><td>Linear elastic, constant E</td><td>The same linear bending law as Hu et al.'s beam model, with their measured
+          effective modulus.</td></tr>
+        <tr><td>Fixed magnetization; links do not act on each other magnetically</td><td>The NdFeB particles are hard
+          magnetic, so the applied fields (below 0.15 T) do not change their magnetization. Hu et al. make the same
+          assumption.</td></tr>
+        <tr><td>Cube magnet as a point dipole</td><td>Our sensor measurements agree with the dipole within 3% at 29.3 mm and
+          beyond; at 21.3 mm it overshoots by about 7% (a known limit).</td></tr>
+        <tr><td>Quasi-static for slow controls</td><td>The sheet settles within milliseconds while the stage moves over seconds.</td></tr>
+        <tr><td>Coulomb friction 0.5, smoothed near zero speed</td><td>Assumed, not measured. Smoothing keeps the time stepping
+          stable, at the cost of no true sticking.</td></tr>
+        <tr><td>Stiff penalty contact</td><td>Stiffness chosen so a curled sheet sinks about 1% of its thickness into the ground.</td></tr>
+        <tr><td>No air drag</td><td>The sheet weighs about 2 mg and moves slowly while rolling; drag only matters in the jump,
+          where it would lower the peak.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Inputs and outputs</h3>
+    <div class="cols-2">
+      <table class="data">
+        <thead><tr><th>Input</th><th>Unit</th><th>Range</th></tr></thead>
+        <tbody>
+          <tr><td>Field source: cube magnet or uniform field</td><td></td><td></td></tr>
+          <tr><td>Distance to magnet centre</td><td>mm</td><td class="num">20 to 120</td></tr>
+          <tr><td>Sideways offset of the magnet</td><td>mm</td><td class="num">−60 to 60</td></tr>
+          <tr><td>Uniform field magnitude</td><td>mT</td><td class="num">0 to 45</td></tr>
+          <tr><td>Pole or field direction</td><td>deg</td><td class="num">−180 to 180</td></tr>
+          <tr><td>Magnetization profile (harmonic, uniform, two segments), phase β<sub>R</sub>, turns, directions</td><td>deg, turns</td><td></td></tr>
+          <tr><td>Young's modulus E</td><td>kPa</td><td class="num">40 to 160</td></tr>
+          <tr><td>Magnetization M</td><td>kA/m</td><td class="num">20 to 100</td></tr>
+          <tr><td>Number of links N</td><td>–</td><td class="num">10 to 60</td></tr>
+          <tr><td>Size factor</td><td>×</td><td class="num">1 to 2</td></tr>
+        </tbody>
+      </table>
+      <table class="data">
+        <thead><tr><th>Output</th><th>Unit</th></tr></thead>
+        <tbody>
+          <tr><td>Sheet shape (3D view)</td><td>mm</td></tr>
+          <tr><td>Field at the sheet, magnitude and direction</td><td>mT, deg</td></tr>
+          <tr><td>Peak height, end-to-end distance</td><td>mm</td></tr>
+          <tr><td>Magnetic pull toward the ground</td><td>× weight</td></tr>
+          <tr><td>Friction coefficient needed to stay in place</td><td>–</td></tr>
+          <tr><td>State: resting stable, unstable, or lifted off</td><td></td></tr>
+          <tr><td>Dynamic mode: distance travelled, peak clearance over the wall, elapsed time</td><td>mm, mm, ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Parameters</h3>
+    <div class="table-scroll">
+    <table id="param-table" class="data">
+      <thead><tr><th>Parameter</th><th>Value</th><th>Unit</th><th>Source</th><th>Reference / note</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <p class="small">Source: <em>literature</em> = Hu et al. or the course description; <em>calibrated</em> = fitted to our
+      data; <em>numerical</em> = a solver setting. The magnet remanence was later checked against our field measurements
+      (within 1.5%, see <a href="validation.html#field">Experimental validation</a>).</p>
+
+    <h3>Numerical method and checks</h3>
+    <p>Static mode: the energy is minimized with BFGS followed by a damped Newton polish, using the analytic gradient,
+      and each result is checked for stability. Dynamic mode: semi-implicit Euler time stepping. The Python reference model
+      and this page's JavaScript solver are tested against:</p>
+    <ul>
+      <li>dipole field: on-axis and equatorial closed forms; gradient against finite differences; zero divergence and curl;</li>
+      <li>energy gradient against finite differences;</li>
+      <li>small-deflection cantilever against Euler–Bernoulli theory (within 0.2%);</li>
+      <li>mesh convergence from 10 to 80 links (second order);</li>
+      <li>zero field: the sheet rests flat with the expected contact penetration;</li>
+      <li>Hu et al.: at 18.5 mT the "C" shape's best-fit circle has a circumference of 1.11 body lengths (the paper reports
+        about 10% above the body length);</li>
+      <li>JavaScript against Python on four reference cases: node positions agree within 0.002 mm;</li>
+      <li>dynamics: free fall, energy conservation without damping, the swing frequency of a stiff magnetized bar in a
+        uniform field (within 1%), Coulomb stopping distance, and settling onto the static solution;</li>
+      <li>JavaScript dynamics against Python: the first 3 ms of the jump agree to better than 0.001 mm, and the complete
+        traversal matches.</li>
+    </ul>
+
+    <h3>Known limitations</h3>
+    <ul>
+      <li>No true sticking friction: a parked robot creeps, and the model cannot reproduce the hops seen on 10 December.</li>
+      <li>The static solver has no self-contact, so tightly curled static shapes can overlap; the dynamic solver includes it.</li>
+      <li>Several resting shapes can exist at one magnet position; the simulator follows the shape continuously, so the
+        result depends on how the magnet got there.</li>
+      <li>Point dipole: about 7% too strong at the closest stand setting (21.3 mm).</li>
+      <li>Sheet values come from the paper; the supplied sample has not been measured, and the size factor is an
+        effective value.</li>
+      <li>Planar: steering in the second direction is not simulated.</li>
+    </ul>
+
+    <h3>Sources of reused code and libraries</h3>
+    <ul>
+      <li><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r160 with OrbitControls (MIT license) for the 3D view.</li>
+      <li>NumPy, SciPy, Matplotlib, OpenCV and scikit-image in the Python reference model, plots and video tracking.</li>
+      <li>The model, solvers, simulator and tracking code are our own, written with AI assistance (see
+        <a href="references.html#ai">References and AI</a>). Equations follow Hu et al., SI section S3.</li>
+      <li>Source: <a href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot" target="_blank" rel="noopener">GitHub repository</a>
+        (<code>sim.js</code>, <code>app.js</code>, <code>view.js</code>; Python reference in <code>source/sim/</code>).</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>ME 491/696 Miniature Mobile Bio-inspired Soft Robotics, University of Hawaiʻi at Mānoa, Fall 2026.
+      Ethan Rocheville, Austin Cataluna, Kate Kaneshiro.</span>
+    <span><a href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot" target="_blank" rel="noopener">Source code on GitHub</a></span>
+  </div>
+</footer>
+<script type="module" src="app.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

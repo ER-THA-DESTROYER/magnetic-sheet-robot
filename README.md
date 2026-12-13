@@ -8,11 +8,13 @@ Static site, no build step.
 
 | File | Role |
 |---|---|
-| `index.html`, `style.css` | page with the five required sections |
+| `index.html` | home page: video, overview, links to the sections |
+| `design.html`, `modeling.html`, `validation.html`, `references.html`, `team.html` | the five required sections (Design and Fabrication; Modeling and Simulation with the simulator; Experiments and Comparison), references and AI use, team |
+| `style.css`, `site.js` | cream and green theme; header height for the sticky simulator |
+| `hardware.js` | 3 December recording with tracking and simulation overlay (Experimental validation page) |
 | `sim.js` | solver, port of `sim/model/` (Python is the reference) |
 | `view.js` | three.js 3D view |
 | `app.js` | simulator controls and readouts |
-| `compare.js` | video overlay and error table |
 | `data/params.json`, `data/reference_cases.json` | written by `sim/tools/export_reference.py` |
 | `data/comparison.json` | written by `sim/tools/compare_video.py` |
 | `media/` | videos shown on the page |
