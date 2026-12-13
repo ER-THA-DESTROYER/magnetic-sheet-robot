@@ -52,8 +52,8 @@
   "value": 1.25,
   "unit": "-",
   "source": "calibrated",
-  "ref": "fit to the robot's travel per magnet turn in the 3 December 2026 recording",
-  "note": "effective size: multiplies L, w and t together when the model is compared with the hardware; then checked on the two 8 December 2026 recordings; not a measured dimension (the sample is 3.7 x 1.5 x 0.185 mm by design)"
+  "ref": "fit to the robot's travel per magnet turn in the Experiment 1 recording",
+  "note": "effective size: multiplies L, w and t together when the model is compared with the hardware; then checked on the two Experiment 2 recordings; not a measured dimension (the sample is 3.7 x 1.5 x 0.185 mm by design)"
  },
  "magnet_side": {
   "value": 0.01905,
