@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500&family=Source+Sans+3:wght@400;600&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="site-header">
@@ -105,7 +105,7 @@
     <div class="split media-left">
       <figure>
         <img src="media/concept_sketch.jpg" alt="Early concept sketch: turntable on rollers turned by a 270 degree servo, rack and pinion driven by the second 270 degree servo, and the continuous servo spinning the magnet under a table, with a note to add a rail to keep the rack steady" loading="lazy">
-        <figcaption>First concept sketch (15 November). Shown as design history; the CAD drawings below are the
+        <figcaption>First concept sketch. Shown as design history; the CAD drawings below are the
           design drawings.</figcaption>
       </figure>
       <div>
@@ -192,8 +192,8 @@
       </div>
     </div>
     <figure>
-      <img src="media/jig_side_view.png" alt="Dimensioned side view of the magnet jig rendered from the CAD, with each part labelled" style="width:100%">
-      <figcaption>Dimensioned side view, rendered orthographically from the Onshape assembly so it is to scale. The magnet
+      <img src="media/jig_side_view.png?v=2" alt="Dimensioned side view of the magnet jig from the Onshape CAD, with each part labelled" style="width:100%">
+      <figcaption>Dimensioned side view from the Onshape assembly, to scale. The magnet
         centre is 21.3 mm below the top of the acrylic at the stand setting shown (29.3, 45.3 and 61.3 mm with the other
         pin holes); the stand is 140.5 mm tall; the base plate is 152.4 mm across; the rack moves 45 mm each way from
         the centre (hard stop 47 mm). Labelled with AI assistance.</figcaption>
@@ -426,13 +426,13 @@
         its full travel.</li>
       <li><strong>Space and loose wires.</strong> The Uno and breadboard did not fit inside the stage and wires came loose as
         it moved; we switched to a Nano and soldered the wiring.</li>
-      <li><strong>Backlash.</strong> Tracking the 3 December video showed the carriage follows the logged position to
+      <li><strong>Backlash.</strong> Tracking the Experiment 1 video showed the carriage follows the logged position to
         0.2 mm RMS, with a 0.2 to 0.4 mm offset that depends on the direction of travel, which looks like backlash in
         the rack and pinion.</li>
-      <li><strong>Spin speed.</strong> The continuous servo does not turn at the speed set in the code: the 3 December
+      <li><strong>Spin speed.</strong> The continuous servo does not turn at the speed set in the code: the Experiment 1
         video shows the magnet turning only 0.635 times as much as the log implies, and the field sensor measured 13 to
         16 rpm in the field tests. The real speed is therefore taken from the sensor or the video, not from the code.</li>
-      <li><strong>Return to centre.</strong> In the 3 December run the "return to centre" move logged 3.22 mm but the carriage
+      <li><strong>Return to centre.</strong> In the Experiment 1 run the "return to centre" move logged 3.22 mm but the carriage
         moved 2.45 mm.</li>
       <li><strong>Steering in the second direction.</strong> The recorded runs use left/right travel only; steering with the
         plate turned 90° has not been recorded yet.</li>
@@ -447,6 +447,6 @@
     <span><a href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot" target="_blank" rel="noopener">Source code on GitHub</a></span>
   </div>
 </footer>
-<script src="site.js"></script>
+<script src="site.js?v=3"></script>
 </body>
 </html>

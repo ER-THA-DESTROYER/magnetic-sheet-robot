@@ -1,9 +1,9 @@
-"""Make the looping video at the top of the home page (media/hero_experiment_then_sim.mp4).
+"""Make the looping video at the top of the home page (media/hero_real_with_sim.mp4).
 
-    python make_hero_video.py [--root REPO] [--t0 24] [--t1 72] [--speed 6]
+    python make_hero_video.py [--root REPO] [--t0 24] [--t1 72] [--speed 1] [--plain-first]
 
-Part 1: the 3 December 2026 side-view recording, cropped around the robot and the
-magnet stage, sped up. Part 2: the same frames again, with the simulated sheet
+The 3 December 2026 side-view recording at real speed, cropped around the robot and
+the magnet stage, with the simulated sheet
 (data/hardware_sim.json, the refined model driven by the tracked magnet motion)
 drawn on top in magenta, placed exactly as hardware.js draws it on the
 Experiments page. Needs ffmpeg, numpy and Pillow.
@@ -35,7 +35,8 @@ def main():
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[3]))
     ap.add_argument("--t0", type=float, default=24.0)
     ap.add_argument("--t1", type=float, default=72.0)
-    ap.add_argument("--speed", type=int, default=6)
+    ap.add_argument("--speed", type=int, default=1, help="1 = real time")
+    ap.add_argument("--plain-first", action="store_true", help="play the clip once without the overlay first")
     a = ap.parse_args()
     root = Path(a.root)
     trk = json.loads((root / "data/hardware_tracking.json").read_text())
@@ -49,30 +50,30 @@ def main():
          "-vf", f"crop={w}:{h}:{x}:{y},framestep={a.speed},scale={OUT_W}:{OUT_H}",
          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], check=True, capture_output=True).stdout
     frames = np.frombuffer(dec, np.uint8).reshape(-1, OUT_H, OUT_W, 3)
-    out = []
-    for k, f in enumerate(frames):
-        out.append(f)
-    for k, f in enumerate(frames):
-        T = a.t0 + k * a.speed / 30.0
-        i, j = nearest(t_trk, T), nearest(t_sim, T)
-        img = Image.fromarray(f.copy())
-        if trk["plate_x0"][i] is not None:
-            ppm = trk["px_per_mm"]
-            pts = [((trk["plate_x0"][i] + xm * ppm - x) * s, (trk["ground"][i] - ym * ppm - y) * s)
-                   for xm, ym in sim["nodes_mm"][j]]
-            d = ImageDraw.Draw(img)
-            d.line(pts, fill=SIM_RGB, width=6, joint="curve")
-        out.append(np.asarray(img))
-    dst = root / "media/hero_experiment_then_sim.mp4"
+    dst = root / "media/hero_real_with_sim.mp4"
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OUT_W}x{OUT_H}",
-         "-r", "30", "-i", "-", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "27",
+         "-r", "30", "-i", "-", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "28",
          "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(dst)], stdin=subprocess.PIPE)
-    enc.stdin.write(np.stack(out).tobytes())
+    poster = None
+    passes = [False, True] if a.plain_first else [True]
+    for overlay in passes:
+        for k, f in enumerate(frames):
+            img = Image.fromarray(f.copy())
+            T = a.t0 + k * a.speed / 30.0
+            i, j = nearest(t_trk, T), nearest(t_sim, T)
+            if overlay and trk["plate_x0"][i] is not None:
+                ppm = trk["px_per_mm"]
+                pts = [((trk["plate_x0"][i] + xm * ppm - x) * s, (trk["ground"][i] - ym * ppm - y) * s)
+                       for xm, ym in sim["nodes_mm"][j]]
+                ImageDraw.Draw(img).line(pts, fill=SIM_RGB, width=6, joint="curve")
+            if overlay and k == len(frames) // 2:
+                poster = img
+            enc.stdin.write(np.asarray(img).tobytes())
     enc.stdin.close()
     enc.wait()
-    Image.fromarray(out[len(frames) + len(frames) // 2]).save(root / "media/hero_poster.jpg", quality=82)
-    print(dst, len(out), "frames, part 2 starts at", len(frames) / 30.0, "s")
+    poster.save(root / "media/hero_poster.jpg", quality=82)
+    print(dst, len(frames), "frames")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500&family=Source+Sans+3:wght@400;600&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js" } }
   </script>
@@ -51,7 +51,7 @@
     <h2>Interactive simulator</h2>
     <p>Everything shown in the 3D view is simulation output. Choose the <strong>article model</strong> (the sheet exactly as
       published by Hu et al.) or the <strong>refined model</strong> (adjusted to match our recordings), then pick an example
-      or move the controls. The controls on the right scroll on their own, so the robot stays in view.</p>
+      or move the controls. The 3D view stays on screen while you scroll through the controls on the right.</p>
     <div class="sim" id="sim">
       <div class="sim-left">
         <div class="sim-view">
@@ -359,7 +359,7 @@
     <h2>Article model vs refined model</h2>
     <p>The <strong>article model</strong> uses the sheet exactly as published by Hu et al. When we drove it with the magnet
       motion tracked in our videos, it rolled 14 to 24% too little per magnet turn in all three recordings, because its
-      sheet curls into a smaller ring than the real one (1.33 × 1.50 mm against 2.00 × 1.92 mm in the 3 December video).
+      sheet curls into a smaller ring than the real one (1.33 × 1.50 mm against 2.00 × 1.92 mm in the Experiment 1 video).
       The <strong>refined model</strong> adds one calibrated parameter, an effective size factor that multiplies length,
       width and thickness together.</p>
     <div class="table-scroll">
@@ -368,7 +368,7 @@
       <tbody>
         <tr><td>Sheet size</td><td>3.7 × 1.5 × 0.185 mm (Hu et al.)</td><td>× 1.25: 4.63 × 1.88 × 0.231 mm (effective)</td></tr>
         <tr><td>E, M, density, β<sub>R</sub></td><td colspan="2">Hu et al. values in both</td></tr>
-        <tr><td>How the size was set</td><td>literature</td><td>fit to the 3 December recording only (1.0, 1.25 and 1.55 tried)</td></tr>
+        <tr><td>How the size was set</td><td>literature</td><td>fit to the Experiment 1 recording only (1.0, 1.25 and 1.55 tried)</td></tr>
         <tr><td>Travel per magnet turn vs video, 21.3 / 29.3 / 45.3 mm</td><td>−15% / −14% / −24%</td><td>+0% / +5% / +3%</td></tr>
         <tr><td>Robot position RMS error, 21.3 / 29.3 / 45.3 mm</td><td>0.78 / 2.53 / 1.30 mm</td><td>0.66 / 2.58 / 0.50 mm</td></tr>
         <tr><td>Used in the simulator by</td><td>uniform-field rolling, "C" and "V" shapes, obstacle jump</td><td>rig at rest, rolling on the rig</td></tr>
@@ -376,9 +376,9 @@
     </table>
     </div>
     <ul>
-      <li><strong>Tested on data it was not fitted to.</strong> The two 8 December clips (21.3 and 45.3 mm) were tracked after
+      <li><strong>Tested on data it was not fitted to.</strong> The two Experiment 2 clips (21.3 and 45.3 mm) were tracked after
         the factor was fixed, and the refined model matches their travel per turn within 0 to 3%.</li>
-      <li><strong>Where it does not help.</strong> In the long 3 December run the position error stays near 2.5 mm, mostly
+      <li><strong>Where it does not help.</strong> In the long Experiment 1 run the position error stays near 2.5 mm, mostly
         creep: the simulated robot drifts toward a parked magnet because the smoothed friction law cannot stick. One factor
         also cannot match the outline height and width together (1.66 × 1.88 mm against 2.00 × 1.92 mm).</li>
       <li><strong>What the factor means.</strong> It is an effective size, not a measured one. It may stand in for a softer
@@ -521,7 +521,7 @@
 
     <h3>Known limitations</h3>
     <ul>
-      <li>No true sticking friction: a parked robot creeps, and the model cannot reproduce the hops seen on 10 December.</li>
+      <li>No true sticking friction: a parked robot creeps, and the model cannot reproduce the hops seen in Experiment 3.</li>
       <li>The static solver has no self-contact, so tightly curled static shapes can overlap; the dynamic solver includes it.</li>
       <li>Several resting shapes can exist at one magnet position; the simulator follows the shape continuously, so the
         result depends on how the magnet got there.</li>
@@ -551,6 +551,6 @@
   </div>
 </footer>
 <script type="module" src="app.js"></script>
-<script src="site.js"></script>
+<script src="site.js?v=3"></script>
 </body>
 </html>

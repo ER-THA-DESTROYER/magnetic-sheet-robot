@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500&family=Source+Sans+3:wght@400;600&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <script>
@@ -39,17 +39,19 @@
 <main>
 <section class="hero" aria-label="Demonstration video">
   <video id="hero-video" autoplay muted loop playsinline preload="auto" poster="media/hero_poster.jpg"
-    aria-label="Side view of the sheet robot rolling on the table above the magnet stage, first as recorded, then with the simulated sheet drawn on top in magenta">
-    <source src="media/hero_experiment_then_sim.mp4" type="video/mp4">
+    aria-label="Side view of the sheet robot rolling on the table above the magnet stage at real speed, with the simulated sheet drawn on top in magenta">
+    <source src="media/hero_real_with_sim.mp4" type="video/mp4">
   </video>
-  <span class="hero-tag" id="hero-tag">Experiment: 3 Dec 2026 recording, 6× speed</span>
+  <div class="hero-legend" aria-label="Legend">
+    <p class="hero-legend-title">Experiment 1 recording, real speed</p>
+    <p><span class="key key-real"></span>Real robot (dark ring on the table)</p>
+    <p><span class="key key-sim"></span>Model prediction (simulation)</p>
+    <p><span class="key key-mag"></span>Magnet in its holder, under the table</p>
+  </div>
   <div class="hero-text">
     <div class="inner">
       <p class="eyebrow">ME 696 Final Project · Fall 2026</p>
       <h1>Millimeter-Scale Magnetic Soft Robot</h1>
-      <p class="lede">A 3.7 mm magnetic sheet robot rolled by a servo-driven permanent magnet, and a simulator that
-        predicts its motion. The video shows the real robot first, then the same run with our simulated sheet drawn
-        on top in magenta.</p>
       <p class="team">Ethan Rocheville · Austin Cataluna · Kate Kaneshiro</p>
     </div>
   </div>
@@ -59,6 +61,9 @@
 <section id="overview" class="band">
   <div class="wrap">
     <h2>Overview</h2>
+    <p class="lede-wide">A 3.7 mm magnetic sheet robot rolled by a servo-driven permanent magnet, and a simulator that
+      predicts its motion. The video above shows the real robot at real speed, with our simulated sheet drawn on top in
+      magenta.</p>
     <div class="cols-3">
       <div>
         <p class="card-label">What we did</p>
@@ -139,18 +144,6 @@
     <span><a href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot" target="_blank" rel="noopener">Source code on GitHub</a></span>
   </div>
 </footer>
-<script>
-  // label the two halves of the home video: experiment, then the same run with the simulation drawn on it
-  const heroVideo = document.getElementById("hero-video");
-  const heroTag = document.getElementById("hero-tag");
-  heroVideo.addEventListener("timeupdate", () => {
-    const sim = heroVideo.currentTime >= heroVideo.duration / 2;
-    heroTag.classList.toggle("sim", sim);
-    heroTag.textContent = sim
-      ? "Simulation (refined model) drawn over the same recording"
-      : "Experiment: 3 Dec 2026 recording, 6× speed";
-  });
-</script>
-<script src="site.js"></script>
+<script src="site.js?v=3"></script>
 </body>
 </html>
