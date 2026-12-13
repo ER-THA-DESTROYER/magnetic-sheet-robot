@@ -113,6 +113,22 @@ function buildSheet() {
   $("t-readout").textContent = (sheet.t * 1e3).toFixed(3);
   $("ht-readout").textContent = (WALL[2] / sheet.t).toFixed(0);
   $("l-readout").textContent = `${(sheet.L * 1e3).toFixed(2)} × ${(sheet.w * 1e3).toFixed(2)}`;
+  showModel();
+}
+
+// Which model is running: the article model (sheet at the size published by Hu et al.) or the
+// refined model (effective size factor fitted to our recordings). Shown on the 3D view and on the switch.
+const REFINED = P("size_factor");
+function showModel() {
+  const tag = $("model-tag");
+  if (!tag) return;
+  const article = state.scale === 1, refined = Math.abs(state.scale - REFINED) < 1e-9;
+  tag.textContent = article ? "ARTICLE MODEL: Hu et al. 2018 sheet, 3.7 mm"
+    : refined ? `REFINED MODEL: size factor ${REFINED}, matched to our videos`
+      : `CUSTOM SIZE: factor ${state.scale}`;
+  tag.classList.toggle("article", article);
+  $("model-article")?.classList.toggle("on", article);
+  $("model-refined")?.classList.toggle("on", refined);
 }
 
 function fieldSpec(a) {
@@ -336,6 +352,18 @@ document.querySelectorAll("[data-stand]").forEach((button) => {
   });
 });
 $("flip").addEventListener("click", () => startJump({ preset: false }));
+// model switch: article model (size factor 1) or refined model (calibrated size factor); restarts from a flat sheet
+for (const [id, scale] of [["model-article", 1], ["model-refined", REFINED]]) {
+  $(id)?.addEventListener("click", () => {
+    stopPlaying();
+    cancelJump();
+    note = "";
+    traversal = false;
+    state.scale = scale;
+    syncControls();
+    reset();
+  });
+}
 $("view-robot").addEventListener("click", view.viewRobot);
 $("view-setup").addEventListener("click", view.viewSetup);
 
@@ -596,7 +624,10 @@ function startLive() {
 // ------------------------------------------------------------ live motor stream (see serial.js)
 let stream = null;        // { kind, stop(), rows, skipped, latest }
 
-function setStreamStatus(text) { $("live-status").textContent = text; }
+function setStreamStatus(text) {
+  if ($("live-status")) $("live-status").textContent = text;
+  else if (text) { $("sim-status").textContent = text; $("sim-status").classList.add("info"); }
+}
 
 async function startStream(kind) {
   stopStream();
@@ -610,7 +641,7 @@ async function startStream(kind) {
   reset();
   const S = { kind, rows: 0, skipped: 0, latest: null, stop: () => {} };
   const split = makeLineSplitter();
-  const tracker = makeMagnetTracker({ rpmScale: Number($("live-rpm-scale").value) || 1 });
+  const tracker = makeMagnetTracker({ rpmScale: Number($("live-rpm-scale")?.value) || 1 });
   let columns = null;
   const feed = (text) => {
     if (stream !== S) return;
@@ -672,9 +703,10 @@ function stopStream(message = "Not connected.") {
   if (jump?.hw) finishLive();
   setStreamStatus(message);
 }
-$("live-connect").addEventListener("click", () => startStream("serial"));
-$("live-fake").addEventListener("click", () => startStream("fake"));
-$("live-stop").addEventListener("click", () => stopStream());
+// the live Arduino panel was taken off the page; the stream still runs from ?demo=stream
+$("live-connect")?.addEventListener("click", () => startStream("serial"));
+$("live-fake")?.addEventListener("click", () => startStream("fake"));
+$("live-stop")?.addEventListener("click", () => stopStream());
 
 function liveFrame(now) {
   const J = jump;

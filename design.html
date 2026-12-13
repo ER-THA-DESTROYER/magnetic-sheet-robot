@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design and Fabrication | Magnetic Soft Robot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500&family=Source+Sans+3:wght@400;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="index.html">
+      <span class="brand-title">Millimeter-Scale Magnetic Soft Robot</span>
+      <span class="brand-sub">ME 696 Miniature Mobile Bio-inspired Soft Robotics (Fall 2026)</span>
+    </a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="design.html" aria-current="page">Design &amp; Fabrication</a>
+      <a href="modeling.html">Modeling &amp; Simulation</a>
+      <a href="validation.html">Experimental Validation</a>
+      <a href="references.html">References &amp; AI</a>
+      <a href="team.html">Team</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="page-title">
+  <div class="wrap">
+    <p class="eyebrow">Required sections 1 and 2</p>
+    <h1>Design and Fabrication</h1>
+    <p class="lede">How we designed, modeled and built the magnet stage that drives the sheet robot.</p>
+    <ul class="toc">
+      <li><a href="#purpose">Purpose</a></li>
+      <li><a href="#materials">Materials</a></li>
+      <li><a href="#process">Design process</a></li>
+      <li><a href="#cad">3D modeling</a></li>
+      <li><a href="#fabrication">Fabrication</a></li>
+      <li><a href="#sheet">Sheet robot fabrication</a></li>
+      <li><a href="#revisions">Difficulties and revisions</a></li>
+    </ul>
+  </div>
+</div>
+
+<section id="purpose" class="band">
+  <div class="wrap">
+    <p class="section-num">1. Design</p>
+    <h2>Purpose</h2>
+    <p>The stage moves a permanent magnet underneath the sheet robot so that the robot bends on command and rolls in a
+      direction we choose. It had to meet these requirements:</p>
+    <ul>
+      <li><strong>Use the supplied parts:</strong> the 3/4 inch N52 cube magnet, two 270° servos, one continuous
+        rotation servo and an Arduino.</li>
+      <li><strong>Move the magnet in two dimensions</strong> under the robot, so the robot can be steered and not only
+        rolled in a straight line.</li>
+      <li><strong>Spin the magnet continuously</strong>, because the sheet rolls by following a rotating field.</li>
+      <li><strong>Keep the magnet below the robot</strong> and the table top clear, flat, transparent and non-magnetic,
+        so the robot can be filmed from the side.</li>
+      <li><strong>Set the magnet-to-robot distance</strong> repeatably, to test the robot at several field strengths.</li>
+      <li><strong>Record every move</strong> (magnet position, spin speed and direction) so experiments can be repeated
+        and fed to the simulator.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="materials" class="band alt">
+  <div class="wrap">
+    <h2>Materials</h2>
+    <div class="cols-2">
+      <div>
+        <h3>Given to us</h3>
+        <ul>
+          <li>Magnetic sheet robot made to the design of Hu et al. (2018): 3.7 × 1.5 × 0.185 mm, NdFeB particles in silicone</li>
+          <li>3/4 inch (19.05 mm) N52 neodymium cube magnet</li>
+          <li>Two 270° servos (modelled in CAD as DS3225MG) and one continuous rotation servo</li>
+          <li>Arduino Uno with cable, and a breadboard</li>
+          <li>Shared: Infineon 3D magnetic sensor kit, 30 V lab power supply, jumper wires, screw sets</li>
+          <li>3D printing service (HH309 Protolab)</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Made or added by us</h3>
+        <table class="data">
+          <thead><tr><th>Part</th><th>How it was made</th></tr></thead>
+          <tbody>
+            <tr><td>Base plate, bearing ring, rotating plate</td><td>3D printed</td></tr>
+            <tr><td>Rail, rack servo case, 20-tooth pinion, carriage with rack</td><td>3D printed</td></tr>
+            <tr><td>Spin servo case and magnet holder</td><td>3D printed</td></tr>
+            <tr><td>Stand posts, sleeves and pins</td><td>3D printed</td></tr>
+            <tr><td>Table top, 2.3 mm acrylic</td><td>laser cut</td></tr>
+            <tr><td>Joystick console (box and lid)</td><td>3D printed, with a joystick module</td></tr>
+            <tr><td>Arduino Nano (in place of the Uno), 6 V 5 A servo supply</td><td>bought; wiring soldered</td></tr>
+            <tr><td>Controller code: steering, homing, motor log</td><td>written by us (Arduino C++, with AI assistance)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process" class="band">
+  <div class="wrap">
+    <h2>Sketching and design process</h2>
+    <div class="split media-left">
+      <figure>
+        <img src="media/concept_sketch.jpg" alt="Early concept sketch: turntable on rollers turned by a 270 degree servo, rack and pinion driven by the second 270 degree servo, and the continuous servo spinning the magnet under a table, with a note to add a rail to keep the rack steady" loading="lazy">
+        <figcaption>First concept sketch (15 November). Shown as design history; the CAD drawings below are the
+          design drawings.</figcaption>
+      </figure>
+      <div>
+        <h3 style="margin-top:0">Working principle</h3>
+        <p>The stage is a <strong>polar stage</strong>: it places the magnet by an angle and a distance from the centre,
+          using three motions stacked on top of each other.</p>
+        <ol>
+          <li><strong>Turn.</strong> A 270° servo in the base turns a round plate, which points the rail in the chosen
+            direction.</li>
+          <li><strong>Slide.</strong> The second 270° servo drives a pinion that slides a rack and carriage along the rail,
+            up to 45 mm each way from the centre.</li>
+          <li><strong>Spin.</strong> The continuous servo rides on the carriage and spins the cube magnet about a
+            horizontal axis. The rotating field rolls the curled sheet, while the carriage slides so the magnet stays
+            under the robot.</li>
+        </ol>
+        <p>The sketch already had these three motions. Refining it in CAD changed how the plate is supported and how
+          the rack is guided (see the design choices below).</p>
+      </div>
+    </div>
+
+    <h3>Design choices</h3>
+    <ul class="feature-list">
+      <li><strong>Polar stage instead of an X-Y gantry</strong>
+        A turn and a slide cover a disc about 90 mm across with the two supplied 270° servos. An X-Y stage would need
+        two long linear axes from the same two servos and a larger frame.</li>
+      <li><strong>Bearing ring instead of rollers</strong>
+        In the sketch the plate rests on roller posts at its edge. We replaced them with a printed slewing ring that
+        supports the plate all the way round, so it stays level and centred on the servo and the servo shaft does not
+        carry the weight of everything above it.</li>
+      <li><strong>Rail for the rack</strong>
+        With only the pinion holding it, the rack could tilt and skip teeth. A rail guides the carriage and rack along
+        their whole travel, so they stay meshed with the pinion.</li>
+      <li><strong>Pins for the table height</strong>
+        The stand posts slide in sleeves and lock with pins at fixed holes. This sets the gap between magnet and robot
+        to 21.3, 29.3, 45.3 or 61.3 mm (and two settings in between) and gives the same gap every time.</li>
+      <li><strong>Printable parts joined with screws</strong>
+        Each part is shaped to print on a hobby printer and the parts are screwed together, not glued, so a broken or
+        revised part can be reprinted and swapped without rebuilding the rest. The bearing ring prints as one piece with
+        its rolling ring already in place.</li>
+      <li><strong>Arduino Nano instead of the Uno</strong>
+        The Nano is much smaller and fits inside the bearing drum next to the turntable servo, which keeps the stage
+        compact and the electronics out of the way of the moving parts.</li>
+      <li><strong>Soldered wiring instead of a breadboard</strong>
+        The plate turns and the carriage slides, which can pull jumper wires out of a breadboard. Soldered joints stay
+        connected while the stage moves, and take up much less space.</li>
+      <li><strong>Joystick controller</strong>
+        A joystick lets the operator keep their eyes on the robot rather than on a keyboard or screen. Direction and
+        speed come straight from the stick, a tap on the button swaps the spin direction if the robot rolls the wrong
+        way, and holding it sends the magnet back to the centre.</li>
+      <li><strong>Magnet below the table</strong>
+        Our model shows that with the magnet above, the sheet is lifted off the table once the magnet is closer than
+        about 42 to 62 mm; from below it stays down at every distance. Below also keeps the top clear for filming.</li>
+      <li><strong>Logged commands</strong>
+        The controller prints time, magnet position, spin speed and direction ten times a second over USB. The video
+        tracking and the simulator use this log.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="cad" class="band alt">
+  <div class="wrap">
+    <h2>3D modeling</h2>
+    <p>The full model is in Onshape:
+      <a href="https://cad.onshape.com/documents/954a851f3941a788942a0d34/w/656541c58c82d20a13fd9bab/e/d9b21ef033615ba0213f5cb5" target="_blank" rel="noopener">ME 696 Magnet (view-only link)</a>.</p>
+    <div class="split">
+      <figure>
+        <img src="media/cad_final.jpg" alt="Final CAD of the magnet stage: round base with the bearing ring, rotating plate with the rail, rack servo with the green pinion, rack and carriage, and the spin servo with the cube magnet holder" loading="lazy" style="max-height:560px;width:auto;display:block;margin:0 auto">
+        <figcaption>Final CAD of the magnet stage (Onshape).</figcaption>
+      </figure>
+      <div>
+        <h3 style="margin-top:0">Key features</h3>
+        <ul>
+          <li><strong>Base and drum:</strong> the drum houses the turntable servo and the Arduino Nano; the outer race
+            of the bearing ring is part of the drum.</li>
+          <li><strong>Rotating plate:</strong> screwed to the inner race of the bearing and turned by the turntable
+            servo; it carries the rail and the rack servo.</li>
+          <li><strong>Rail and carriage:</strong> the carriage runs in the rail slot with the rack on its edge; the rack
+            servo case holds the pinion in mesh with it.</li>
+          <li><strong>Spin servo case and magnet holder:</strong> sits on the carriage; the square holder grips the
+            19.05 mm cube with its centre on the servo axis.</li>
+          <li><strong>Stand:</strong> four printed posts with sleeves and pin holes under a laser-cut acrylic top.</li>
+          <li><strong>Console:</strong> a separate printed box and lid for the joystick module.</li>
+        </ul>
+      </div>
+    </div>
+    <figure>
+      <img src="media/jig_side_view.png" alt="Dimensioned side view of the magnet jig rendered from the CAD, with each part labelled" style="width:100%">
+      <figcaption>Dimensioned side view, rendered orthographically from the Onshape assembly so it is to scale. The magnet
+        centre is 21.3 mm below the top of the acrylic at the stand setting shown (29.3, 45.3 and 61.3 mm with the other
+        pin holes); the stand is 140.5 mm tall; the base plate is 152.4 mm across; the rack moves 45 mm each way from
+        the centre (hard stop 47 mm). Labelled with AI assistance.</figcaption>
+    </figure>
+    <div class="cols-3">
+      <figure>
+        <img src="media/cad_stand.jpg" alt="CAD of the table: square acrylic top on four posts" loading="lazy">
+        <figcaption>Stand: 2.3 mm acrylic top on four posts, each with a sleeve and a pin.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/cad_console.jpg" alt="CAD of the joystick console box" loading="lazy">
+        <figcaption>Joystick console: the joystick sits under the round opening.</figcaption>
+      </figure>
+      <figure>
+        <video src="media/jig_assembly.mp4" poster="media/jig_assembly_poster.jpg" controls muted loop playsinline preload="none" style="width:100%;background:#fff;border:1px solid var(--line)"></video>
+        <figcaption>Exploded view of the stage coming together, rendered from the Onshape assembly (8 s).</figcaption>
+      </figure>
+    </div>
+    <div class="photo-slot"><strong>Photo to add</strong>The finished stage from the same angle as the CAD image above,
+      so the two can be compared side by side.</div>
+  </div>
+</section>
+
+<section id="fabrication" class="band">
+  <div class="wrap">
+    <p class="section-num">2. Fabrication</p>
+    <h2>Fabrication</h2>
+    <div class="cols-3">
+      <div class="card">
+        <p class="card-label">3D printing</p>
+        <p>Base plate, bearing ring, rotating plate, rail and rack servo case, carriage with rack, pinion, spin servo
+          case and magnet holder, stand posts, sleeves and pins, and the joystick console. Printed on a Bambu Lab
+          printer at 15% infill with the default Bambu settings.</p>
+      </div>
+      <div class="card">
+        <p class="card-label">Laser cutting</p>
+        <p>The table top is 2.3 mm clear acrylic, laser cut to fit the four stand posts. Acrylic is flat, transparent
+          for filming and non-magnetic, so it does not change the field.</p>
+      </div>
+      <div class="card">
+        <p class="card-label">Soldering and wiring</p>
+        <p>The servos and the joystick are soldered to the Arduino Nano. The servos run from a separate 6 V, 5 A supply
+          that shares its ground with the Nano, and the Nano talks to the laptop over USB for the motor log.</p>
+      </div>
+    </div>
+    <div class="cols-2" style="margin-top:18px">
+      <div class="photo-slot"><strong>Photo to add</strong>All the printed parts laid out on a table before assembly.</div>
+      <div class="photo-slot"><strong>Photo to add</strong>The soldered Nano and wires inside the drum, and the acrylic top
+        on the stand.</div>
+    </div>
+
+    <h3>Wiring diagram</h3>
+    <figure>
+      <svg viewBox="0 0 900 380" role="img" aria-labelledby="wire-title" style="width:100%;max-width:900px;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px">
+        <title id="wire-title">Wiring diagram: Arduino Nano connected to three servos and the joystick</title>
+        <style>
+          .w-box { fill: #f4f6f9; stroke: #1b2430; stroke-width: 1.5; }
+          .w-h { font: 600 14px system-ui, sans-serif; fill: #1b2430; }
+          .w-t { font: 12px system-ui, sans-serif; fill: #1b2430; }
+          .w-s { font: 11px system-ui, sans-serif; fill: #5b6776; }
+          .w-sig { stroke: #e08a00; stroke-width: 2.5; fill: none; }
+          .w-pwr { stroke: #c62828; stroke-width: 2.5; fill: none; }
+          .w-gnd { stroke: #1b2430; stroke-width: 2.5; fill: none; }
+          .w-an { stroke: #2e7d32; stroke-width: 2.5; fill: none; }
+        </style>
+        <rect class="w-box" x="360" y="70" width="170" height="250" rx="8"/>
+        <text class="w-h" x="400" y="95">Arduino Nano</text>
+        <text class="w-t" x="372" y="130">D9</text><text class="w-t" x="372" y="170">D10</text><text class="w-t" x="372" y="210">D11</text>
+        <text class="w-t" x="372" y="290">GND</text>
+        <text class="w-t" x="490" y="130">A0</text><text class="w-t" x="490" y="170">A1</text><text class="w-t" x="490" y="210">D2</text>
+        <text class="w-t" x="490" y="250">5V</text><text class="w-t" x="486" y="290">GND</text>
+        <text class="w-s" x="380" y="312">USB to the laptop (log)</text>
+        <rect class="w-box" x="40" y="105" width="190" height="40" rx="6"/><text class="w-t" x="52" y="130">Turntable servo (270 deg)</text>
+        <rect class="w-box" x="40" y="150" width="190" height="40" rx="6"/><text class="w-t" x="52" y="175">Rack servo (270 deg)</text>
+        <rect class="w-box" x="40" y="195" width="190" height="40" rx="6"/><text class="w-t" x="52" y="220">Spin servo (continuous)</text>
+        <path class="w-sig" d="M230,125 H360"/><path class="w-sig" d="M230,170 H360"/><path class="w-sig" d="M230,215 H360"/>
+        <rect class="w-box" x="40" y="275" width="190" height="50" rx="6"/>
+        <text class="w-t" x="52" y="296">Servo power supply</text><text class="w-s" x="52" y="313">6 V, 5 A</text>
+        <path class="w-pwr" d="M135,275 V250 H20 V125 H40"/><path class="w-pwr" d="M20,170 H40"/><path class="w-pwr" d="M20,215 H40"/>
+        <path class="w-gnd" d="M230,300 H300 V290 H360"/>
+        <text class="w-s" x="245" y="320">common ground</text>
+        <rect class="w-box" x="680" y="70" width="190" height="250" rx="8"/>
+        <text class="w-h" x="740" y="95">Joystick module</text>
+        <text class="w-s" x="740" y="111">in the printed console</text>
+        <circle cx="805" cy="200" r="34" fill="#dfe3e8" stroke="#1b2430"/><circle cx="805" cy="200" r="14" fill="#5b6370"/>
+        <text class="w-t" x="690" y="130">VRx</text><text class="w-t" x="690" y="170">VRy</text><text class="w-t" x="690" y="210">SW</text>
+        <text class="w-t" x="690" y="250">+5V</text><text class="w-t" x="690" y="290">GND</text>
+        <path class="w-an" d="M530,125 H680"/><path class="w-an" d="M530,165 H680"/>
+        <path class="w-sig" d="M530,205 H680"/><path class="w-pwr" d="M530,245 H680"/><path class="w-gnd" d="M530,285 H680"/>
+        <text class="w-s" x="560" y="345">SW uses the Nano's internal pull-up (pressed = LOW)</text>
+        <text class="w-s" x="40" y="40">Lines: </text>
+        <path class="w-sig" d="M80,36 H105"/><text class="w-s" x="110" y="40">servo / button signal</text>
+        <path class="w-an" d="M230,36 H255"/><text class="w-s" x="260" y="40">analog stick</text>
+        <path class="w-pwr" d="M345,36 H370"/><text class="w-s" x="375" y="40">power</text>
+        <path class="w-gnd" d="M425,36 H450"/><text class="w-s" x="455" y="40">ground</text>
+      </svg>
+      <figcaption>Servo signals on D9 (turntable), D10 (rack) and D11 (spin); joystick on A0 (x), A1 (y) and D2 (button),
+        from the pin numbers in the controller code. The servos (rated 4.8 to 6.8 V) run from the 6 V supply, with its
+        ground shared with the Nano. Drawn with AI assistance.</figcaption>
+    </figure>
+
+    <h3>Assembly</h3>
+    <p>New parts in each step are shown in orange. Images are rendered from the Onshape assembly; the wires are not in the
+      CAD and are shown in the wiring diagram above.</p>
+    <div class="assembly-steps">
+      <figure><img src="media/assembly_step1.jpg" alt="Turntable servo in the base plate" loading="lazy"><figcaption>Turntable servo into the base plate.</figcaption></figure>
+      <figure><img src="media/assembly_step2.jpg" alt="Bearing ring drum and races on the base" loading="lazy"><figcaption>Bearing ring drum screwed to the base.</figcaption></figure>
+      <figure><img src="media/assembly_step3.jpg" alt="Arduino Nano inside the drum, wired to the servos" loading="lazy"><figcaption>Arduino Nano inside the drum, soldered to the servos.</figcaption></figure>
+      <figure><img src="media/assembly_step4.jpg" alt="Rail, rack servo and pinion on the rotating plate" loading="lazy"><figcaption>Rail, rack servo and pinion onto the rotating plate.</figcaption></figure>
+      <figure><img src="media/assembly_step5.jpg" alt="Rotating plate screwed onto the bearing" loading="lazy"><figcaption>Rotating plate screwed onto the bearing.</figcaption></figure>
+      <figure><img src="media/assembly_step6.jpg" alt="Carriage with rack, spin servo and magnet holder" loading="lazy"><figcaption>Carriage with the rack, spin servo and magnet holder into the rail.</figcaption></figure>
+      <figure><img src="media/assembly_step7.jpg" alt="Stand posts and acrylic table" loading="lazy"><figcaption>Stand posts, sleeves, pins and the acrylic top over the stage.</figcaption></figure>
+      <figure><img src="media/assembly_step8.jpg" alt="Joystick console wired to the Nano" loading="lazy"><figcaption>Joystick console, wired to the Nano (own render, not to scale with the stage).</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="sheet" class="band alt">
+  <div class="wrap">
+    <h2>Sheet robot fabrication and magnetization</h2>
+    <p>The sheet robot was supplied, made to the design of Hu et al. The steps below are how that design is made and
+      magnetized, from the paper's Supplementary Information (section S1A) and the matching patent by the same authors
+      (US 11,031,160). The numbers are theirs.</p>
+    <figure>
+      <svg viewBox="0 0 980 330" role="img" aria-labelledby="fab-title" style="width:100%;max-width:980px;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px">
+        <title id="fab-title">Five-step schematic of sheet fabrication and magnetization after Hu et al. 2018</title>
+        <defs>
+          <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2430"/></marker>
+          <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+          <marker id="ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b6e99"/></marker>
+        </defs>
+        <style>
+          .f-h { font: 600 14px system-ui, sans-serif; fill: #1b2430; }
+          .f-t { font: 12px system-ui, sans-serif; fill: #1b2430; }
+          .f-m { font: 12px system-ui, sans-serif; fill: #5b6776; }
+          .f-arrow { stroke: #1b2430; stroke-width: 1.5; fill: none; }
+          .f-mag { stroke: #c62828; stroke-width: 2; fill: none; }
+          .f-b { stroke: #0b6e99; stroke-width: 2.5; fill: none; }
+        </style>
+        <!-- 1 mix -->
+        <text class="f-h" x="20" y="28">1. Mix</text>
+        <path d="M40,70 L40,150 Q40,165 55,165 L125,165 Q140,165 140,150 L140,70" fill="#eef1f4" stroke="#1b2430"/>
+        <rect x="41" y="110" width="98" height="54" fill="#6b5d55" opacity="0.85"/>
+        <g fill="#2b2b2b"><circle cx="55" cy="125" r="2"/><circle cx="72" cy="140" r="2"/><circle cx="95" cy="120" r="2"/><circle cx="110" cy="150" r="2"/><circle cx="125" cy="130" r="2"/><circle cx="62" cy="155" r="2"/><circle cx="88" cy="148" r="2"/><circle cx="118" cy="118" r="2"/></g>
+        <text class="f-t" x="20" y="190">Ecoflex 00-10 silicone</text>
+        <text class="f-t" x="20" y="206">+ NdFeB microparticles</text>
+        <text class="f-t" x="20" y="222">(about 5 µm), 1 : 1 by mass</text>
+  
+        <line class="f-arrow" x1="170" y1="120" x2="200" y2="120" marker-end="url(#fa)"/>
+  
+        <!-- 2 cast -->
+        <text class="f-h" x="210" y="28">2. Cast and cure</text>
+        <rect x="215" y="130" width="150" height="16" fill="#cfe6f3" stroke="#1b2430"/>
+        <rect x="215" y="124" width="150" height="6" fill="#6b5d55"/>
+        <text class="f-m" x="215" y="118">film, 185 µm thick</text>
+        <text class="f-m" x="250" y="162">PMMA plate</text>
+        <text class="f-t" x="210" y="190">Spread on a flat plate,</text>
+        <text class="f-t" x="210" y="206">cure into a thin film</text>
+  
+        <line class="f-arrow" x1="380" y1="120" x2="410" y2="120" marker-end="url(#fa)"/>
+  
+        <!-- 3 cut -->
+        <text class="f-h" x="420" y="28">3. Laser cut</text>
+        <rect x="430" y="105" width="148" height="60" fill="#6b5d55" opacity="0.85" stroke="#1b2430" stroke-dasharray="4 3"/>
+        <text class="f-m" x="470" y="98">L = 3.7 mm</text>
+        <text class="f-m" x="584" y="140">w = 1.5 mm</text>
+        <path d="M566,58 L577,102" stroke="#e53935" stroke-width="2"/><text class="f-m" x="532" y="52">laser</text>
+        <text class="f-t" x="420" y="190">Cut the robot outline,</text>
+        <text class="f-t" x="420" y="206">then peel it off the plate</text>
+  
+        <line class="f-arrow" x1="640" y1="120" x2="670" y2="120" marker-end="url(#fa)"/>
+  
+        <!-- 4 wrap and magnetize -->
+        <text class="f-h" x="680" y="28">4. Wrap and magnetize</text>
+        <circle cx="760" cy="125" r="40" fill="none" stroke="#6b5d55" stroke-width="7"/>
+        <circle cx="760" cy="125" r="34" fill="#e8ecef" stroke="#1b2430"/>
+        <text class="f-m" x="738" y="129">rod</text>
+        <line class="f-b" x1="845" y1="160" x2="885" y2="90" marker-end="url(#ba)"/>
+        <line class="f-b" x1="870" y1="162" x2="910" y2="92" marker-end="url(#ba)"/>
+        <line class="f-b" x1="895" y1="164" x2="935" y2="94" marker-end="url(#ba)"/>
+        <text class="f-t" x="838" y="78" fill="#0b6e99">uniform B, 1.65 T</text>
+        <text class="f-t" x="680" y="190">Wrap the sheet once around a</text>
+        <text class="f-t" x="680" y="206">rod whose circumference = L,</text>
+        <text class="f-t" x="680" y="222">turned β = 45° about its axis,</text>
+        <text class="f-t" x="680" y="238">magnetize in a uniform field</text>
+  
+        <!-- 5 unwrap -->
+        <text class="f-h" x="20" y="268">5. Unwrap: the magnetization turns once along the body</text>
+        <rect x="120" y="282" width="740" height="30" fill="#6b5d55" opacity="0.25" stroke="#1b2430"/>
+        <g id="fab-arrows"><line class="f-mag" x1="137.0" y1="306.1" x2="149.2" y2="287.9" marker-end="url(#ma)"/><line class="f-mag" x1="187.2" y1="307.8" x2="191.5" y2="286.2" marker-end="url(#ma)"/><line class="f-mag" x1="237.8" y1="307.8" x2="233.5" y2="286.2" marker-end="url(#ma)"/><line class="f-mag" x1="288.0" y1="306.1" x2="275.8" y2="287.9" marker-end="url(#ma)"/><line class="f-mag" x1="337.3" y1="303.1" x2="319.0" y2="290.9" marker-end="url(#ma)"/><line class="f-mag" x1="385.2" y1="299.1" x2="363.6" y2="294.9" marker-end="url(#ma)"/><line class="f-mag" x1="431.4" y1="294.9" x2="409.8" y2="299.1" marker-end="url(#ma)"/><line class="f-mag" x1="476.0" y1="290.9" x2="457.7" y2="303.1" marker-end="url(#ma)"/><line class="f-mag" x1="519.2" y1="287.9" x2="507.0" y2="306.1" marker-end="url(#ma)"/><line class="f-mag" x1="561.5" y1="286.2" x2="557.2" y2="307.8" marker-end="url(#ma)"/><line class="f-mag" x1="603.5" y1="286.2" x2="607.8" y2="307.8" marker-end="url(#ma)"/><line class="f-mag" x1="645.8" y1="287.9" x2="658.0" y2="306.1" marker-end="url(#ma)"/><line class="f-mag" x1="689.0" y1="290.9" x2="707.3" y2="303.1" marker-end="url(#ma)"/><line class="f-mag" x1="733.6" y1="294.9" x2="755.2" y2="299.1" marker-end="url(#ma)"/><line class="f-mag" x1="779.8" y1="299.1" x2="801.4" y2="294.9" marker-end="url(#ma)"/><line class="f-mag" x1="827.7" y1="303.1" x2="846.0" y2="290.9" marker-end="url(#ma)"/></g>
+        <text class="f-m" x="20" y="302">s = 0</text>
+        <text class="f-m" x="870" y="302">s = L</text>
+      </svg>
+      <figcaption>How the sheet is made and given its harmonic magnetization profile
+        <strong>m</strong>(<em>s</em>) = <em>M</em> (cos(2π<em>s</em>/<em>L</em> + β), sin(2π<em>s</em>/<em>L</em> + β)),
+        after Hu et al. (2018), SI section S1A. Schematic, not to scale; drawn with AI assistance from the paper's
+        description.</figcaption>
+    </figure>
+    <div class="cols-3">
+      <div>
+        <h4>Why wrap it</h4>
+        <p>A uniform field alone would magnetize the whole sheet in one direction. Wrapped once around a rod of
+          circumference <em>L</em>, each point along the body faces the field at a different angle, so after unwrapping
+          the magnetization turns through a full circle along the length. That profile lets a single uniform field
+          curl the sheet into a "C" or "V" and roll it.</p>
+      </div>
+      <div>
+        <h4>Phase β</h4>
+        <p>How far the rod is turned relative to the field during magnetization. It sets where along the body the
+          magnetization points straight along it. Hu et al. use 45°, and so does our model
+          (β<sub>R</sub> on the <a href="modeling.html">Modeling</a> page).</p>
+      </div>
+      <div>
+        <h4>Resulting sheet (paper values)</h4>
+        <p>3.7 × 1.5 × 0.185 mm, density about 1.86 g/cm³, Young's modulus about 84.5 kPa, magnetization about
+          62 kA/m. The supplied sample has not been measured.</p>
+        <div class="photo-slot" style="min-height:110px"><strong>Photo to add</strong>Close-up of the sheet robot next to a ruler.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="revisions" class="band">
+  <div class="wrap">
+    <h2>Difficulties and revisions</h2>
+    <ul>
+      <li><strong>Plate support.</strong> The roller posts in the first sketch were replaced by the printed bearing ring
+        to keep the turning plate level and centred.</li>
+      <li><strong>Rack skipping.</strong> The rack could tilt away from the pinion, so the rail was added to guide it over
+        its full travel.</li>
+      <li><strong>Space and loose wires.</strong> The Uno and breadboard did not fit inside the stage and wires came loose as
+        it moved; we switched to a Nano and soldered the wiring.</li>
+      <li><strong>Backlash.</strong> Tracking the 3 December video showed the carriage follows the logged position to
+        0.2 mm RMS, with a 0.2 to 0.4 mm offset that depends on the direction of travel, which looks like backlash in
+        the rack and pinion.</li>
+      <li><strong>Spin speed.</strong> The continuous servo does not turn at the speed set in the code: the 3 December
+        video shows the magnet turning only 0.635 times as much as the log implies, and the field sensor measured 13 to
+        16 rpm in the field tests. The real speed is therefore taken from the sensor or the video, not from the code.</li>
+      <li><strong>Return to centre.</strong> In the 3 December run the "return to centre" move logged 3.22 mm but the carriage
+        moved 2.45 mm.</li>
+      <li><strong>Steering in the second direction.</strong> The recorded runs use left/right travel only; steering with the
+        plate turned 90° has not been recorded yet.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>ME 491/696 Miniature Mobile Bio-inspired Soft Robotics, University of Hawaiʻi at Mānoa, Fall 2026.
+      Ethan Rocheville, Austin Cataluna, Kate Kaneshiro.</span>
+    <span><a href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot" target="_blank" rel="noopener">Source code on GitHub</a></span>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

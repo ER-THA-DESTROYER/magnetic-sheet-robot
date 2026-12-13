@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>References and AI | Magnetic Soft Robot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500&family=Source+Sans+3:wght@400;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="index.html">
+      <span class="brand-title">Millimeter-Scale Magnetic Soft Robot</span>
+      <span class="brand-sub">ME 696 Miniature Mobile Bio-inspired Soft Robotics (Fall 2026)</span>
+    </a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="design.html">Design &amp; Fabrication</a>
+      <a href="modeling.html">Modeling &amp; Simulation</a>
+      <a href="validation.html">Experimental Validation</a>
+      <a href="references.html" aria-current="page">References &amp; AI</a>
+      <a href="team.html">Team</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="page-title">
+  <div class="wrap">
+    <p class="eyebrow">Sources</p>
+    <h1>References and AI</h1>
+    <p class="lede">The papers, code and design files behind this project, and how we used and checked generative AI.</p>
+    <ul class="toc">
+      <li><a href="#links">Links</a></li>
+      <li><a href="#references">References</a></li>
+      <li><a href="#code">Code and libraries</a></li>
+      <li><a href="#ai">AI use</a></li>
+    </ul>
+  </div>
+</div>
+
+<section id="links" class="band">
+  <div class="wrap">
+    <div class="blocks">
+      <a class="block dark" href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot" target="_blank" rel="noopener">
+        <span class="num">Source code</span>
+        <span class="title">GitHub repository</span>
+        <span class="desc">Website, simulator, Python reference model, tests, tracking tools and recorded data.</span>
+        <span class="go">Open in a new tab ↗</span>
+      </a>
+      <a class="block" href="https://cad.onshape.com/documents/954a851f3941a788942a0d34/w/656541c58c82d20a13fd9bab/e/d9b21ef033615ba0213f5cb5" target="_blank" rel="noopener">
+        <span class="num">Design files</span>
+        <span class="title">CAD in Onshape</span>
+        <span class="desc">The full magnet stage, stand and joystick console (view-only, export enabled).</span>
+        <span class="go">Open in a new tab ↗</span>
+      </a>
+      <a class="block" href="https://www.nature.com/articles/nature25443" target="_blank" rel="noopener">
+        <span class="num">Main reference</span>
+        <span class="title">Small-scale soft-bodied robot with multimodal locomotion</span>
+        <span class="desc">Hu, Lum, Mastrangeli and Sitti, Nature 554, 81–85 (2018).</span>
+        <span class="go">Open in a new tab ↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="references" class="band alt">
+  <div class="wrap">
+    <h2>References</h2>
+    <ol>
+      <li id="ref-hu">W. Hu, G. Z. Lum, M. Mastrangeli, M. Sitti,
+        "<a href="https://www.nature.com/articles/nature25443" target="_blank" rel="noopener">Small-scale soft-bodied robot with
+        multimodal locomotion</a>," <em>Nature</em> 554, 81–85 (2018), and its Supplementary Information. Sheet design,
+        fabrication and magnetization (SI S1A), material values (SI Table S2) and the beam model (SI S3).</li>
+      <li id="ref-patent">M. Sitti, W. Hu, G. Z. Lum, "Magnetically actuated small-scale soft robot," US Patent 11,031,160. Fabrication and magnetization details, matching the
+        paper's SI.</li>
+      <li>T. Wang, ME 491/696 Final Project Description v1.0 and Grading Rubric v1.0, University of Hawaiʻi at Mānoa,
+        Fall 2026. Supplied parts and the magnet grade.</li>
+      <li>Infineon TLE493D-W2B6 3D magnetic sensor (MS2GO kit) and 3D 2Go software, used for the field measurements.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="code" class="band">
+  <div class="wrap">
+    <h2>Code and libraries</h2>
+    <ul>
+      <li><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r160 with OrbitControls (MIT license) for
+        the 3D view of the simulator.</li>
+      <li>NumPy, SciPy, Matplotlib, OpenCV and scikit-image in the Python reference model, plots and video tracking.</li>
+      <li>The model, both solvers, the simulator, the tracking tools and the controller code are our own, written with AI
+        assistance. In the repository: website and simulator at the top level (<code>sim.js</code>, <code>app.js</code>,
+        <code>view.js</code>, tests in <code>tests/</code>); Python reference model, tests, tracking tools and tracked data
+        in <code>source/</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="ai" class="band alt">
+  <div class="wrap">
+    <h2>AI-use statement</h2>
+    <p>We used generative AI (Claude Code) to draft the model code, the tests, the video tracking, the controller code and
+      this website, and to help label CAD renders and draw the schematics. Every piece was checked before we used it:
+      against closed-form results, finite differences, mesh refinement, results from the paper, our own measurements, or
+      by trying it by hand. All plots and the 3D view are generated by code written with AI assistance; images drawn with
+      AI assistance are labelled in their captions. The full log of prompts and checks is in the report package.</p>
+    <div class="table-scroll">
+    <table class="data">
+      <thead><tr><th>Task</th><th>What AI did</th><th>How we checked it</th></tr></thead>
+      <tbody>
+        <tr><td>Sheet model and solvers</td><td>Wrote the rigid-link statics and dynamics from the equations in Hu et al.</td>
+          <td>Closed-form dipole and cantilever results, finite-difference gradients, mesh convergence, Hu et al.'s "C" shape,
+          Python against JavaScript</td></tr>
+        <tr><td>Video tracking</td><td>Wrote the magnet and robot trackers</td><td>Drew the tracked positions on the video
+          and compared with the controller log and the ruler</td></tr>
+        <tr><td>Field measurements</td><td>Wrote the code that reads the sensor logs and the cube and dipole models</td>
+          <td>Measured values against both models; Bz/Bx ratio of 2 for a dipole</td></tr>
+        <tr><td>Controller code</td><td>Drafted the joystick steering, homing and motor log</td><td>Ran it on the stage and
+          compared the log with the video</td></tr>
+        <tr><td>Website and figures</td><td>Built the pages, plots, CAD labels and schematics</td><td>Read every page against
+          our data and the paper</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Mistakes AI made, and how we caught them</h3>
+    <ul>
+      <li>The first ground contact let the sheet sink through the table (caught by plotting the shape).</li>
+      <li>The first jump passed through itself (a test counted 159 link crossings; self-contact was then added).</li>
+      <li>The magnet holder edge was first drawn mirrored on the video (caught by looking at the overlay).</li>
+      <li>Rolling by hand in the simulator was reported as working after a check that never moved the mouse (caught by
+        trying it).</li>
+      <li>A table listed "Flip field" under the wrong solver (caught by a teammate's text disagreeing with it).</li>
+      <li>A sheet size factor fitted to one video was presented as a model improvement (caught by putting the sheet's real
+        size back in; it is now tested on recordings it was not fitted to).</li>
+    </ul>
+
+    <h3>Reflection</h3>
+    <p>AI was useful for writing, implementing and building the model and the website quickly. It usually misses one or
+      two small details, so everything has to be double-checked, or those errors build up.</p>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>ME 491/696 Miniature Mobile Bio-inspired Soft Robotics, University of Hawaiʻi at Mānoa, Fall 2026.
+      Ethan Rocheville, Austin Cataluna, Kate Kaneshiro.</span>
+    <span><a href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot" target="_blank" rel="noopener">Source code on GitHub</a></span>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
