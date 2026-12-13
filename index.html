@@ -1042,10 +1042,11 @@
   <ul>
     <li><strong>Not the field.</strong> The sensor readings on the two days agree within 4% at the same heights,
       so the magnet and stand give the same field. The difference comes from the robot and how it meets the table.</li>
-    <li><strong>Possible causes (not yet tested):</strong> the surface under the robot (in the 10 December clips at
-      the lower heights it sits on a strip of blue tape rather than bare acrylic, which changes the friction);
-      where the robot sat relative to the magnet at the start; and dust or wear on the sheet after handling.
-      Any of these changes how long the sheet sticks before the magnetic torque breaks it free.</li>
+    <li><strong>Most likely cause: wear on the sheet.</strong> The same sample had been handled and run many times
+      by 10 December. Wear can weaken or unevenly change the sheet's magnetization and roughen its surface, so it
+      sticks longer before the magnetic torque breaks it free, then jumps. Two other factors may add to it: the
+      surface under the robot (at the lower heights it sits on a strip of blue tape rather than bare acrylic) and
+      where the robot sat relative to the magnet at the start. None of these has been tested separately yet.</li>
     <li><strong>Why weak fields hop more.</strong> When the magnetic torque is only just larger than friction, the
       sheet sticks until the magnet has turned far enough, then flips forward in one go. A stronger field drags the
       sheet along more steadily, which is why the hop share rises from 24% at 29.3 mm to 64% at 61.3 mm.</li>
@@ -1053,8 +1054,8 @@
       with the model in <a href="#comparison">Comparison</a>. The model's smoothed friction cannot stick, so it
       cannot produce these hops (see "Creep" under Discrepancies). The 10 December set shows how sensitive the
       motion is to the setup, and widens the range of heights tested.</li>
-    <li><strong>Next test.</strong> Repeat two heights on bare acrylic with the robot started at the same spot
-      over the magnet, to separate the surface from the placement.</li>
+    <li><strong>Next test.</strong> Repeat two heights with a fresh sheet on bare acrylic, started at the same spot
+      over the magnet, to confirm wear as the cause and rule out the surface and the placement.</li>
   </ul>
   <p class="small">Data: tracked positions in <code>source/data/tracked/20261210_sideview-*mm_robot.csv</code>;
     field in <a href="data/field_20261210.csv">data/field_20261210.csv</a>.</p>
