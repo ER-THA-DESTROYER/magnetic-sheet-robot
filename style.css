@@ -211,8 +211,6 @@ video { max-width: 100%; height: auto; border-radius: 8px; background: #000; }
 .sim-status.info { background: var(--green-dark); }
 .sim-controls {
   display: grid; gap: 10px; align-content: start;
-  max-height: calc(100vh - var(--header-h) - 24px); overflow-y: auto; position: sticky; top: calc(var(--header-h) + 12px);
-  padding-right: 6px;
 }
 .sim-controls fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px 10px; margin: 0; min-width: 0; background: var(--paper); }
 .sim-controls legend { font-weight: 600; font-size: 0.92rem; padding: 0 4px; color: var(--green-dark); }
@@ -318,3 +316,47 @@ details { background: var(--paper); border: 1px solid var(--line); border-radius
 details summary { cursor: pointer; color: var(--green-dark); }
 details[open] summary { margin-bottom: 8px; }
 .lede-wide { font-size: 1.15rem; margin: 0 0 22px; }
+
+/* ------------------------------------------------ shapes and color blocks */
+.page-title, .band { position: relative; overflow: clip; }
+.page-title > .wrap, .band > .wrap { position: relative; z-index: 1; }
+.page-title::before {
+  content: ""; position: absolute; right: -120px; top: -160px; width: 460px; height: 460px; border-radius: 50%;
+  background: var(--green-soft);
+}
+.page-title::after {
+  content: ""; position: absolute; right: 230px; bottom: -90px; width: 180px; height: 180px; border-radius: 50%;
+  border: 2px solid var(--green); opacity: 0.35;
+}
+h2::after { content: ""; display: block; width: 56px; height: 3px; background: var(--green); margin-top: 10px; border-radius: 2px; }
+.band.green::before {
+  content: ""; position: absolute; left: -140px; bottom: -140px; width: 360px; height: 360px; border-radius: 50%;
+  background: rgba(98, 135, 107, 0.16);
+}
+.band.alt::after {
+  content: ""; position: absolute; right: -80px; top: 40px; width: 220px; height: 220px; border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+  background: var(--cream-2); opacity: 0.8;
+}
+#overview::before {
+  content: ""; position: absolute; left: -100px; top: -100px; width: 300px; height: 300px; border-radius: 50%;
+  background: var(--green-soft);
+}
+#overview .cols-3 > div { background: var(--paper); border-radius: 14px; padding: 22px 24px; border-top: 5px solid var(--green); box-shadow: 0 6px 18px rgba(47, 79, 58, 0.07); }
+#overview .cols-3 > div:nth-child(2) { border-top-color: #b9a77c; }
+#overview .cols-3 > div:nth-child(3) { border-top-color: var(--green-dark); }
+.stat { border-left: none; background: var(--green); color: #fff; border-radius: 14px; padding: 18px 20px; }
+.stat:nth-child(2) { background: var(--green-dark); }
+.stat:nth-child(3) { background: #8a7a52; }
+.stat:nth-child(4) { background: #4d6b55; }
+.stat strong { color: #fff; }
+.stat span { color: rgba(255, 255, 255, 0.88); }
+.block { border-top: 6px solid var(--green); border-radius: 14px; }
+.blocks .block:nth-child(2) { border-top-color: #b9a77c; background: #fbf6ea; }
+.blocks .block:nth-child(3) { border-top-color: var(--green-dark); background: #f1f5ee; }
+.blocks .block:nth-child(4) { border-top-color: #8a7a52; }
+.block.dark { border-top-color: var(--green-dark); }
+.card { border-radius: 14px; border-top: 5px solid var(--green); }
+.feature-list li { border-radius: 14px; border-left: 4px solid var(--green); }
+.person { border-radius: 16px; border-top: 6px solid var(--green); }
+.person .photo { box-shadow: 0 0 0 6px var(--green-soft); }
+@media (max-width: 720px) { .page-title::before { width: 260px; height: 260px; right: -110px; top: -110px; } .page-title::after, .band.alt::after { display: none; } }
