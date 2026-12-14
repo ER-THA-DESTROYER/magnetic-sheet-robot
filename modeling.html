@@ -51,31 +51,49 @@
     <h2>Interactive simulator</h2>
     <p>Everything shown in the 3D view is simulation output. Choose the <strong>article model</strong> (the sheet exactly as
       published by Hu et al.) or the <strong>refined model</strong> (adjusted to match our recordings), then pick an example
-      or move the controls. The 3D view stays on screen while you scroll through the controls on the right.</p>
+      or move the controls. The 3D view and the square magnet beside it stay on screen while you scroll through the controls on the right.</p>
     <div class="sim" id="sim">
       <div class="sim-left">
-        <div class="sim-view">
-          <div id="view3d" aria-label="3D view of the simulated sheet"></div>
-          <span class="badge badge-sim">SIMULATION</span>
-          <span class="model-tag" id="model-tag"></span>
-          <span class="view-hint">drag to rotate, scroll to zoom · ground lines every 5 mm</span>
-          <div class="view-magnet" id="view-magnet" aria-live="off">
-            <svg viewBox="-50 -50 100 100" aria-hidden="true">
+        <div class="sim-stage">
+          <div class="sim-view">
+            <div id="view3d" aria-label="3D view of the simulated sheet"></div>
+            <span class="badge badge-sim">SIMULATION</span>
+            <span class="model-tag" id="model-tag"></span>
+            <span class="view-hint">drag to rotate, scroll to zoom · ground lines every 5 mm</span>
+            <div class="view-magnet" id="view-magnet" aria-live="off">
+              <svg viewBox="-50 -50 100 100" aria-hidden="true">
+                <circle r="47" class="dial-ring"/>
+                <g id="view-magnet-g">
+                  <rect x="-21" y="-21" width="21" height="42" class="dial-s"/>
+                  <rect x="0" y="-21" width="21" height="42" class="dial-n"/>
+                  <text x="-10.5" y="4.5">S</text><text x="10.5" y="4.5">N</text>
+                  <path d="M23,0 H41 M34,-6 L42,0 L34,6" class="dial-arrow"/>
+                </g>
+              </svg>
+              <span id="view-magnet-text"></span>
+            </div>
+            <div class="view-buttons">
+              <button type="button" id="view-robot">View robot</button>
+              <button type="button" id="view-setup">View whole setup</button>
+            </div>
+            <div class="sim-status" id="sim-status" role="status"></div>
+          </div>
+          <div class="magnet-panel">
+            <span id="dial-label">Pole direction</span>
+            <output id="dial-out"></output>
+            <svg id="dial" viewBox="-50 -50 100 100" role="slider" tabindex="0" aria-labelledby="dial-label"
+                 aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0">
               <circle r="47" class="dial-ring"/>
-              <g id="view-magnet-g">
+              <g id="dial-magnet">
                 <rect x="-21" y="-21" width="21" height="42" class="dial-s"/>
                 <rect x="0" y="-21" width="21" height="42" class="dial-n"/>
                 <text x="-10.5" y="4.5">S</text><text x="10.5" y="4.5">N</text>
                 <path d="M23,0 H41 M34,-6 L42,0 L34,6" class="dial-arrow"/>
               </g>
             </svg>
-            <span id="view-magnet-text"></span>
+            <p class="small">Drag to turn and roll the robot. Arrow keys work too (Shift: 15&deg; steps).
+              Red is north; the arrow is the pole or field direction.</p>
           </div>
-          <div class="view-buttons">
-            <button type="button" id="view-robot">View robot</button>
-            <button type="button" id="view-setup">View whole setup</button>
-          </div>
-          <div class="sim-status" id="sim-status" role="status"></div>
         </div>
         <div class="sim-readout">
           <h4>Predicted state</h4>
@@ -144,27 +162,10 @@
         <label class="row">Field magnitude <output for="bmag"></output>
           <input type="range" id="bmag" min="0" max="45" step="0.1" data-unit="mT"></label>
       </div>
-      <div class="dial-row">
-        <div class="dial-text">
-          <span id="dial-label">Pole direction</span> <output id="dial-out"></output>
-          <p class="small">Drag the square magnet to turn it, or focus it and use the arrow keys
-            (Shift for 15 degree steps). Red is the north pole; the arrow is the direction the pole
-            or the field points, measured from the travel direction. Turning it runs the dynamic model
-            with ground friction, so the sheet rolls and travels: keep turning it round to keep rolling.
-            With the cube magnet the stage also slides 5.4 mm per turn, as the rig does.
-            The field follows at up to 6.5 turns per second of simulated time, shown about 25 times slower.</p>
-        </div>
-        <svg id="dial" viewBox="-50 -50 100 100" role="slider" tabindex="0" aria-labelledby="dial-label"
-             aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0">
-          <circle r="47" class="dial-ring"/>
-          <g id="dial-magnet">
-            <rect x="-21" y="-21" width="21" height="42" class="dial-s"/>
-            <rect x="0" y="-21" width="21" height="42" class="dial-n"/>
-            <text x="-10.5" y="4.5">S</text><text x="10.5" y="4.5">N</text>
-            <path d="M23,0 H41 M34,-6 L42,0 L34,6" class="dial-arrow"/>
-          </g>
-        </svg>
-      </div>
+      <p class="small">Turn the square magnet beside the 3D view to roll the robot. Turning it runs the dynamic
+        model with ground friction, so the sheet rolls and travels: keep turning it round to keep rolling. With the cube
+        magnet the stage also slides 5.4 mm per turn, as the rig does. The field follows at up to 6.5 turns per second
+        of simulated time, shown about 25 times slower.</p>
     </fieldset>
 
     <fieldset>
@@ -229,7 +230,7 @@
           other heights we tested.</li>
         <li><strong>Move the sliders.</strong> The sheet follows continuously, as if the magnet were moved slowly
           (static model). Changing the magnetization or the sheet restarts from a flat sheet.</li>
-        <li><strong>Turn the square magnet</strong> (drag it, or use the arrow keys) to roll the robot. This runs the
+        <li><strong>Turn the square magnet</strong> beside the 3D view (drag it, or use the arrow keys) to roll the robot. This runs the
           dynamic model with friction, so the sheet rolls and travels; keep turning to keep rolling.</li>
       </ol>
       <ol start="5">
