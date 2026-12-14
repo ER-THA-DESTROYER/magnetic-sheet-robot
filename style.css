@@ -105,6 +105,8 @@ section { scroll-margin-top: calc(var(--header-h) + 12px); }
 .cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
 .split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px 44px; align-items: start; }
 .split.media-left { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+/* grid children may shrink below their content: wide tables scroll inside .table-scroll instead of widening the column */
+.cols-2 > *, .cols-3 > *, .split > * { min-width: 0; }
 
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; }
 .card h3 { margin-top: 0; }
@@ -303,7 +305,7 @@ dd.bad { color: #b91c1c; }
   .sim { grid-template-columns: 1fr; }
   .sim-left, .sim-controls { position: static; max-height: none; overflow: visible; }
   #view3d { max-height: none; }
-  .cols-2, .cols-3, .split, .split.media-left { grid-template-columns: 1fr; }
+  .cols-2, .cols-3, .split, .split.media-left { grid-template-columns: minmax(0, 1fr); }
   .sim-readout dl { grid-template-columns: auto 1fr; }
 }
 @media (max-width: 560px) {
