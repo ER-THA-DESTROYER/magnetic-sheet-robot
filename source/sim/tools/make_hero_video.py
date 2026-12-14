@@ -1,6 +1,6 @@
 """Make the looping video at the top of the home page (media/hero_real_with_sim.mp4).
 
-    python make_hero_video.py [--root REPO] [--t0 24] [--t1 72] [--speed 1] [--plain-first]
+    python make_hero_video.py [--root REPO] [--t0 28.8] [--t1 70.8] [--speed 1] [--plain-first]
 
 The 3 December 2026 side-view recording at real speed, cropped around the robot and
 the magnet stage, with the simulated sheet
@@ -33,8 +33,8 @@ def nearest(times, t):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[3]))
-    ap.add_argument("--t0", type=float, default=24.0)
-    ap.add_argument("--t1", type=float, default=72.0)
+    ap.add_argument("--t0", type=float, default=28.8)
+    ap.add_argument("--t1", type=float, default=70.8)
     ap.add_argument("--speed", type=int, default=1, help="1 = real time")
     ap.add_argument("--plain-first", action="store_true", help="play the clip once without the overlay first")
     a = ap.parse_args()
