@@ -147,7 +147,7 @@
     </figure>
 
     <h3>Design choices</h3>
-    <p>Each choice started from something we needed, a first idea, and what we built once that idea fell short. The sketches are concept drawings, not to scale (drawn with AI assistance).</p>
+    <p>These choices are also our design difficulties and revisions: each started from something we needed, a first idea, and what we built once that idea fell short. The sketches are concept drawings, not to scale (drawn with AI assistance).</p>
     <div class="choices">
       <article class="choice">
         <div class="choice-text">
@@ -425,16 +425,6 @@
       </div>
       <div class="slide-nav"><button type="button" data-go="-1" aria-label="Previous step">← Previous</button><div class="slide-dots"><button type="button" data-to="1" class="on">1</button><button type="button" data-to="2">2</button><button type="button" data-to="3">3</button><button type="button" data-to="4">4</button><button type="button" data-to="5">5</button><button type="button" data-to="6">6</button><button type="button" data-to="7">7</button><button type="button" data-to="8">8</button><button type="button" data-to="9">9</button><button type="button" data-to="10">10</button><button type="button" data-to="11">11</button><button type="button" data-to="12">12</button><button type="button" data-to="13">13</button></div><button type="button" data-go="1" aria-label="Next step">Next →</button></div>
     </div>
-    <h3 style="margin-top:30px">Difficulties and revisions</h3>
-    <p>The design revisions (plate support, rack skipping, loose wires, fixed stand height) are the design choices above.
-      Testing the finished stage showed three more limits:</p>
-    <ul>
-      <li><strong>Backlash:</strong> the carriage follows the logged position to 0.2 mm RMS, with a 0.2 to 0.4 mm offset
-        that depends on the direction of travel.</li>
-      <li><strong>Spin speed:</strong> the continuous servo turns slower than set in the code (13 to 16 rpm measured), so the
-        real speed is taken from the field sensor or the video.</li>
-      <li><strong>Return to centre:</strong> one run logged 3.22 mm but the carriage moved 2.45 mm.</li>
-    </ul>
   </div>
 </section>
 
