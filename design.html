@@ -426,20 +426,14 @@
       <div class="slide-nav"><button type="button" data-go="-1" aria-label="Previous step">← Previous</button><div class="slide-dots"><button type="button" data-to="1" class="on">1</button><button type="button" data-to="2">2</button><button type="button" data-to="3">3</button><button type="button" data-to="4">4</button><button type="button" data-to="5">5</button><button type="button" data-to="6">6</button><button type="button" data-to="7">7</button><button type="button" data-to="8">8</button><button type="button" data-to="9">9</button><button type="button" data-to="10">10</button><button type="button" data-to="11">11</button><button type="button" data-to="12">12</button><button type="button" data-to="13">13</button></div><button type="button" data-go="1" aria-label="Next step">Next →</button></div>
     </div>
     <h3 style="margin-top:30px">Difficulties and revisions</h3>
+    <p>The design revisions (plate support, rack skipping, loose wires, fixed stand height) are the design choices above.
+      Testing the finished stage showed three more limits:</p>
     <ul>
-      <li><strong>Plate support, rack skipping, loose wires.</strong> See design choices 2 to 4: the bearing ring, the
-        rail and the soldered Nano came from these problems.</li>
-      <li><strong>Backlash.</strong> Tracking the Experiment 1 video showed the carriage follows the logged position to
-        0.2 mm RMS, with a 0.2 to 0.4 mm offset that depends on the direction of travel, which looks like backlash in
-        the rack and pinion.</li>
-      <li><strong>Spin speed.</strong> The continuous servo does not turn at the speed set in the code: the Experiment 1
-        video shows the magnet turning only 0.635 times as much as the log implies, and the field sensor measured 13 to
-        16 rpm in the field tests. The real speed is therefore taken from the sensor or the video, not from the code.</li>
-      <li><strong>Return to centre.</strong> In the Experiment 1 run the "return to centre" move logged 3.22 mm but the carriage
-        moved 2.45 mm.</li>
-      <li><strong>Steering in the second direction.</strong> The stage has been run and filmed steering in both directions
-        (the plate turned 90° between runs), but the recorded robot runs use left/right travel only; a robot run after a
-        90° turn is being recorded.</li>
+      <li><strong>Backlash:</strong> the carriage follows the logged position to 0.2 mm RMS, with a 0.2 to 0.4 mm offset
+        that depends on the direction of travel.</li>
+      <li><strong>Spin speed:</strong> the continuous servo turns slower than set in the code (13 to 16 rpm measured), so the
+        real speed is taken from the field sensor or the video.</li>
+      <li><strong>Return to centre:</strong> one run logged 3.22 mm but the carriage moved 2.45 mm.</li>
     </ul>
   </div>
 </section>
