@@ -387,3 +387,64 @@ h2::after { content: ""; display: block; width: 56px; height: 3px; background: v
 .key-sim { border-color: #e879f9; }
 .key-mag { width: 14px; height: 14px; border: 3px solid #2f8a5c; border-radius: 2px; background: #1d221d; }
 @media (max-width: 720px) { .hero-legend { position: static; border-radius: 0; box-shadow: none; } }
+
+/* Design choices: need > tried > problem > final */
+.choices { display: grid; gap: 18px; }
+.choice { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px 28px; align-items: center;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+.choice h4 { margin: 2px 0 10px; font-family: var(--serif); font-size: 1.45rem; color: var(--green-dark); }
+.choice-art { margin: 0; }
+.flow { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+.flow dt { font-family: var(--brand); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+.flow dt:nth-of-type(3) { color: var(--sim); }
+.flow dt:nth-of-type(4) { color: var(--green); }
+.flow dd { margin: 0; }
+@media (max-width: 860px) { .choice { grid-template-columns: 1fr; } }
+
+/* CAD link blocks */
+.link-blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 14px 0 22px; }
+.link-blocks a { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--paper); color: var(--ink); text-decoration: none; transition: border-color .15s, transform .15s; }
+.link-blocks a:hover { border-color: var(--green); transform: translateY(-2px); color: var(--ink); }
+.link-blocks a strong { font-family: var(--serif); font-size: 1.25rem; color: var(--green-dark); }
+.link-blocks a span { font-size: 0.88rem; color: var(--muted); }
+.link-blocks a em { font-style: normal; font-family: var(--brand); font-size: 0.8rem; color: var(--green); margin-top: auto; }
+
+/* Assembly slideshow */
+.slideshow { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.slide { display: none; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px 26px; align-items: center; }
+.slide.on { display: grid; }
+.slide figure { margin: 0; }
+.slide img, .slide svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+.slide .step-num { font-family: var(--brand); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin: 0; }
+.slide h4 { font-family: var(--serif); font-size: 1.6rem; margin: 4px 0 8px; color: var(--green-dark); }
+.slide-nav { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.slide-nav button { font: 500 0.9rem var(--brand); padding: 6px 14px; border-radius: 999px; border: 1px solid var(--green); background: #fff; color: var(--green); cursor: pointer; }
+.slide-nav button:hover { background: var(--green); color: #fff; }
+.slide-dots { display: flex; gap: 6px; margin: 0 8px; flex-wrap: wrap; }
+.slide-dots button { width: 30px; height: 30px; padding: 0; border-radius: 50%; font-size: 0.8rem; }
+.slide-dots button.on { background: var(--green); color: #fff; }
+@media (max-width: 860px) { .slide.on { grid-template-columns: 1fr; } }
+
+/* Looping exploded view at the top of the Design page */
+.page-loop { margin: 0; background: #fff; border-bottom: 1px solid var(--line); }
+.page-loop video { display: block; width: 100%; max-height: 62vh; object-fit: contain; background: #fff; }
+
+/* Home page: project title above the video, so it is visible on load */
+.home-title { background: var(--cream); border-bottom: 1px solid var(--line); }
+.home-title .inner { max-width: 1320px; margin: 0 auto; padding: 26px 32px 22px; }
+.home-title .eyebrow { font-family: var(--brand); font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.8rem; margin: 0 0 8px; color: var(--green); }
+.home-title h1 { color: #111; font-size: clamp(2rem, 4.2vw, 3.8rem); margin: 0 0 6px; line-height: 1.05; }
+.home-title .team { font-family: var(--brand); font-weight: 400; font-size: 0.95rem; color: #222; margin: 0; }
+@media (max-width: 720px) { .home-title .inner { padding: 18px; } }
+
+/* Design page: title text on the left, exploded-view loop on the right */
+.page-title.with-loop { padding: 28px 0 22px; }
+.page-title.with-loop::before, .page-title.with-loop::after { display: none; }
+.page-title.with-loop > .wrap { z-index: auto; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: center; max-width: 1320px; }
+.page-title.with-loop .page-loop { background: none; border: 0; margin: 0; }
+.page-title.with-loop .page-loop video { width: 100%; max-height: 58vh; object-fit: contain; background: transparent; mix-blend-mode: multiply; border-radius: 0; box-shadow: none; }
+@media (max-width: 900px) {
+  .page-title.with-loop > .wrap { grid-template-columns: 1fr; gap: 12px; }
+  .page-title.with-loop .page-loop video { max-height: 46vh; }
+}
