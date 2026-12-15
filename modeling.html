@@ -397,9 +397,10 @@
       <li><strong>Where it does not help.</strong> In the long Experiment 1 run the position error stays near 2.5 mm, mostly
         creep: the simulated robot drifts toward a parked magnet because the smoothed friction law cannot stick. One factor
         also cannot match the outline height and width together (1.66 × 1.88 mm against 2.00 × 1.92 mm).</li>
-      <li><strong>What the factor means.</strong> It is an effective size, not a measured one. It may stand in for a softer
-        sheet, weaker magnetization or a weaker field than assumed, which all make the rolling ring larger. Measuring the
-        sample would separate these.</li>
+      <li><strong>What the factor means.</strong> It is an effective size, not a measured one. Our field measurements rule out the field as the cause: rerunning the comparison with the dipole scaled to the
+        sensor readings changes travel per turn by about 1 percentage point, and the field at the robot would have to be
+        40 to 60% of the dipole value (we measured 97%) to match without the factor. So it stands in for the sheet itself:
+        its size, modulus or magnetization, none of which we measured on our sample. Measuring the sample is the next step.</li>
     </ul>
     <p>Full results: <a href="validation.html#comparison">Experimental validation, Comparison</a>.</p>
   </div>
@@ -463,7 +464,7 @@
           magnetic, so the applied fields (below 0.15 T) do not change their magnetization. Hu et al. make the same
           assumption.</td></tr>
         <tr><td>Cube magnet as a point dipole</td><td>Our sensor measurements agree with the dipole within 3% at 29.3 mm and
-          beyond; at 21.3 mm it overshoots by about 7% (a known limit).</td></tr>
+          beyond; at 21.3 mm it overshoots by about 10% (a known limit).</td></tr>
         <tr><td>Quasi-static for slow controls</td><td>The sheet settles within milliseconds while the stage moves over seconds.</td></tr>
         <tr><td>Coulomb friction 0.5, smoothed near zero speed</td><td>Assumed, not measured. Smoothing keeps the time stepping
           stable, at the cost of no true sticking.</td></tr>
@@ -541,7 +542,7 @@
       <li>The static solver has no self-contact, so tightly curled static shapes can overlap; the dynamic solver includes it.</li>
       <li>Several resting shapes can exist at one magnet position; the simulator follows the shape continuously, so the
         result depends on how the magnet got there.</li>
-      <li>Point dipole: about 7% too strong at the closest stand setting (21.3 mm).</li>
+      <li>Point dipole: about 10% too strong at the closest stand setting (21.3 mm).</li>
       <li>Sheet values come from the paper; the supplied sample has not been measured, and the size factor is an
         effective value.</li>
       <li>Planar: steering in the second direction is not simulated.</li>
