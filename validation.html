@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500&family=Source+Sans+3:wght@400;600&display=swap">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header class="site-header">
@@ -77,6 +77,15 @@
       </tbody>
     </table>
     </div>
+    <h3>Stage limits found in testing</h3>
+    <p>Tracking the stage in the Experiment 1 recording and the field tests showed three limits of the hardware:</p>
+    <ul>
+      <li><strong>Backlash:</strong> the carriage follows the logged position to 0.2 mm RMS, with a 0.2 to 0.4 mm offset
+        that depends on the direction of travel.</li>
+      <li><strong>Spin speed:</strong> the continuous servo turns slower than set in the code (13 to 16 rpm measured), so the
+        real speed is taken from the field sensor or the video.</li>
+      <li><strong>Return to centre:</strong> one run logged 3.22 mm but the carriage moved 2.45 mm.</li>
+    </ul>
   </div>
 </section>
 
