@@ -437,3 +437,14 @@ h2::after { content: ""; display: block; width: 56px; height: 3px; background: v
 .home-title h1 { color: #111; font-size: clamp(2rem, 4.2vw, 3.8rem); margin: 0 0 6px; line-height: 1.05; }
 .home-title .team { font-family: var(--brand); font-weight: 400; font-size: 0.95rem; color: #222; margin: 0; }
 @media (max-width: 720px) { .home-title .inner { padding: 18px; } }
+
+/* Design page: title text on the left, exploded-view loop on the right */
+.page-title.with-loop { padding: 28px 0 22px; }
+.page-title.with-loop::before, .page-title.with-loop::after { display: none; }
+.page-title.with-loop > .wrap { z-index: auto; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: center; max-width: 1320px; }
+.page-title.with-loop .page-loop { background: none; border: 0; margin: 0; }
+.page-title.with-loop .page-loop video { width: 100%; max-height: 58vh; object-fit: contain; background: transparent; mix-blend-mode: multiply; border-radius: 0; box-shadow: none; }
+@media (max-width: 900px) {
+  .page-title.with-loop > .wrap { grid-template-columns: 1fr; gap: 12px; }
+  .page-title.with-loop .page-loop video { max-height: 46vh; }
+}
