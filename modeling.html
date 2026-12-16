@@ -362,15 +362,13 @@
     </table>
     </div>
     <ul>
-      <li><strong>Tested on data it was not fitted to.</strong> The two Experiment 2 clips (21.3 and 45.3 mm) were tracked after
-        the factor was fixed, and the refined model matches their travel per turn within 0 to 3%.</li>
-      <li><strong>Where it does not help.</strong> In the long Experiment 1 run the position error stays near 2.5 mm, mostly
-        creep: the simulated robot drifts toward a parked magnet because the smoothed friction law cannot stick. One factor
-        also cannot match the outline height and width together (1.66 × 1.88 mm against 2.00 × 1.92 mm).</li>
-      <li><strong>What the factor means.</strong> It is an effective size, not a measured one. Our field measurements rule out the field as the cause: rerunning the comparison with the dipole scaled to the
-        sensor readings changes travel per turn by about 1 percentage point, and the field at the robot would have to be
-        40 to 60% of the dipole value (we measured 97%) to match without the factor. So it stands in for the sheet itself:
-        its size, modulus or magnetization, none of which we measured on our sample. Measuring the sample is the next step.</li>
+      <li><strong>Tested on new data.</strong> The factor was set using Experiment 1 only. On the two Experiment 2 clips,
+        which it never saw, the refined model gets the travel per turn within 0 to 3%.</li>
+      <li><strong>Where it does not help.</strong> In the long Experiment 1 run the simulated robot slowly drifts toward the
+        parked magnet (about 2.5 mm), because the model's friction cannot fully stick. The curl's height and width also
+        cannot both be matched with one factor.</li>
+      <li><strong>What the factor means.</strong> It is not the magnet: our measured field is within 3% of the model. It
+        stands in for sheet properties we did not measure (size, stiffness or magnetization).</li>
     </ul>
     <p>Full results: <a href="validation.html#comparison">Experimental validation, Comparison</a>.</p>
   </div>
