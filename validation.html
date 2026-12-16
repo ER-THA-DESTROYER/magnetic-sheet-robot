@@ -79,15 +79,6 @@
       </tbody>
     </table>
     </div>
-    <h3>Stage limits found in testing</h3>
-    <p>Tracking the stage in the Experiment 1 recording and the field tests showed three limits of the hardware:</p>
-    <ul>
-      <li><strong>Backlash:</strong> the carriage follows the logged position to 0.2 mm RMS, with a 0.2 to 0.4 mm offset
-        that depends on the direction of travel.</li>
-      <li><strong>Spin speed:</strong> the continuous servo turns slower than set in the code (13 to 16 rpm measured), so the
-        real speed is taken from the field sensor or the video.</li>
-      <li><strong>Return to centre:</strong> one run logged 3.22 mm but the carriage moved 2.45 mm.</li>
-    </ul>
   </div>
 </section>
 
@@ -114,8 +105,6 @@
           <li><strong>Repeatable:</strong> the two days agree within 4% at the same heights.</li>
           <li><strong>Check:</strong> <em>Bz</em> is twice <em>Bx</em> (2.00 and 2.01 at 29.3 and 45.3 mm), as expected for a
             dipole straight below the sensor.</li>
-          <li><strong>Spin speed:</strong> 15 to 16 rpm at a 1700 µs pulse and 13 to 14 rpm at 1300 µs, so the servo's real
-            stop point is near 1487 µs rather than 1500 µs.</li>
         </ul>
       </div>
     </div>
@@ -201,9 +190,6 @@
       </tbody>
     </table>
     </div>
-    <p class="small">Travel is read off the tracked video with the scale from the ruler ticks (8.1 to 8.4 px/mm); it may read a
-      few percent high because the ruler stands just behind the robot. A hop is a jump of more than 0.6 mm within two
-      frames (67 ms) while the magnet moves only 0.1 mm.</p>
     <div class="split">
       <div>
         <p><strong>Results:</strong></p>
@@ -223,20 +209,6 @@
           assistance.</figcaption>
       </figure>
     </div>
-    <details>
-      <summary><strong>Why were the Experiment 3 runs jumpier than Experiment 2?</strong></summary>
-      <ul>
-        <li><strong>Not the field:</strong> the sensor readings on the two days agree within 4%, so the difference comes
-          from the robot and how it meets the table.</li>
-        <li><strong>Most likely, wear on the sheet.</strong> The same sample had been handled and run many times. Wear can
-          weaken or unevenly change its magnetization and roughen its surface, so it sticks longer before the magnetic torque
-          breaks it free. The surface (blue tape at the lower heights instead of bare acrylic) and the start position may add
-          to it; none of these has been tested separately.</li>
-        <li><strong>Why weak fields hop more:</strong> when the magnetic torque is only just larger than friction, the sheet
-          sticks until the magnet has turned far enough, then flips forward in one go.</li>
-        <li><strong>Next test:</strong> repeat two heights with a fresh sheet on bare acrylic, started at the same spot.</li>
-      </ul>
-    </details>
     <p class="small">Data: tracked robot positions for each height are in the <a href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot/tree/main/source/data/tracked" target="_blank" rel="noopener">source/data/tracked</a> folder on GitHub.</p>
   </div>
 </section>
@@ -288,13 +260,10 @@
       </div>
     </div>
     <h3>Why the motion is jumpy</h3>
-    <p>We think the main cause is <strong>wear on the robot</strong>. The same sheet has been handled and rolled in every
-      experiment so far. Wear can weaken or unevenly change its magnetization and roughen or deform the sheet, so the magnetic
-      torque on it drops while the friction stays the same. The sheet then sticks to the table until the turning magnet has built
-      up enough torque, and flips forward in one go. This fits what we see: the hops grew from Experiment 2 to Experiment 3 at the
-      same field (<a href="#rolling-10dec">see Experiment 3</a>), and here, where the magnet moves sideways under the robot and
-      the robot has to roll partly across its curl, it lags and then jumps to catch up. This run was at 21.3 mm, the strongest field we have, where the robot lagged rather than hopped in
-      Experiment 2, so the hops here point more to the sheet than to the field. A fresh sheet on bare acrylic would test this directly.</p>
+    <p>We think the main cause is <strong>wear on the robot</strong>: the same sheet has been used in every experiment, and
+      wear weakens its magnetization while friction stays the same, so it sticks until the magnet has turned far enough and then
+      flips forward in one go. The hops grew from Experiment 2 to Experiment 3 at the same field and appear here even at 21.3 mm,
+      our strongest field, which points to the sheet rather than the field; a fresh sheet would test this.</p>
   </div>
 </section>
 
@@ -454,6 +423,8 @@
           <li><strong>Hops:</strong> the Experiment 3 runs move in sudden hops; the model rolls smoothly, so those runs are not
             simulated.</li>
           <li><strong>Close magnet:</strong> at 21.3 mm the point dipole overestimates the field by about 10% (165.1 against 149.5 mT).</li>
+          <li><strong>Stage limits:</strong> the carriage sits 0.2 to 0.4 mm off its logged position, depending on direction
+            (backlash), the spin servo turns slower than set (13 to 16 rpm), and one return to centre fell 0.8 mm short.</li>
           <li><strong>Fitted per recording:</strong> sheet orientation and starting pole direction are not known from the
             videos and absorb some error.</li>
         </ul>
