@@ -360,6 +360,7 @@ h2::after { content: ""; display: block; width: 56px; height: 3px; background: v
 #overview .cols-3 > div:nth-child(2) { border-top-color: #b9a77c; }
 #overview .cols-3 > div:nth-child(3) { border-top-color: var(--green-dark); }
 .stat { border-left: none; background: var(--green); color: #fff; border-radius: 14px; padding: 18px 20px; }
+.stat:nth-child(1) { background: #a68d5f; }
 .stat:nth-child(2) { background: var(--green-dark); }
 .stat:nth-child(3) { background: #8a7a52; }
 .stat:nth-child(4) { background: #4d6b55; }
