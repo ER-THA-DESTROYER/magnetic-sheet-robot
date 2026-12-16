@@ -37,25 +37,17 @@
   </div>
 </header>
 <main>
-<header class="home-title roll-title">
-  <div class="inner">
-    <div class="roll-stage" id="roll-stage">
-      <h1 class="roll-text roll-main">Millimeter-Scale Magnetic Soft Robot</h1>
-      <p class="roll-text roll-course" aria-hidden="true">ME 696 Miniature Mobile Bio-inspired Soft Robotics</p>
-      <svg class="roll-bot" viewBox="-30 -30 60 60" aria-hidden="true"><g id="roll-bot-body">
-        <path d="M 0 -22 A 22 22 0 1 1 -21.2 -5.9" fill="none" stroke="#2b2b2b" stroke-width="5.5" stroke-linecap="round"/>
-        <path d="M -21.2 -5.9 Q -19 -17 -6 -21" fill="none" stroke="#2b2b2b" stroke-width="5.5" stroke-linecap="round"/>
-      </g></svg>
-      <div class="roll-floor"></div>
-    </div>
-    <p class="team">Ethan Rocheville · Austin Cataluna · Kate Kaneshiro</p>
-  </div>
-</header>
 <section class="hero" aria-label="Demonstration video">
-  <video id="hero-video" autoplay muted loop playsinline preload="auto" poster="media/hero_poster.jpg?v=2"
-    aria-label="Side view of the sheet robot rolling on the table above the magnet stage at real speed, with the simulated sheet drawn on top in magenta">
-    <source src="media/hero_real_with_sim.mp4?v=2" type="video/mp4">
-  </video>
+  <div class="hero-frame">
+    <video id="hero-video" autoplay muted loop playsinline preload="auto" poster="media/hero_poster.jpg?v=2"
+      aria-label="Side view of the sheet robot rolling on the table above the magnet stage at real speed, with the simulated sheet drawn on top in magenta">
+      <source src="media/hero_real_with_sim.mp4?v=2" type="video/mp4">
+    </video>
+    <div class="hero-words">
+      <h1 class="hw hw-title">Millimeter-Scale Magnetic Soft Robot</h1>
+      <p class="hw hw-course">ME 696 Miniature Mobile<br>Bio-inspired Soft Robotics</p>
+    </div>
+  </div>
   <div class="hero-legend" aria-label="Legend">
     <p class="hero-legend-title">Experiment 1 recording, real speed</p>
     <p><span class="key key-real"></span>Real robot</p>
@@ -141,6 +133,6 @@
   </div>
 </footer>
 <script src="site.js?v=4"></script>
-<script src="roll-title.js?v=1"></script>
+<script src="hero-title.js?v=1"></script>
 </body>
 </html>
