@@ -225,12 +225,17 @@ video { max-width: 100%; height: auto; border-radius: 8px; background: #000; }
 .sim-controls fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px 10px; margin: 0; min-width: 0; background: var(--paper); }
 .sim-controls legend { font-weight: 600; font-size: 0.92rem; padding: 0 4px; color: var(--green-dark); }
 .sim-controls .group-label { font-size: 0.8rem; color: var(--muted); margin: 6px 0 4px; }
-.model-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.model-switch button { text-align: left; padding: 8px 10px; line-height: 1.25; }
-.model-switch button small { display: block; color: var(--muted); font-size: 0.75rem; }
-.model-switch button.on { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
-.model-switch button.on small { color: #e9dfc6; }
-.model-switch button.on.article { background: #6d5a2e; border-color: #6d5a2e; }
+.model-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-bottom: 6px; }
+.model-col .button-row { align-content: start; }
+.model-col { display: grid; grid-row: span 3; grid-template-rows: subgrid; gap: 4px; min-width: 0; align-content: start; }
+.model-col > button { width: 100%; }
+.model-col .button-row button { flex: 1 1 100%; text-align: left; }
+@media (max-width: 560px) { .model-cols { grid-template-columns: 1fr; } }
+.model-col > button { text-align: left; padding: 8px 10px; line-height: 1.25; }
+.model-col > button small { display: block; color: var(--muted); font-size: 0.75rem; }
+.model-col > button.on { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
+.model-col > button.on small { color: #e9dfc6; }
+.model-col > button.on.article { background: #6d5a2e; border-color: #6d5a2e; }
 .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 0.9rem; margin: 6px 0; align-items: baseline; }
 .row input[type="range"], .row select { grid-column: 1 / -1; width: 100%; accent-color: var(--green); }
 .row output { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }

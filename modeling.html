@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500&family=Source+Sans+3:wght@400;600&display=swap">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js" } }
   </script>
@@ -104,25 +104,26 @@
 
       <form class="sim-controls" id="sim-controls" onsubmit="return false">
         <fieldset>
-          <legend>Model</legend>
-          <div class="model-switch">
-            <button type="button" id="model-article" class="article">Article model<small>Article values, design size 3.7 mm</small></button>
-            <button type="button" id="model-refined">Refined model<small>size factor 1.25, matched to our videos</small></button>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Examples</legend>
-          <p class="group-label">Our rig (refined model)</p>
-          <div class="button-row">
-            <button type="button" data-preset="default">Rig at rest: magnet 29.3 mm below (experimental reference)</button>
-            <button type="button" id="preset-roll">Rolling on the rig: magnet spins and slides</button>
-          </div>
-          <p class="group-label">From the article (article model, uniform coil field)</p>
-          <div class="button-row">
-            <button type="button" id="preset-roll-field">Rolling in a uniform field</button>
-            <button type="button" data-preset="cshape">"C" shape</button>
-            <button type="button" data-preset="vshape">"V" shape</button>
-            <button type="button" id="preset-jump">Obstacle: jump over a 10 mm wall</button>
+          <legend>Model and examples</legend>
+          <div class="model-cols">
+            <div class="model-col">
+              <button type="button" id="model-article" class="article">Article model<small>Article values, design size 3.7 mm</small></button>
+              <p class="group-label">From the article (uniform coil field)</p>
+              <div class="button-row">
+                <button type="button" id="preset-roll-field">Rolling in a uniform field</button>
+                <button type="button" data-preset="cshape">"C" shape</button>
+                <button type="button" data-preset="vshape">"V" shape</button>
+                <button type="button" id="preset-jump">Obstacle: jump over a 10 mm wall</button>
+              </div>
+            </div>
+            <div class="model-col">
+              <button type="button" id="model-refined">Refined model<small>size factor 1.25, matched to our videos</small></button>
+              <p class="group-label">Our rig</p>
+              <div class="button-row">
+                <button type="button" data-preset="default">Rig at rest: magnet 29.3 mm below (experimental reference)</button>
+                <button type="button" id="preset-roll">Rolling on the rig: magnet spins and slides</button>
+              </div>
+            </div>
           </div>
           <p class="group-label">Play</p>
           <div class="button-row">
