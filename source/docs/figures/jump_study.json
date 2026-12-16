@@ -1,0 +1,174 @@
+{
+ "wall_mm": [
+  8.5,
+  9.5,
+  10.0
+ ],
+ "thickness_model_mm": 0.185,
+ "field_mT": 40.0,
+ "start": "flat at rest, no field",
+ "direction_deg": 15.0,
+ "pulse_ms": 50.0,
+ "traversal": {
+  "links": 24,
+  "cleared_wall": true,
+  "lowest_point_above_wall_top_mm": 11.037101900849494,
+  "peak_clearance_mm": 22.89355821649626,
+  "landing_x_mm": 16.05959873542098,
+  "time_over_wall_ms": [
+   59.477470655054894,
+   86.96705793260128
+  ],
+  "max_contact_penetration_mm": 0.01844355641088678,
+  "kinetic_energy_end_over_peak": 1.2175399364989267e-30,
+  "other_meshes": {
+   "16": {
+    "peak_clearance_mm": 23.002887326938975,
+    "landing_x_mm": 15.913614661446234,
+    "cleared_wall": true
+   },
+   "32": {
+    "peak_clearance_mm": 22.68552361228698,
+    "landing_x_mm": 14.158112274480796,
+    "cleared_wall": true
+   }
+  }
+ },
+ "strength": [
+  {
+   "B_mT": 10,
+   "peak_clearance_mm": 3.713829731899003,
+   "travel_mm": 1.3960258826578695
+  },
+  {
+   "B_mT": 15,
+   "peak_clearance_mm": 6.345625579100454,
+   "travel_mm": 5.1977483165838985
+  },
+  {
+   "B_mT": 20,
+   "peak_clearance_mm": 9.244843520641094,
+   "travel_mm": 7.216830872193562
+  },
+  {
+   "B_mT": 25,
+   "peak_clearance_mm": 12.540952674925421,
+   "travel_mm": 10.621532673493888
+  },
+  {
+   "B_mT": 30,
+   "peak_clearance_mm": 15.942654485259768,
+   "travel_mm": 13.591230753313695
+  },
+  {
+   "B_mT": 35,
+   "peak_clearance_mm": 19.37604022146109,
+   "travel_mm": 15.494097730024539
+  },
+  {
+   "B_mT": 40,
+   "peak_clearance_mm": 22.893106280520996,
+   "travel_mm": 16.787162237177043
+  }
+ ],
+ "reversal_time": [
+  {
+   "T_ms": 0.0,
+   "peak_clearance_mm": 22.893106280520996
+  },
+  {
+   "T_ms": 0.5,
+   "peak_clearance_mm": 21.944558341782376
+  },
+  {
+   "T_ms": 1.0,
+   "peak_clearance_mm": 20.078370368118154
+  },
+  {
+   "T_ms": 2.0,
+   "peak_clearance_mm": 14.71251848366515
+  },
+  {
+   "T_ms": 5.0,
+   "peak_clearance_mm": 6.579271915981298
+  },
+  {
+   "T_ms": 20.0,
+   "peak_clearance_mm": 1.5164996652595288
+  },
+  {
+   "T_ms": 100.0,
+   "peak_clearance_mm": 0.09830166858593509
+  }
+ ],
+ "cube_magnet_below": [
+  {
+   "distance_mm": 30.0,
+   "T_ms": 0.0,
+   "best_peak_clearance_mm": 2.723361739693302,
+   "best_start_pole_deg": 180
+  },
+  {
+   "distance_mm": 30.0,
+   "T_ms": 5.0,
+   "best_peak_clearance_mm": 1.3607725786930391,
+   "best_start_pole_deg": 90
+  },
+  {
+   "distance_mm": 30.0,
+   "T_ms": 50.0,
+   "best_peak_clearance_mm": 0.4123253765733809,
+   "best_start_pole_deg": 90
+  },
+  {
+   "distance_mm": 30.0,
+   "T_ms": 300.0,
+   "best_peak_clearance_mm": 0.14226678311005855,
+   "best_start_pole_deg": 90
+  },
+  {
+   "distance_mm": 45.0,
+   "T_ms": 0.0,
+   "best_peak_clearance_mm": 8.228939674660134,
+   "best_start_pole_deg": 0
+  },
+  {
+   "distance_mm": 45.0,
+   "T_ms": 5.0,
+   "best_peak_clearance_mm": 2.991718443938599,
+   "best_start_pole_deg": 180
+  },
+  {
+   "distance_mm": 45.0,
+   "T_ms": 50.0,
+   "best_peak_clearance_mm": 0.5031620311489541,
+   "best_start_pole_deg": 180
+  },
+  {
+   "distance_mm": 45.0,
+   "T_ms": 300.0,
+   "best_peak_clearance_mm": -3.679363083320872e-05,
+   "best_start_pole_deg": 180
+  }
+ ],
+ "profiles": [
+  {
+   "profile": "harmonic, 1 turn (Hu et al.)",
+   "best_peak_clearance_mm": 28.416769650534377,
+   "at_direction_deg": 240,
+   "median_peak_clearance_mm": 14.551086118849135
+  },
+  {
+   "profile": "harmonic, 2 turns",
+   "best_peak_clearance_mm": 10.261818762429272,
+   "at_direction_deg": 240,
+   "median_peak_clearance_mm": 6.333864265071451
+  },
+  {
+   "profile": "uniform along the length",
+   "best_peak_clearance_mm": 55.46541784154628,
+   "at_direction_deg": 120,
+   "median_peak_clearance_mm": 34.06255149263066
+  }
+ ]
+}

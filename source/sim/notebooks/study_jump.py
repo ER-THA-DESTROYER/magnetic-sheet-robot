@@ -14,8 +14,8 @@ Parts:
   D  magnetization profiles compared at 30 mT.
 
 Run from sim/:  python notebooks/study_jump.py
-Writes docs/figures/jump_study.png, docs/figures/jump_study.json and
-web/data/jump_traversal.json. Simulation output, AI-assisted code.
+Writes docs/figures/jump_study.png, docs/figures/jump_study.json and the
+website's data/jump_traversal.json. Simulation output, AI-assisted code.
 """
 import json
 import sys
@@ -29,6 +29,8 @@ import numpy as np
 
 SIM = Path(__file__).resolve().parents[1]
 ROOT = SIM.parent
+# Website files: web/ next to sim/ in the working copy, the repository root when this is source/ in it.
+WEB = ROOT / "web" if (ROOT / "web").is_dir() else ROOT.parent
 sys.path.insert(0, str(SIM))
 
 from model import magnetization as mag  # noqa: E402
@@ -135,7 +137,7 @@ def main():
                    "cleared_wall": bool(n2[-1, :, 0].min() > WALL[1])}
     results["traversal"]["other_meshes"] = mesh
     step = 2                                                   # 1 ms frames for the website
-    (ROOT / "web/data/jump_traversal.json").write_text(json.dumps({
+    (WEB / "data/jump_traversal.json").write_text(json.dumps({
         "is_simulation": True, "wall_mm": results["wall_mm"], "thickness_mm": sheet.t * 1e3,
         "field_mT": B_JUMP * 1e3, "direction_deg": A_JUMP,
         "t_ms": [round(float(t) * 1e3, 2) for t in out.t[::step]],
