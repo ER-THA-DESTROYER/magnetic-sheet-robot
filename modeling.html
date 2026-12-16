@@ -353,19 +353,7 @@
       inertia and Newton's equations are stepped in time with a semi-implicit Euler scheme: the forces above plus joint
       damping, penalty contact with damping against the ground, the wall and the sheet itself, and Coulomb friction
       (coefficient 0.5, smoothed near zero speed).</p>
-    <p>The two solvers include different effects:</p>
-<table class="data">
-  <thead><tr><th></th><th>Statics</th><th>Dynamics</th></tr></thead>
-  <tbody>
-    <tr><td>Used by</td><td>Sliders, the at-rest presets, "Sweep distance", "Rotate pole"</td>
-      <td>Rolling, the jump, "Flip field", turning the square magnet by hand</td></tr>
-    <tr><td>Bending, magnetic couple and force, gravity, ground</td><td>Yes</td><td>Yes</td></tr>
-    <tr><td>Self-contact (sheet cannot pass through itself)</td><td>No: a tightly curled shape can overlap itself</td><td>Yes</td></tr>
-    <tr><td>Mass and inertia</td><td>No</td><td>Yes</td></tr>
-    <tr><td>Ground friction</td><td>No: the sheet's centre is held in place instead</td><td>Yes (Coulomb)</td></tr>
-    <tr><td>Wall</td><td>No</td><td>Yes, in the obstacle example</td></tr>
-  </tbody>
-</table>
+    <p>The static solver ignores mass, friction and self-contact, while the dynamic solver includes them and is used for rolling and the jump.</p>
   </div>
 </section>
 
