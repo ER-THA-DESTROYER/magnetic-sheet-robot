@@ -471,7 +471,10 @@ p.note { font-size: 0.9rem; color: var(--muted); margin-top: 10px; }
 
 
 /* Home hero: the title appears behind the real robot as it rolls right, the course name as it rolls back */
-.hero-frame { position: absolute; inset: 0; }
+.hero-frame { position: absolute; inset: 0; overflow: hidden; }
+/* Zoom the clip about its right edge so the robot's path, and the title over it, sit in the middle of the page.
+   Title centre is at x = 777 of 1280 in the video: 1280 - 1.2724 * (1280 - 777) = 640. */
+.hero-zoom { position: absolute; inset: 0; transform: scale(1.2724); transform-origin: 100% 41.7%; }
 .hero-frame video { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-words { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .hw { position: absolute; margin: 0; white-space: nowrap; will-change: clip-path, opacity; }
