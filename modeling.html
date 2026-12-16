@@ -220,30 +220,12 @@
 <section id="how-to-use" class="band alt">
   <div class="wrap">
     <h2>How to use the simulator</h2>
-    <div class="cols-2 sim-help">
-      <ol>
-        <li><strong>Pick a model.</strong> The label on the 3D view says which one is running. The article model uses
-          the published sheet; the refined model scales its length, width and thickness by 1.25 (see
-          <a href="#article-vs-refined">below</a>).</li>
-        <li><strong>Pick an example.</strong> <em>Rig at rest</em> is the default and matches our experiments: the cube
-          magnet 29.3 mm below the table, 5.6 mm ahead of the robot, pole up. The stand buttons under Actuation give the
-          other heights we tested.</li>
-        <li><strong>Move the sliders.</strong> The sheet follows continuously, as if the magnet were moved slowly
-          (static model). Changing the magnetization or the sheet restarts from a flat sheet.</li>
-        <li><strong>Turn the square magnet</strong> beside the 3D view (drag it, or use the arrow keys) to roll the robot. This runs the
-          dynamic model with friction, so the sheet rolls and travels; keep turning to keep rolling.</li>
-      </ol>
-      <ol start="5">
-        <li><strong>Rolling on the rig</strong> spins the magnet and slides the stage 5.4 mm per turn, as the real stage
-          does. <strong>Rolling in a uniform field</strong> rolls the design-size sheet in a rotating 18.5 mT field, as in
-          the <a href="https://www.nature.com/articles/nature25443" target="_blank" rel="noopener">Small-scale soft-bodied robot with multimodal locomotion</a> article; our rig cannot make that field.</li>
-        <li><strong>Flip field</strong> reverses the field instantly and plays the jump in slow motion.</li>
-        <li><strong>Obstacle</strong> replays the traversal: the sheet starts flat, a uniform 40 mT field at 15° is
-          switched on for 50 ms, and the sheet jumps the 10 mm wall. <strong>Reset</strong> removes the wall.</li>
-        <li>Direct links: <a href="modeling.html?demo=roll">rolling on the rig</a> and
-          <a href="modeling.html?demo=jump">obstacle jump</a>.</li>
-      </ol>
-    </div>
+    <ul class="sim-help">
+      <li><strong>Pick a model</strong>: article (published sheet) or refined (scaled by 1.25 to match our videos).</li>
+      <li><strong>Pick an example</strong>: our rig on the right, the article's coil-field cases on the left.</li>
+      <li><strong>Move the sliders</strong> to change the magnet and sheet; the shape updates as you go.</li>
+      <li><strong>Turn the square magnet</strong> beside the 3D view (drag or arrow keys) to roll the robot yourself.</li>
+    </ul>
   </div>
 </section>
 
