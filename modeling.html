@@ -487,23 +487,10 @@
       (within 1.5%, see <a href="validation.html#field">Experimental validation</a>).</p>
 
     <h3>Numerical method and checks</h3>
-    <p>Static mode: the energy is minimized with BFGS followed by a damped Newton polish, using the analytic gradient,
-      and each result is checked for stability. Dynamic mode: semi-implicit Euler time stepping. The Python reference model
-      and this page's JavaScript solver are tested against:</p>
-    <ul>
-      <li>dipole field: on-axis and equatorial closed forms; gradient against finite differences; zero divergence and curl;</li>
-      <li>energy gradient against finite differences;</li>
-      <li>small-deflection cantilever against Euler–Bernoulli theory (within 0.2%);</li>
-      <li>mesh convergence from 10 to 80 links (second order);</li>
-      <li>zero field: the sheet rests flat with the expected contact penetration;</li>
-      <li>The <a href="https://www.nature.com/articles/nature25443" target="_blank" rel="noopener">Small-scale soft-bodied robot with multimodal locomotion</a> article: at 18.5 mT the "C" shape's best-fit circle has a circumference of 1.11 body lengths (the paper reports
-        about 10% above the body length);</li>
-      <li>JavaScript against Python on four reference cases: node positions agree within 0.002 mm;</li>
-      <li>dynamics: free fall, energy conservation without damping, the swing frequency of a stiff magnetized bar in a
-        uniform field (within 1%), Coulomb stopping distance, and settling onto the static solution;</li>
-      <li>JavaScript dynamics against Python: the first 3 ms of the jump agree to better than 0.001 mm, and the complete
-        traversal matches.</li>
-    </ul>
+    <p>The static solver minimizes the energy (BFGS, then a Newton polish); the dynamic solver steps Newton's equations
+      in time (semi-implicit Euler). Both were checked against textbook cases (dipole field, a bending cantilever within
+      0.2%, a swinging magnet within 1%), against finer meshes, against the article's "C" shape, and against each other
+      (the browser and Python versions agree within 0.002 mm).</p>
 
     <h3>Known limitations</h3>
     <ul>
