@@ -832,7 +832,7 @@ function finishLive() {
     q = end;
     applied = targetOf();
   }
-  note = Math.abs(travel) > 0.05 ? `At rest. The robot travelled ${travel.toFixed(1)} mm while the square magnet was turned.` : "";
+  note = "";   // results are listed in the Predicted state panel
   render();
 }
 
@@ -890,10 +890,7 @@ function finishRoll() {
     q = end;
     applied = targetOf();
   }
-  note = `Rolling finished after ${ROLL.turns} turns: the robot travelled ${travel.toFixed(1)} mm `
-    + `(${(travel / ROLL.turns).toFixed(2)} mm per turn)`
-    + (ROLL.kind === "magnet" ? `, the magnet ${(ROLL.perTurn * ROLL.turns).toFixed(1)} mm (${ROLL.perTurn} mm per turn)` : "")
-    + ". Back in the slow mode at the new position.";
+  note = "";   // results are listed in the Predicted state panel
   render();
 }
 
@@ -912,8 +909,7 @@ function finishJump() {
     applied = targetOf();
   }
   const cleared = traversal && Math.min(...nodePositions(sheet, q).map((p) => p[0])) > WALL[1];
-  note = `Jump finished after ${(J.t * 1e3).toFixed(0)} ms: peak clearance ${J.peak.toFixed(1)} mm, travel ${travel.toFixed(1)} mm`
-    + `${cleared ? `, at rest beyond the ${(WALL[2] * 1e3).toFixed(0)} mm wall` : ""}. Back in the slow mode at the new position.`;
+  note = "";   // results are listed in the Predicted state panel
   render();
 }
 

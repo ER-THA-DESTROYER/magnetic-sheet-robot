@@ -245,6 +245,7 @@ video { max-width: 100%; height: auto; border-radius: 8px; background: #000; }
 .sim-readout dl { grid-template-columns: repeat(2, auto 1fr); }
 .sim-help ol { padding-left: 22px; }
 .sim-help li { margin-bottom: 6px; }
+ul.sim-help { margin: 0 0 22px; padding-left: 22px; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0; font-size: 0.9rem; }
 dt { color: var(--muted); }
 dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
