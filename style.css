@@ -160,7 +160,7 @@ section { scroll-margin-top: calc(var(--header-h) + 12px); }
 
 table.data { border-collapse: collapse; width: 100%; font-size: 0.93rem; margin: 12px 0; background: var(--paper); }
 table.data th, table.data td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
-table.data th { font-weight: 600; background: var(--cream-2); color: var(--green-dark); }
+table.data th { font-weight: 600; background: var(--green); color: #fff; border-bottom-color: var(--green); }
 table.data td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table-scroll { overflow-x: auto; }
 

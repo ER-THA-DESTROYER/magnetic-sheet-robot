@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500&family=Source+Sans+3:wght@400;600&display=swap">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js" } }
   </script>
@@ -220,30 +220,12 @@
 <section id="how-to-use" class="band alt">
   <div class="wrap">
     <h2>How to use the simulator</h2>
-    <div class="cols-2 sim-help">
-      <ol>
-        <li><strong>Pick a model.</strong> The label on the 3D view says which one is running. The article model uses
-          the published sheet; the refined model scales its length, width and thickness by 1.25 (see
-          <a href="#article-vs-refined">below</a>).</li>
-        <li><strong>Pick an example.</strong> <em>Rig at rest</em> is the default and matches our experiments: the cube
-          magnet 29.3 mm below the table, 5.6 mm ahead of the robot, pole up. The stand buttons under Actuation give the
-          other heights we tested.</li>
-        <li><strong>Move the sliders.</strong> The sheet follows continuously, as if the magnet were moved slowly
-          (static model). Changing the magnetization or the sheet restarts from a flat sheet.</li>
-        <li><strong>Turn the square magnet</strong> beside the 3D view (drag it, or use the arrow keys) to roll the robot. This runs the
-          dynamic model with friction, so the sheet rolls and travels; keep turning to keep rolling.</li>
-      </ol>
-      <ol start="5">
-        <li><strong>Rolling on the rig</strong> spins the magnet and slides the stage 5.4 mm per turn, as the real stage
-          does. <strong>Rolling in a uniform field</strong> rolls the design-size sheet in a rotating 18.5 mT field, as in
-          the <a href="https://www.nature.com/articles/nature25443" target="_blank" rel="noopener">Small-scale soft-bodied robot with multimodal locomotion</a> article; our rig cannot make that field.</li>
-        <li><strong>Flip field</strong> reverses the field instantly and plays the jump in slow motion.</li>
-        <li><strong>Obstacle</strong> replays the traversal: the sheet starts flat, a uniform 40 mT field at 15° is
-          switched on for 50 ms, and the sheet jumps the 10 mm wall. <strong>Reset</strong> removes the wall.</li>
-        <li>Direct links: <a href="modeling.html?demo=roll">rolling on the rig</a> and
-          <a href="modeling.html?demo=jump">obstacle jump</a>.</li>
-      </ol>
-    </div>
+    <ul class="sim-help">
+      <li><strong>Pick a model</strong>: article (published sheet) or refined (scaled by 1.25 to match our videos).</li>
+      <li><strong>Pick an example</strong>: our rig on the right, the article's coil-field cases on the left.</li>
+      <li><strong>Move the sliders</strong> to change the magnet and sheet; the shape updates as you go.</li>
+      <li><strong>Turn the square magnet</strong> beside the 3D view (drag or arrow keys) to roll the robot yourself.</li>
+    </ul>
   </div>
 </section>
 
@@ -353,19 +335,7 @@
       inertia and Newton's equations are stepped in time with a semi-implicit Euler scheme: the forces above plus joint
       damping, penalty contact with damping against the ground, the wall and the sheet itself, and Coulomb friction
       (coefficient 0.5, smoothed near zero speed).</p>
-    <p>The two solvers include different effects:</p>
-<table class="data">
-  <thead><tr><th></th><th>Statics</th><th>Dynamics</th></tr></thead>
-  <tbody>
-    <tr><td>Used by</td><td>Sliders, the at-rest presets, "Sweep distance", "Rotate pole"</td>
-      <td>Rolling, the jump, "Flip field", turning the square magnet by hand</td></tr>
-    <tr><td>Bending, magnetic couple and force, gravity, ground</td><td>Yes</td><td>Yes</td></tr>
-    <tr><td>Self-contact (sheet cannot pass through itself)</td><td>No: a tightly curled shape can overlap itself</td><td>Yes</td></tr>
-    <tr><td>Mass and inertia</td><td>No</td><td>Yes</td></tr>
-    <tr><td>Ground friction</td><td>No: the sheet's centre is held in place instead</td><td>Yes (Coulomb)</td></tr>
-    <tr><td>Wall</td><td>No</td><td>Yes, in the obstacle example</td></tr>
-  </tbody>
-</table>
+    <p>The static solver ignores mass, friction and self-contact, while the dynamic solver includes them and is used for rolling and the jump.</p>
   </div>
 </section>
 
@@ -392,15 +362,14 @@
     </table>
     </div>
     <ul>
-      <li><strong>Tested on data it was not fitted to.</strong> The two Experiment 2 clips (21.3 and 45.3 mm) were tracked after
-        the factor was fixed, and the refined model matches their travel per turn within 0 to 3%.</li>
-      <li><strong>Where it does not help.</strong> In the long Experiment 1 run the position error stays near 2.5 mm, mostly
-        creep: the simulated robot drifts toward a parked magnet because the smoothed friction law cannot stick. One factor
-        also cannot match the outline height and width together (1.66 × 1.88 mm against 2.00 × 1.92 mm).</li>
-      <li><strong>What the factor means.</strong> It is an effective size, not a measured one. Our field measurements rule out the field as the cause: rerunning the comparison with the dipole scaled to the
-        sensor readings changes travel per turn by about 1 percentage point, and the field at the robot would have to be
-        40 to 60% of the dipole value (we measured 97%) to match without the factor. So it stands in for the sheet itself:
-        its size, modulus or magnetization, none of which we measured on our sample. Measuring the sample is the next step.</li>
+      <li><strong>Tested on new data.</strong> The factor was set using Experiment 1 only. On the two Experiment 2 clips,
+        which it never saw, the refined model gets the travel per turn within 0 to 3%.</li>
+      <li><strong>Where it does not help.</strong> In the long Experiment 1 run the simulated robot slowly drifts toward the
+        parked magnet (about 2.5 mm), because the model's friction cannot fully stick. The curl's height and width also
+        cannot both be matched with one factor.</li>
+      <li><strong>What the factor means.</strong> It is not the magnet: the field would have to be about half
+        of what we measured to explain the gap. It stands in for sheet properties we did not measure (size, stiffness or
+        magnetization).</li>
     </ul>
     <p>Full results: <a href="validation.html#comparison">Experimental validation, Comparison</a>.</p>
   </div>
@@ -518,23 +487,10 @@
       (within 1.5%, see <a href="validation.html#field">Experimental validation</a>).</p>
 
     <h3>Numerical method and checks</h3>
-    <p>Static mode: the energy is minimized with BFGS followed by a damped Newton polish, using the analytic gradient,
-      and each result is checked for stability. Dynamic mode: semi-implicit Euler time stepping. The Python reference model
-      and this page's JavaScript solver are tested against:</p>
-    <ul>
-      <li>dipole field: on-axis and equatorial closed forms; gradient against finite differences; zero divergence and curl;</li>
-      <li>energy gradient against finite differences;</li>
-      <li>small-deflection cantilever against Euler–Bernoulli theory (within 0.2%);</li>
-      <li>mesh convergence from 10 to 80 links (second order);</li>
-      <li>zero field: the sheet rests flat with the expected contact penetration;</li>
-      <li>The <a href="https://www.nature.com/articles/nature25443" target="_blank" rel="noopener">Small-scale soft-bodied robot with multimodal locomotion</a> article: at 18.5 mT the "C" shape's best-fit circle has a circumference of 1.11 body lengths (the paper reports
-        about 10% above the body length);</li>
-      <li>JavaScript against Python on four reference cases: node positions agree within 0.002 mm;</li>
-      <li>dynamics: free fall, energy conservation without damping, the swing frequency of a stiff magnetized bar in a
-        uniform field (within 1%), Coulomb stopping distance, and settling onto the static solution;</li>
-      <li>JavaScript dynamics against Python: the first 3 ms of the jump agree to better than 0.001 mm, and the complete
-        traversal matches.</li>
-    </ul>
+    <p>The static solver minimizes the energy (BFGS, then a Newton polish); the dynamic solver steps Newton's equations
+      in time (semi-implicit Euler). Both were checked against textbook cases (dipole field, a bending cantilever within
+      0.2%, a swinging magnet within 1%), against finer meshes, against the article's "C" shape, and against each other
+      (the browser and Python versions agree within 0.002 mm).</p>
 
     <h3>Known limitations</h3>
     <ul>
@@ -548,15 +504,6 @@
       <li>Planar: steering in the second direction is not simulated.</li>
     </ul>
 
-    <h3>Sources of reused code and libraries</h3>
-    <ul>
-      <li><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r160 with OrbitControls (MIT license) for the 3D view.</li>
-      <li>NumPy, SciPy, Matplotlib, OpenCV and scikit-image in the Python reference model, plots and video tracking.</li>
-      <li>The model, solvers, simulator and tracking code are our own, written with AI assistance (see
-        <a href="references.html#ai">References and AI</a>). Equations follow the <a href="https://www.nature.com/articles/nature25443" target="_blank" rel="noopener">Small-scale soft-bodied robot with multimodal locomotion</a> article, SI section S3.</li>
-      <li>Source: <a href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot" target="_blank" rel="noopener">GitHub repository</a>
-        (<code>sim.js</code>, <code>app.js</code>, <code>view.js</code>; Python reference in <code>source/sim/</code>).</li>
-    </ul>
   </div>
 </section>
 </main>
