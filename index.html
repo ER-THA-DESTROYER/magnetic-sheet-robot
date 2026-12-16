@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500&family=Source+Sans+3:wght@400;600&display=swap">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <script>
@@ -37,13 +37,18 @@
   </div>
 </header>
 <main>
-<header class="home-title">
-  <div class="hero-title">
-    <div class="inner">
-      <p class="eyebrow">ME 696 Final Project · Fall 2026</p>
-      <h1>Millimeter-Scale Magnetic Soft Robot</h1>
-      <p class="team">Ethan Rocheville · Austin Cataluna · Kate Kaneshiro</p>
+<header class="home-title roll-title">
+  <div class="inner">
+    <div class="roll-stage" id="roll-stage">
+      <h1 class="roll-text roll-main">Millimeter-Scale Magnetic Soft Robot</h1>
+      <p class="roll-text roll-course" aria-hidden="true">ME 696 Miniature Mobile Bio-inspired Soft Robotics</p>
+      <svg class="roll-bot" viewBox="-30 -30 60 60" aria-hidden="true"><g id="roll-bot-body">
+        <path d="M 0 -22 A 22 22 0 1 1 -21.2 -5.9" fill="none" stroke="#2b2b2b" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M -21.2 -5.9 Q -19 -17 -6 -21" fill="none" stroke="#2b2b2b" stroke-width="5.5" stroke-linecap="round"/>
+      </g></svg>
+      <div class="roll-floor"></div>
     </div>
+    <p class="team">Ethan Rocheville · Austin Cataluna · Kate Kaneshiro</p>
   </div>
 </header>
 <section class="hero" aria-label="Demonstration video">
@@ -56,15 +61,11 @@
     <p><span class="key key-real"></span>Real robot</p>
     <p><span class="key key-sim"></span>Model prediction</p>
   </div>
-  <a class="scroll-cue" href="#overview">SCROLL ↓</a>
 </section>
 
 <section id="overview" class="band">
   <div class="wrap">
     <h2>Overview</h2>
-    <p class="lede-wide">A 3.7 mm magnetic sheet robot rolled by a servo-driven permanent magnet, and a simulator that
-      predicts its motion. The video above shows the real robot at real speed, with our simulated sheet drawn on top in
-      magenta.</p>
     <div class="cols-3">
       <div>
         <p class="card-label">What we did</p>
@@ -78,9 +79,8 @@
         <p>Robots a few millimeters long have no room for a motor or battery, so they must be powered and steered
           from outside. Magnetic fields pass through air, water and tissue and can both bend and move such a robot.
           In <a href="https://www.nature.com/articles/nature25443" target="_blank" rel="noopener">Small-scale
-          soft-bodied robot with multimodal locomotion</a> (Hu et al., Nature, 2018), a magnetic elastomer sheet
-          rolls, walks, swims and jumps under fields from a set of electromagnetic coils. We asked how much of that
-          can be done with much simpler hardware: one permanent magnet moved by hobby servos.</p>
+          soft-bodied robot with multimodal locomotion</a> (Nature, 2018), a magnetic elastomer sheet
+          rolls, walks, swims and jumps under fields from a set of electromagnetic coils. Our goal was to see how much of that motion we could reproduce with far simpler hardware: a single permanent magnet positioned by hobby servos.</p>
       </div>
       <div>
         <p class="card-label">How</p>
@@ -93,7 +93,7 @@
     </div>
     <div class="stats">
       <div class="stat"><strong>6 heights</strong><span>magnet 21 to 61 mm below the robot (7 to 150 mT); the robot followed the magnet at every one</span></div>
-      <div class="stat"><strong>≤ 1.5 %</strong><span>difference between the measured vertical field and our cube-magnet model at all six heights, nothing fitted</span></div>
+      <div class="stat"><strong>≤ 1.5 %</strong><span>difference between the measured vertical field and our cube-magnet model at all six heights in Experiment 3, nothing fitted</span></div>
       <div class="stat"><strong>0 to 5 %</strong><span>error in travel per magnet turn with the refined model (14 to 24 % with the article's values)</span></div>
       <div class="stat"><strong>10 mm wall</strong><span>cleared by a simulated jump, 54 times the 0.185 mm body thickness</span></div>
     </div>
@@ -141,5 +141,6 @@
   </div>
 </footer>
 <script src="site.js?v=4"></script>
+<script src="roll-title.js?v=1"></script>
 </body>
 </html>

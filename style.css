@@ -360,6 +360,7 @@ h2::after { content: ""; display: block; width: 56px; height: 3px; background: v
 #overview .cols-3 > div:nth-child(2) { border-top-color: #b9a77c; }
 #overview .cols-3 > div:nth-child(3) { border-top-color: var(--green-dark); }
 .stat { border-left: none; background: var(--green); color: #fff; border-radius: 14px; padding: 18px 20px; }
+.stat:nth-child(1) { background: #a68d5f; }
 .stat:nth-child(2) { background: var(--green-dark); }
 .stat:nth-child(3) { background: #8a7a52; }
 .stat:nth-child(4) { background: #4d6b55; }
@@ -462,3 +463,15 @@ h2::after { content: ""; display: block; width: 56px; height: 3px; background: v
 .mat.no-img p:last-child { margin-bottom: 14px; }
 p.note { font-size: 0.9rem; color: var(--muted); margin-top: 10px; }
 @media (max-width: 720px) { .mat-grid { grid-template-columns: 1fr 1fr; } }
+
+/* Home title: the sheet robot rolls across, revealing the title, then rolls back revealing the course */
+.roll-title .inner { padding-top: 30px; padding-bottom: 20px; }
+.roll-stage { position: relative; height: clamp(120px, 13vw, 190px); overflow: hidden; }
+.roll-text { position: absolute; left: 0; right: 0; bottom: 34px; margin: 0; text-align: center; white-space: nowrap;
+  clip-path: inset(0 100% 0 0); will-change: clip-path; }
+.roll-title h1.roll-main { font-size: clamp(1.5rem, 4.6vw, 4rem); line-height: 1.05; color: #111; }
+.roll-course { font: 400 clamp(0.95rem, 2.4vw, 2rem)/1.2 var(--brand); color: var(--green); bottom: 40px; }
+.roll-bot { position: absolute; left: 0; bottom: 6px; width: 30px; height: 30px; will-change: transform; }
+.roll-floor { position: absolute; left: 0; right: 0; bottom: 6px; border-top: 1.5px solid var(--line); }
+.roll-title .team { text-align: center; margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .roll-main { clip-path: none; } .roll-bot, .roll-course { display: none; } }

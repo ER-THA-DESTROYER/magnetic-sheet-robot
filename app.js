@@ -123,7 +123,7 @@ function showModel() {
   const tag = $("model-tag");
   if (!tag) return;
   const article = state.scale === 1, refined = Math.abs(state.scale - REFINED) < 1e-9;
-  tag.textContent = article ? "ARTICLE MODEL: Hu et al. 2018 sheet, 3.7 mm"
+  tag.textContent = article ? "ARTICLE MODEL: published sheet, 3.7 mm"
     : refined ? `REFINED MODEL: size factor ${REFINED}, matched to our videos`
       : `CUSTOM SIZE: factor ${state.scale}`;
   tag.classList.toggle("article", article);
