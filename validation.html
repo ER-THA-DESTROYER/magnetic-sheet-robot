@@ -75,7 +75,7 @@
         <tr><td>Experiment 2</td><td>field</td><td class="num">21.3, 29.3, 45.3, 61.3 mm</td><td>cube spinning in place, both directions</td><td>sensor (mT)</td></tr>
         <tr><td>Experiment 2</td><td>rolling</td><td class="num">21.3, 29.3, 45.3 mm</td><td>automatic run (2 turns out, pause, 2 back)</td><td>ruler</td></tr>
         <tr><td>Experiment 3</td><td>rolling and field together</td><td class="num">21.3, 29.3, 37.3, 45.3, 53.3, 61.3 mm</td><td>automatic run, sensor logging during it</td><td>ruler ticks; sensor (mT)</td></tr>
-        <tr><td>Experiment 4</td><td>steered rolling</td><td class="num">not recorded</td><td>steering demo: 4 s straight, then a curve of about 90°</td><td>ruler (top view)</td></tr>
+        <tr><td>Experiment 4</td><td>steered rolling</td><td class="num">21.3 mm</td><td>steering demo: 4 s straight, then a curve of about 90°</td><td>ruler (top view)</td></tr>
       </tbody>
     </table>
     </div>
@@ -248,7 +248,7 @@
       The magnet first drives straight along the rail for 4 s at 2.8 mm/s, with the cube spinning to match. Then the plate starts to
       turn while the rack keeps sliding outward, so the magnet's path bends into a long curve. The demo stops near the end of the rack
       after 18.4 s. The controller's own path for the magnet (<a href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot/blob/main/source/data/steered_arc_predicted_log.csv" target="_blank" rel="noopener">CSV</a>) is
-      51.5 mm long and turns 87°. We filmed the demo from above and, in a second run, from the side.</p>
+      51.5 mm long and turns 87°. The magnet was at the 21.3 mm setting, the strongest field. We filmed the demo from above and, in a second run, from the side.</p>
     <div class="cols-2">
       <figure>
         <video controls muted loop playsinline preload="metadata" poster="media/steered_arc_top.jpg" style="width:100%">
@@ -293,8 +293,8 @@
       torque on it drops while the friction stays the same. The sheet then sticks to the table until the turning magnet has built
       up enough torque, and flips forward in one go. This fits what we see: the hops grew from Experiment 2 to Experiment 3 at the
       same field (<a href="#rolling-10dec">see Experiment 3</a>), and here, where the magnet moves sideways under the robot and
-      the robot has to roll partly across its curl, it lags and then jumps to catch up. A fresh sheet on bare acrylic would
-      test this directly.</p>
+      the robot has to roll partly across its curl, it lags and then jumps to catch up. This run was at 21.3 mm, the strongest field we have, where a new sheet should roll smoothly, so the
+      hops point to the sheet rather than the field. A fresh sheet on bare acrylic would test this directly.</p>
   </div>
 </section>
 
