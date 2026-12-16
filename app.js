@@ -541,13 +541,7 @@ function renderJump() {
     wall: traversal ? WALL.map((v) => v * 1e3) : null,
     startX: J.startX * 1e3,
   });
-  $("sim-status").textContent = rolling
-    ? (ROLL.kind === "magnet"
-      ? `Rolling: the stage turns ${ROLL.revs} times per second of simulated time (about 10 times faster than the recording), shown ${ROLL.slow} times slower than that.`
-      : `Rolling: a uniform ${ROLL.bmag} mT field turning ${ROLL.revs} times per second of simulated time, shown ${ROLL.slow} times slower than that.`)
-    : J.t < LAUNCH.until
-      ? `Launch in close-up: the first ${(LAUNCH.until * 1e3).toFixed(0)} ms, slowed down further.` : "";
-  $("sim-status").classList.add("info");
+  $("sim-status").textContent = "";   // playback speed is listed in the Predicted state panel
   const travelNow = cx - J.startX * 1e3;
   const rows = rolling ? [
     ["Simulated time", `${(J.t * 1e3).toFixed(0)} ms`],
