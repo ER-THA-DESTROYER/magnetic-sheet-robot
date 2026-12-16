@@ -35,6 +35,7 @@
       <li><a href="#field">Field vs height</a></li>
       <li><a href="#rolling-8dec">Rolling, 3 heights</a></li>
       <li><a href="#rolling-10dec">Rolling, 6 heights</a></li>
+      <li><a href="#steered">Steered rolling</a></li>
       <li><a href="#recording-3dec">Recording with simulation overlay</a></li>
       <li><a href="#comparison">Comparison with the model</a></li>
       <li><a href="#discrepancies">Discrepancies and improvements</a></li>
@@ -74,6 +75,7 @@
         <tr><td>Experiment 2</td><td>field</td><td class="num">21.3, 29.3, 45.3, 61.3 mm</td><td>cube spinning in place, both directions</td><td>sensor (mT)</td></tr>
         <tr><td>Experiment 2</td><td>rolling</td><td class="num">21.3, 29.3, 45.3 mm</td><td>automatic run (2 turns out, pause, 2 back)</td><td>ruler</td></tr>
         <tr><td>Experiment 3</td><td>rolling and field together</td><td class="num">21.3, 29.3, 37.3, 45.3, 53.3, 61.3 mm</td><td>automatic run, sensor logging during it</td><td>ruler ticks; sensor (mT)</td></tr>
+        <tr><td>Experiment 4</td><td>steered rolling</td><td class="num">not recorded</td><td>steering demo: 4 s straight, then a curve of about 90°</td><td>ruler (top view)</td></tr>
       </tbody>
     </table>
     </div>
@@ -239,7 +241,64 @@
   </div>
 </section>
 
-<section id="recording-3dec" class="band">
+<section id="steered" class="band">
+  <div class="wrap">
+    <h2>Steered rolling (Experiment 4)</h2>
+    <p>Holding the joystick button for one second starts a steering demo (<a href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot/blob/main/source/arduino/magnet_jog_arc_demo.ino" target="_blank" rel="noopener">controller code</a>).
+      The magnet first drives straight along the rail for 4 s at 2.8 mm/s, with the cube spinning to match. Then the plate starts to
+      turn while the rack keeps sliding outward, so the magnet's path bends into a long curve. The demo stops near the end of the rack
+      after 18.4 s. The controller's own path for the magnet (<a href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot/blob/main/source/data/steered_arc_predicted_log.csv" target="_blank" rel="noopener">CSV</a>) is
+      51.5 mm long and turns 87°. We filmed the demo from above and, in a second run, from the side.</p>
+    <div class="cols-2">
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="media/steered_arc_top.jpg" style="width:100%">
+          <source src="media/steered_arc_top.mp4" type="video/mp4"></video>
+        <figcaption><span class="badge badge-exp">EXPERIMENT</span> Top view, real speed. Pink: the magnet's path from the
+          controller, drawn as it is driven. Green: the robot, tracked in every frame. The ruler gives 6.61 px/mm; the magnet path
+          assumes the robot started directly above the magnet.</figcaption>
+      </figure>
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="media/steered_arc_side.jpg" style="width:100%">
+          <source src="media/steered_arc_side.mp4" type="video/mp4"></video>
+        <figcaption><span class="badge badge-exp">EXPERIMENT</span> Side view of a second run of the same demo, real speed: the
+          rack slides the spinning cube outward while the plate turns underneath.</figcaption>
+      </figure>
+    </div>
+    <figure>
+      <img src="media/steered_arc_path.png" alt="Left: the magnet path from the controller curves 87 degrees; the tracked robot goes further straight before turning and ends about 11 mm further forward. Right: distance along the path against time; the robot covers about 63 mm against the magnet's 51.5 mm, with visible steps" loading="lazy" style="width:100%">
+      <figcaption>Left: path on the table. Right: distance along the path. Robot positions are smoothed over 0.5 s. Plot generated
+        by code written with AI assistance (<a href="https://github.com/ER-THA-DESTROYER/magnetic-sheet-robot/blob/main/source/data/tracked/steered_arc_topview_robot.csv" target="_blank" rel="noopener">tracked data</a>).</figcaption>
+    </figure>
+    <div class="cols-3">
+      <div class="card">
+        <p class="card-label">It steers</p>
+        <p>The robot follows the turn: its heading changes by about 93°, against 87° for the magnet. This is the steered rolling
+          the project asks for, done by the stage without touching the robot.</p>
+      </div>
+      <div class="card">
+        <p class="card-label">It runs ahead</p>
+        <p>The robot covers about 63 mm while the magnet moves 51.5 mm (about 1.2 times, in line with the 109 to 161% of
+          Experiment 3). It keeps going straight for about 5 s after the plate starts turning, then catches up sideways, and
+          ends about 11 mm further forward than the magnet.</p>
+      </div>
+      <div class="card">
+        <p class="card-label">It hops</p>
+        <p>Most of the turn happens in jumps: in five moments the robot moves more than 1.5 mm in 0.1 s, the largest 3.4, 4.1
+          and 5.1 mm. These carry about a fifth of the whole path.</p>
+      </div>
+    </div>
+    <h3>Why the motion is jumpy</h3>
+    <p>We think the main cause is <strong>wear on the robot</strong>. The same sheet has been handled and rolled in every
+      experiment so far. Wear can weaken or unevenly change its magnetization and roughen or deform the sheet, so the magnetic
+      torque on it drops while the friction stays the same. The sheet then sticks to the table until the turning magnet has built
+      up enough torque, and flips forward in one go. This fits what we see: the hops grew from Experiment 2 to Experiment 3 at the
+      same field (<a href="#rolling-10dec">see Experiment 3</a>), and here, where the magnet moves sideways under the robot and
+      the robot has to roll partly across its curl, it lags and then jumps to catch up. A fresh sheet on bare acrylic would
+      test this directly.</p>
+  </div>
+</section>
+
+<section id="recording-3dec" class="band alt">
   <div class="wrap">
     <h2>First recording, with the simulation drawn on it (Experiment 1)</h2>
     <p>The magnet carriage and the robot are tracked in every frame, and the recording is synced to the stage controller's
@@ -405,7 +464,7 @@
           <li>Measure the sample's length, width and thickness, and replace the effective size factor with measured values.</li>
           <li>Use a friction law that can stick, to remove the creep and reproduce the hops.</li>
           <li>Model the magnet as a cube, at least at the 21.3 mm setting.</li>
-          <li>Record the sheet's shape with the magnet held still, and steered rolling in the second direction.</li>
+          <li>Record the sheet's shape with the magnet held still, and repeat the steered run with a fresh sheet and the Arduino log saved.</li>
           <li>Film with a fixed camera and a ruler in the robot's plane, so the scale is known to better than 5%.</li>
           <li>Drive the simulator directly from the Arduino motor log instead of video tracking.</li>
         </ul>
